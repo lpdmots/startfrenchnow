@@ -651,14 +651,17 @@
             "termsLink": "terms and conditions"
         },
         "PaymentSuccess": {
-            "thankYou": "Thank you!",
-            "successMessage": "You have successfully sent",
+            "thankYou": "Congratulations!",
+            "successMessage": "Your payment is confirmed",
             "goHome": "Go home",
             "bookLesson": "Start now!",
             "successImageAlt": "Success",
-            "guestCopy": "To access your purchase and start immediately, please sign in. If you don't have an account, create one using <b>the email address used for the payment</b>, and your purchase will be added automatically.",
             "guestCta": "Sign in",
-            "noAccount": "Don't have an account? Sign up here."
+            "guestCreateCta": "Create my account",
+            "guestCreate": "To receive your purchase, create your account with the same address: <b>{email}</b>.",
+            "guestCreateNoEmail": "To receive your purchase, create your account with <b>the same email address as for the payment</b>.",
+            "guestLogin": "To access your purchase, log in with <b>{email}</b>.",
+            "guestActivate": "Your account <b>{email}</b> is not activated yet. Click the activation link we are sending you by email to receive your purchase."
         }
     },
     "ExercisesPage": {
@@ -2343,7 +2346,8 @@
             "congratulations": "Félicitations !",
             "title": "Account activated",
             "description": "Your account has been activated. You can now connect to <b>Start French now</b> and improve your French. See you soon!",
-            "btnLogin": "Go to login page"
+            "btnLogin": "Go to login page",
+            "purchaseAdded": "Your purchase has been added to your account: log in to access it."
         },
         "Error": {
             "oops": "Oops!",
@@ -2427,7 +2431,12 @@
             "or": "Or",
             "signUp": "<hs1>Sign up</hs1>",
             "homepage": "Homepage",
-            "alreadyAccount": "Already have an account?"
+            "alreadyAccount": "Already have an account?",
+            "purchaseBanner": "One last step to access your purchase: create your account with <b>{email}</b>, the address used for the payment. Your purchase will be added automatically.",
+            "purchaseEmailHint": "This is the address of your payment: it cannot be changed here.",
+            "purchaseGoogleHint": "With Google, choose the {email} account.",
+            "purchaseAccountExists": "An account already exists with <b>{email}</b>. Log in: your purchase will be added automatically.",
+            "purchaseLogin": "Log in"
         },
         "SignUpForm": {
             "enterYourEmail": "Enter your email",

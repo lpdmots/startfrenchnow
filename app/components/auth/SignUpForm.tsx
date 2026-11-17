@@ -7,8 +7,9 @@ import Spinner from "@/app/components/common/Spinner";
 const initialFormState: SignupFormData = { email: "", name: "", password1: "", password2: "" };
 const USER_FACING_ERROR_KEYS = new Set(["fillAllFields", "emailExist", "notActivated", "emailInvalid", "passwordMismatch", "passwordNotConform"]);
 
-export const SignUpForm = ({ messages }: { messages: any }) => {
-    const [formData, setFormData] = useState(initialFormState);
+export const SignUpForm = ({ messages, lockedEmail }: { messages: any; lockedEmail?: string }) => {
+    // lockedEmail : inscription après un achat, l'adresse doit rester celle du paiement
+    const [formData, setFormData] = useState(() => (lockedEmail ? { ...initialFormState, email: lockedEmail } : initialFormState));
     const [checked, setChecked] = useState(false);
     const [message, setMessage] = useState({ error: "", success: "", spinner: false });
     const { error, success, spinner } = message;
@@ -56,7 +57,22 @@ export const SignUpForm = ({ messages }: { messages: any }) => {
                 <input id="website" name="website" type="text" tabIndex={-1} autoComplete="off" />
             </div>
             <div className="flex flex-col w-full gap-2">
-                <input type="email" className="input w-password-page w-input" onChange={handleChange} name="email" placeholder={messages.enterYourEmail} autoComplete="email" />
+                <input
+                    type="email"
+                    className={`input w-password-page w-input ${lockedEmail ? "opacity-80 cursor-not-allowed" : ""}`}
+                    onChange={handleChange}
+                    name="email"
+                    placeholder={messages.enterYourEmail}
+                    autoComplete="email"
+                    value={formData.email}
+                    readOnly={!!lockedEmail}
+                    aria-describedby={lockedEmail ? "locked-email-hint" : undefined}
+                />
+                {lockedEmail && messages.purchaseEmailHint && (
+                    <p id="locked-email-hint" className="text-sm text-neutral-600 text-left -mt-1 mb-1">
+                        {messages.purchaseEmailHint}
+                    </p>
+                )}
                 <input type="text" className="input w-password-page w-input" onChange={handleChange} name="name" placeholder={messages.enterYourUsername} autoComplete="username" />
                 <div className="flex flex-col gap-2 sm:flex-row sm:gap-4">
                     <input type="password" className="input w-password-page w-input" onChange={handleChange} name="password1" placeholder={messages.password} autoComplete="new-password" />

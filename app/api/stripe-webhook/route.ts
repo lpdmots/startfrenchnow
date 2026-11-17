@@ -6,6 +6,7 @@ import { resolveAuthLocale } from "@/app/lib/authMailMessages";
 import { acquisitionSourceFromCoupon, normalizeAcquisitionSource } from "@/app/lib/acquisition";
 import { sendMetaPurchaseEvent } from "@/app/lib/metaConversions";
 import { sendPurchaseNotification, shouldNotifyPurchase } from "@/app/lib/purchaseNotification";
+import { sendGuestPurchaseEmail } from "@/app/lib/guestPurchase";
 
 export const dynamic = "force-dynamic";
 
@@ -27,6 +28,8 @@ const queryUserById = `*[_type == "user" && _id == $userId][0]{
 const queryProduct = `*[_type == "product" && slug.current == $productSlug][0]{
   _id,
   referenceKey,
+  "titleFr": title.fr,
+  "titleEn": title.en,
   benefits[]{
     benefitType,
     referenceKey,
@@ -226,7 +229,19 @@ export async function POST(req: NextRequest) {
             console.log("[webhook] claim result:", res);
         }
 
-        // 6) API Conversions Meta (même event_id que le pixel : Meta déduplique, y compris en cas de retry Stripe)
+        // 6) Pas de compte actif : l'achat reste en attente → on explique à l'acheteur comment y accéder
+        if (isFirstDelivery && !(dbUser?._id && dbUser?.isActive === true)) {
+            await sendGuestPurchaseEmail({
+                email: buyerEmail,
+                stripePaymentId,
+                localeLike: locale,
+                referenceKey: product.referenceKey,
+                productLabel: locale === "en" ? product.titleEn || product.titleFr : product.titleFr || product.titleEn,
+                kind: "initial",
+            });
+        }
+
+        // 7) API Conversions Meta (même event_id que le pixel : Meta déduplique, y compris en cas de retry Stripe)
         await sendMetaPurchaseEvent({
             eventId: stripePaymentId,
             eventTime: paymentIntent.created,

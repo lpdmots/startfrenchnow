@@ -335,6 +335,7 @@ async function claimPendingPurchasesOnce(params: { email: string; userId: string
     return {
         claimed: true,
         assignedPurchases: pendings.length,
+        latestReferenceKey: referenceKey,
         added: {
             creditsKeys: Array.from(creditsToAdd.keys()),
             lessonsKeys: Array.from(lessonsToAdd.keys()),

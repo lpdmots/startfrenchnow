@@ -192,5 +192,20 @@ export default defineType({
             title: "Assigné le",
             type: "datetime",
         }),
+
+        defineField({
+            name: "claimRemindersSent",
+            title: "Relances envoyées",
+            description: "Nombre d'e-mails de relance envoyés tant que l'achat n'est relié à aucun compte.",
+            type: "number",
+            readOnly: true,
+        }),
+
+        defineField({
+            name: "lastClaimReminderAt",
+            title: "Dernière relance le",
+            type: "datetime",
+            readOnly: true,
+        }),
     ],
 });

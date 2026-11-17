@@ -9,6 +9,7 @@ import { Locale, normalizeLocale } from "@/i18n";
 import { intelRich } from "@/app/lib/intelRich";
 import { claimPendingPurchases } from "@/app/lib/claimPendingPurchases";
 import PurchaseDataLayerPush from "@/app/components/stripe/PurchaseDataLayerPush";
+import { getGuestPurchaseContext, type GuestPurchaseContext } from "@/app/lib/guestPurchase";
 
 export const metadata = {
     robots: { index: false, follow: false },
@@ -62,10 +63,23 @@ export default async function PaymentSuccess(props: PaymentSuccessProps) {
         }
     }
 
-    return <PaymentSuccessNoAsync searchParams={searchParams} session={session} locale={locale} />;
+    // Acheteur non connecté : on retrouve l'adresse de paiement pour lui dire exactement quoi faire
+    const guestContext = session?.user?.email ? null : await getGuestPurchaseContext(searchParams.payment_intent);
+
+    return <PaymentSuccessNoAsync searchParams={searchParams} session={session} locale={locale} guestContext={guestContext} />;
 }
 
-const PaymentSuccessNoAsync = ({ searchParams, session, locale }: { searchParams: PaymentSuccessSearchParams; session: any; locale: Locale }) => {
+const PaymentSuccessNoAsync = ({
+    searchParams,
+    session,
+    locale,
+    guestContext,
+}: {
+    searchParams: PaymentSuccessSearchParams;
+    session: any;
+    locale: Locale;
+    guestContext: GuestPurchaseContext | null;
+}) => {
     const { amount = "", currency = "", slug = "", productSlug = "", productName = "", quantity = "", payment_intent = "" } = searchParams;
     const t = useTranslations("Checkout.PaymentSuccess");
     const hasSlug = slug.trim().length > 0;
@@ -77,11 +91,18 @@ const PaymentSuccessNoAsync = ({ searchParams, session, locale }: { searchParams
 
     const isLoggedIn = !!session?.user?.email;
 
-    const signInHref = (() => {
-        // On renvoie l’utilisateur après auth vers la page “slug” (si dispo), sinon home
-        const callbackUrl = normalizedSlug || "/";
-        return `/auth/signIn?callbackUrl=${encodeURIComponent(callbackUrl)}`;
-    })();
+    // Après connexion / inscription : retour vers le dashboard de l'achat (ou la page d'origine à défaut)
+    const guestCallbackUrl = guestContext?.dashboardPath || normalizedSlug || "/";
+    const signInHref = `/auth/signIn?${new URLSearchParams({ callbackUrl: guestCallbackUrl }).toString()}`;
+    const signUpHref = `/auth/signUp?${new URLSearchParams({
+        ...(guestContext && payment_intent ? { purchase: payment_intent } : {}),
+        callbackUrl: guestCallbackUrl,
+    }).toString()}`;
+    const guestEmail = guestContext?.email;
+    const hasActiveAccount = guestContext?.accountStatus === "active";
+    // Compte créé mais jamais activé : le lien d'activation part par e-mail, rien d'autre à faire ici
+    const hasInactiveAccount = guestContext?.accountStatus === "inactive";
+    const rich = intelRich();
 
     return (
         <main className="min-h-screen p-2 flex items-center justify-center">
@@ -112,40 +133,42 @@ const PaymentSuccessNoAsync = ({ searchParams, session, locale }: { searchParams
                     style={{ border: "2px solid var(--neutral-800)" }}
                 />
 
-                {/* ✅ Si pas connecté : CTA "Se connecter" + message */}
-                {!isLoggedIn && (
-                    <div className="w-full max-w-xl text-center">
-                        <p className="text-sm text-neutral-700 leading-relaxed">{t.rich("guestCopy", intelRich())}</p>
+                {isLoggedIn && (
+                    <div className="flex gap-2 justify-center flex-wrap">
+                        <Link href="/" className="btn btn-secondary flex items-center justify-center">
+                            <FaHome className="mr-2 text-xl" /> {t("goHome")}
+                        </Link>
+                        {hasSlug && (
+                            <Link href={normalizedSlug} className="btn btn-primary flex items-center justify-center">
+                                <NotebookPen className="mr-2 text-xl" />
+                                {t("bookLesson")}
+                            </Link>
+                        )}
                     </div>
                 )}
 
-                <div className="flex gap-2 justify-center flex-wrap">
-                    <Link href="/" className="btn btn-secondary flex items-center justify-center">
-                        <FaHome className="mr-2 text-xl" /> {t("goHome")}
-                    </Link>
-
-                    {/* ✅ connecté : comportement actuel */}
-                    {isLoggedIn && hasSlug && (
-                        <Link href={normalizedSlug} className="btn btn-primary flex items-center justify-center">
-                            <NotebookPen className="mr-2 text-xl" />
-                            {t("bookLesson")}
-                        </Link>
-                    )}
-
-                    {/* ✅ pas connecté : on remplace le CTA par “Se connecter” */}
-                    {!isLoggedIn && (
-                        <Link href={signInHref} className="btn btn-primary flex items-center justify-center">
-                            <NotebookPen className="mr-2 text-xl" />
-                            {t("guestCta")}
-                        </Link>
-                    )}
-                </div>
+                {/* Pas connecté : l'achat ne sera attribué qu'à un compte avec l'adresse de paiement */}
                 {!isLoggedIn && (
-                    <Link href="/auth/signUp" className="text-sm text-primary-500 hover:underline">
-                        {t("noAccount")}
-                    </Link>
+                    <div className="w-full max-w-xl flex flex-col items-center gap-4">
+                        <p className="text-lg text-center mb-0">
+                            {hasActiveAccount
+                                ? t.rich("guestLogin", { ...rich, email: guestEmail || "" })
+                                : hasInactiveAccount
+                                  ? t.rich("guestActivate", { ...rich, email: guestEmail || "" })
+                                  : guestEmail
+                                    ? t.rich("guestCreate", { ...rich, email: guestEmail })
+                                    : t.rich("guestCreateNoEmail", rich)}
+                        </p>
+                        {!hasInactiveAccount && (
+                            <Link href={hasActiveAccount ? signInHref : signUpHref} className="btn btn-primary flex items-center justify-center">
+                                <NotebookPen className="mr-2 text-xl" />
+                                {hasActiveAccount ? t("guestCta") : t("guestCreateCta")}
+                            </Link>
+                        )}
+                    </div>
                 )}
             </div>
         </main>
     );
 };
+

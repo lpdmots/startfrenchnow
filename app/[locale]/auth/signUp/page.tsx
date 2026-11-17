@@ -1,4 +1,3 @@
-import { use } from "react";
 import { Link } from "@/i18n/navigation";
 import { IoArrowBackOutline } from "react-icons/io5";
 import { IoMdLock } from "react-icons/io";
@@ -6,6 +5,7 @@ import { ContinueWithGoogle } from "@/app/components/auth/ContinueWithGoogle";
 import { SignUpForm } from "@/app/components/auth/SignUpForm";
 import { useTranslations } from "next-intl";
 import { intelRich } from "@/app/lib/intelRich";
+import { getGuestPurchaseContext } from "@/app/lib/guestPurchase";
 
 export const metadata = {
     robots: { index: false, follow: false },
@@ -14,15 +14,37 @@ export const dynamic = "force-dynamic";
 
 type Props = {
     params: Promise<{ locale: "fr" | "en" }>;
+    searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
 };
 
-const SignUp = (props: Props) => {
-    const params = use(props.params);
+// Inscription après un achat sans compte (?purchase=pi_…) : on préremplit l'adresse de paiement
+const SignUp = async (props: Props) => {
+    const [params, searchParams] = await Promise.all([props.params, props.searchParams]);
+    const purchaseContext = await getGuestPurchaseContext(searchParams?.purchase);
+    const rawCallbackUrl = typeof searchParams?.callbackUrl === "string" ? searchParams.callbackUrl : "";
+    const callbackUrl = rawCallbackUrl.startsWith("/") && !rawCallbackUrl.startsWith("//") ? rawCallbackUrl : "";
 
-    const {
-        locale
-    } = params;
+    return (
+        <SignUpContent
+            locale={params.locale}
+            purchaseEmail={purchaseContext?.email}
+            purchaseAccountActive={purchaseContext?.accountStatus === "active"}
+            callbackUrl={callbackUrl}
+        />
+    );
+};
 
+const SignUpContent = ({
+    locale,
+    purchaseEmail,
+    purchaseAccountActive,
+    callbackUrl,
+}: {
+    locale: "fr" | "en";
+    purchaseEmail?: string;
+    purchaseAccountActive: boolean;
+    callbackUrl: string;
+}) => {
     const t = useTranslations("Auth.SignUp");
     const tGoogle = useTranslations("Auth.ContinueWithGoogle");
     const tForm = useTranslations("Auth.SignUpForm");
@@ -49,8 +71,10 @@ const SignUp = (props: Props) => {
             subject: tEmail.raw("subject"),
             body: tEmail.raw("body"),
         },
+        purchaseEmailHint: t("purchaseEmailHint"),
         locale,
     };
+    const signInHref = callbackUrl ? `/auth/signIn?${new URLSearchParams({ callbackUrl }).toString()}` : "/auth/signIn";
 
     const divider = (
         <div className="grid grid-cols-9 w-full my-2">
@@ -80,9 +104,28 @@ const SignUp = (props: Props) => {
                         </div>
                         <h1 className="display-2 mg-bottom-12px mb-4">{t.rich("signUp", intelRich())}</h1>
                         <div className="w-full max-w-[430px]">
-                            <SignUpForm messages={messagesForm} />
-                            {divider}
-                            <ContinueWithGoogle message={tGoogle("label")} />
+                            {purchaseEmail && purchaseAccountActive ? (
+                                <div className="flex flex-col gap-4">
+                                    <div className="info-register-message password w-password-page w-form-fail !mx-0 !mt-0">
+                                        <div>{t.rich("purchaseAccountExists", { ...intelRich(), email: purchaseEmail })}</div>
+                                    </div>
+                                    <Link href={signInHref} className="btn-primary w-password-page w-button">
+                                        {t("purchaseLogin")}
+                                    </Link>
+                                </div>
+                            ) : (
+                                <>
+                                    {purchaseEmail && (
+                                        <div className="info-register-message password w-password-page w-form-fail !mx-0 !mt-0 mb-4">
+                                            <div>{t.rich("purchaseBanner", { ...intelRich(), email: purchaseEmail })}</div>
+                                        </div>
+                                    )}
+                                    <SignUpForm messages={messagesForm} lockedEmail={purchaseEmail} />
+                                    {divider}
+                                    <ContinueWithGoogle message={tGoogle("label")} />
+                                    {purchaseEmail && <p className="text-sm text-neutral-600 mt-2 mb-0">{t("purchaseGoogleHint", { email: purchaseEmail })}</p>}
+                                </>
+                            )}
                         </div>
                     </div>
                 </div>
@@ -97,7 +140,7 @@ const SignUp = (props: Props) => {
                         </Link>
                     </div>
                     <div className="flex header-nav-list-item middle items-center">
-                        <Link href="/auth/signIn" className="flex nav-link header-nav-link p-0">
+                        <Link href={signInHref} className="flex nav-link header-nav-link p-0">
                             <p className="mb-0">{t("alreadyAccount")}</p>
                         </Link>
                     </div>

@@ -1,7 +1,7 @@
 import { SlideFromBottom } from "@/app/components/animations/Slides";
 import Image from "next/image";
 import { Link } from "@/i18n/navigation";
-import React from "react";
+import React, { use } from "react";
 import { useTranslations } from "next-intl";
 import { intelRich } from "@/app/lib/intelRich";
 
@@ -9,8 +9,14 @@ export const metadata = {
     robots: { index: false, follow: false },
 };
 
-const Activated = () => {
+// Seuls les dashboards connus sont acceptés comme destination après connexion
+const PURCHASE_DASHBOARD_PATHS = new Set(["/fide/dashboard", "/courses/dashboard"]);
+
+const Activated = (props: { searchParams: Promise<{ [key: string]: string | string[] | undefined }> }) => {
+    const searchParams = use(props.searchParams);
     const t = useTranslations("Auth.Activated");
+    const purchasePath = typeof searchParams?.purchase === "string" && PURCHASE_DASHBOARD_PATHS.has(searchParams.purchase) ? searchParams.purchase : null;
+    const signInHref = purchasePath ? `/auth/signIn?${new URLSearchParams({ callbackUrl: purchasePath }).toString()}` : "/auth/signIn";
 
     return (
         <div className="flex flex-col min-h-screen justify-center items-center">
@@ -30,9 +36,10 @@ const Activated = () => {
                                     <div data-w-id="619efe17469a19c94a600b1500000000000b" className="utility-page-content mg-bottom-0 position-relative w-form">
                                         <div className="display-1 mg-bottom-8px">{t("congratulations")}</div>
                                         <h1 className="display-2">{t("title")}</h1>
-                                        <p className="mg-bottom-32px">{t.rich("description", intelRich())}</p>
+                                        <p className={purchasePath ? "mb-4" : "mg-bottom-32px"}>{t.rich("description", intelRich())}</p>
+                                        {purchasePath && <p className="mg-bottom-32px font-bold">{t("purchaseAdded")}</p>}
                                         <div className="buttons-row center">
-                                            <Link href="/auth/signIn" className="btn-primary full-width w-button">
+                                            <Link href={signInHref} className="btn-primary full-width w-button">
                                                 {t("btnLogin")}
                                             </Link>
                                         </div>

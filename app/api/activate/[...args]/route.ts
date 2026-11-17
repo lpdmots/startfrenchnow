@@ -6,6 +6,7 @@ import { getActivateToken } from "@/app/lib/utils";
 import { getTokenExpiration } from "@/app/lib/constantes";
 import { sendActivationEmail, sendWelcomeEmail } from "@/app/serverActions/authActions";
 import { claimPendingPurchases } from "@/app/lib/claimPendingPurchases";
+import { resolvePurchaseDashboardBasePath } from "@/app/lib/purchaseMessages";
 import { activationMailMessagesByLocale, buildWelcomeSystemNotification, resolveAuthLocale, welcomeMailMessagesByLocale } from "@/app/lib/authMailMessages";
 import { appendSystemNotification } from "@/app/lib/systemNotifications";
 
@@ -45,8 +46,11 @@ export async function GET(_request: NextRequest, props: Props) {
 
     await client.patch(user._id).set({ isActive: true }).commit();
 
+    // Achat fait avant l'inscription : après activation, on renvoie vers le dashboard de cet achat
+    let purchaseDashboardPath: string | null = null;
     try {
-        await claimPendingPurchases({ email: user.email, userId: user._id });
+        const claim = await claimPendingPurchases({ email: user.email, userId: user._id });
+        if (claim?.claimed) purchaseDashboardPath = resolvePurchaseDashboardBasePath(claim.latestReferenceKey);
     } catch (e) {
         console.error("claimPendingPurchases (activate) failed:", e);
     }
@@ -62,5 +66,6 @@ export async function GET(_request: NextRequest, props: Props) {
         console.error("appendSystemNotification (activate) failed:", e);
     }
 
-    return redirect(`/${locale}/auth/activated`);
+    const activatedQuery = purchaseDashboardPath ? `?${new URLSearchParams({ purchase: purchaseDashboardPath }).toString()}` : "";
+    return redirect(`/${locale}/auth/activated${activatedQuery}`);
 }

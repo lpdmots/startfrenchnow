@@ -38,10 +38,18 @@ function isCoursesDashboard(referenceKey?: string | null): boolean {
     return !!referenceKey && (COURSES_PACKAGES_KEYS as readonly string[]).includes(referenceKey as (typeof COURSES_PACKAGES_KEYS)[number]);
 }
 
+/** Chemin (sans préfixe de langue) du dashboard où l'achat est accessible. */
+export function resolvePurchaseDashboardBasePath(referenceKey?: string | null): string {
+    return isCoursesDashboard(referenceKey) ? "/courses/dashboard" : "/fide/dashboard";
+}
+
+function localizePath(locale: AuthLocale, path: string): string {
+    return locale === "fr" ? `/fr${path}` : path;
+}
+
 function resolveDashboardPath(locale: AuthLocale, referenceKey?: string | null, explicitPath?: string | null): string {
     if (explicitPath?.trim()) return explicitPath.trim();
-    const basePath = isCoursesDashboard(referenceKey) ? "/courses/dashboard" : "/fide/dashboard";
-    return locale === "fr" ? `/fr${basePath}` : basePath;
+    return localizePath(locale, resolvePurchaseDashboardBasePath(referenceKey));
 }
 
 function toAbsoluteUrl(pathOrUrl: string): string {
@@ -109,5 +117,70 @@ export function buildPurchaseSystemNotification(params: BuildPurchaseMessagePara
         title: "Achat confirmé",
         body: `Bonjour ${firstName}, merci pour votre achat (${productLabel}). Vous pouvez y accéder depuis votre ${dashboardLabel}. Vous pouvez aussi utiliser l'espace de messagerie dédié en bas du dashboard.`,
         link: dashboardPath,
+    };
+}
+
+type GuestPurchaseMailParams = {
+    localeLike?: string | null;
+    email: string;
+    stripePaymentId: string;
+    referenceKey?: string | null;
+    productLabel?: string | null;
+    kind: "initial" | "reminder";
+} & (
+    | { accountStatus: "none" }
+    /** Compte créé mais jamais activé : on envoie directement le lien d'activation. */
+    | { accountStatus: "inactive"; activateToken: string }
+);
+
+function buttonHtml(href: string, label: string): string {
+    return `<p style="margin:24px 0"><a href="${href}" style="display:inline-block;background:#111827;color:#ffffff;text-decoration:none;font-weight:bold;padding:14px 24px;border-radius:10px">${label}</a></p>`;
+}
+
+/**
+ * E-mail court envoyé à un acheteur sans compte actif, selon l'état du compte à l'adresse de paiement :
+ * - aucun compte : lien vers l'inscription (adresse préremplie via l'identifiant du paiement, pas l'e-mail) ;
+ * - compte non activé : lien d'activation, qui rattache l'achat.
+ * (Compte actif : l'achat est rattaché tout de suite et c'est l'e-mail de confirmation classique qui part.)
+ */
+export function buildGuestPurchaseMailMessage(params: GuestPurchaseMailParams): PurchaseMailMessage {
+    const locale = resolveAuthLocale(params.localeLike);
+    const productLabel = resolveProductLabel(locale, params.referenceKey, params.productLabel);
+    const safeProductLabel = escapeHtml(productLabel);
+    const safeEmail = escapeHtml(params.email);
+    const isReminder = params.kind === "reminder";
+    const isInactive = params.accountStatus === "inactive";
+
+    const actionUrl = isInactive
+        ? toAbsoluteUrl(`/api/activate/${encodeURIComponent(params.activateToken)}/${locale}`)
+        : toAbsoluteUrl(
+              `${localizePath(locale, "/auth/signUp")}?${new URLSearchParams({
+                  purchase: params.stripePaymentId,
+                  callbackUrl: resolvePurchaseDashboardBasePath(params.referenceKey),
+              }).toString()}`,
+          );
+
+    if (locale === "en") {
+        const intro = isReminder ? `<p>Your purchase <strong>${safeProductLabel}</strong> is still waiting for you.</p>` : `<p>Thank you for your purchase: <strong>${safeProductLabel}</strong>.</p>`;
+        const instruction = isInactive
+            ? `<p>You already have an account with this address (${safeEmail}), but it is not activated yet. Activate it to access your purchase:</p>`
+            : `<p>To access it, create your account with this email address (${safeEmail}). Your purchase will be added automatically.</p>`;
+        // Le client a pu créer son compte juste après le paiement, avant de lire cet e-mail
+        const alreadyDone = isInactive ? "" : `<p style="font-size:14px;color:#666">Already created your account? Just activate it with the link you received by email, or log in: your purchase will be added automatically.</p>`;
+        return {
+            subject: isInactive ? `${productLabel}: activate your account to access it` : `${productLabel}: create your account to access it`,
+            bodyHtml: `<p>Hi,</p>${intro}${instruction}${buttonHtml(actionUrl, isInactive ? "Activate my account" : "Create my account")}${alreadyDone}<p>See you soon,<br/>Yohann Coussot</p>`,
+        };
+    }
+
+    const intro = isReminder ? `<p>Votre achat <strong>${safeProductLabel}</strong> vous attend toujours.</p>` : `<p>Merci pour votre achat : <strong>${safeProductLabel}</strong>.</p>`;
+    const instruction = isInactive
+        ? `<p>Vous avez déjà un compte avec cette adresse (${safeEmail}), mais il n'est pas encore activé. Activez-le pour accéder à votre achat :</p>`
+        : `<p>Pour y accéder, créez votre compte avec cette adresse e-mail (${safeEmail}). Votre achat y sera ajouté automatiquement.</p>`;
+    // Le client a pu créer son compte juste après le paiement, avant de lire cet e-mail
+    const alreadyDone = isInactive ? "" : `<p style="font-size:14px;color:#666">Vous avez déjà créé votre compte ? Activez-le simplement avec le lien reçu par e-mail, ou connectez-vous : votre achat y sera ajouté automatiquement.</p>`;
+    return {
+        subject: isInactive ? `${productLabel} : activez votre compte pour y accéder` : `${productLabel} : créez votre compte pour y accéder`,
+        bodyHtml: `<p>Bonjour,</p>${intro}${instruction}${buttonHtml(actionUrl, isInactive ? "Activer mon compte" : "Créer mon compte")}${alreadyDone}<p>À bientôt,<br/>Yohann Coussot</p>`,
     };
 }

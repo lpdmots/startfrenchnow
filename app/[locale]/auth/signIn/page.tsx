@@ -82,7 +82,7 @@ const SignIn = (
                         </Link>
                     </div>
                     <div className="flex header-nav-list-item middle items-center">
-                        <Link href="/auth/signUp" className="flex nav-link header-nav-link p-0">
+                        <Link href={callbackUrl !== "/" ? `/auth/signUp?${new URLSearchParams({ callbackUrl: String(callbackUrl) }).toString()}` : "/auth/signUp"} className="flex nav-link header-nav-link p-0">
                             <p className="mb-0">{t("createAccount")}</p>
                         </Link>
                     </div>

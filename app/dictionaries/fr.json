@@ -651,14 +651,17 @@
             "termsLink": "conditions générales"
         },
         "PaymentSuccess": {
-            "thankYou": "Merci !",
-            "successMessage": "Vous avez payé avec succès",
+            "thankYou": "Félicitations !",
+            "successMessage": "Votre paiement est confirmé",
             "goHome": "Retour à l'accueil",
             "bookLesson": "Commencer !",
             "successImageAlt": "Succès",
-            "guestCopy": "Pour accéder à votre achat et commencer dès maintenant, connectez-vous. Si vous n'avez pas de compte, créez-en un en utilisant <b>l'adresse e-mail utilisée pour le paiement</b>, votre achat sera ajouté automatiquement.",
             "guestCta": "Me connecter",
-            "noAccount": "Vous n'avez pas de compte ? Inscrivez-vous ici."
+            "guestCreateCta": "Créer mon compte",
+            "guestCreate": "Pour recevoir votre achat, créez votre compte avec la même adresse : <b>{email}</b>.",
+            "guestCreateNoEmail": "Pour recevoir votre achat, créez votre compte avec <b>la même adresse e-mail que pour le paiement</b>.",
+            "guestLogin": "Pour accéder à votre achat, connectez-vous avec <b>{email}</b>.",
+            "guestActivate": "Votre compte <b>{email}</b> n'est pas encore activé. Cliquez sur le lien d'activation que nous vous envoyons par e-mail pour recevoir votre achat."
         }
     },
     "ExercisesPage": {
@@ -2349,7 +2352,8 @@
             "congratulations": "Félicitations!",
             "title": "Compte activé",
             "description": "Votre compte a été activé. Vous pouvez maintenant vous connecter à <b>Start French now</b> et améliorer votre français. <noWrap>À bientôt !</noWrap>",
-            "btnLogin": "Aller à la page de connexion"
+            "btnLogin": "Aller à la page de connexion",
+            "purchaseAdded": "Votre achat a été ajouté à votre compte : connectez-vous pour y accéder."
         },
         "Error": {
             "oops": "Oups !",
@@ -2433,7 +2437,12 @@
             "or": "Ou",
             "signUp": "<hs1>S'inscrire</hs1>",
             "homepage": "Page d'accueil",
-            "alreadyAccount": "Vous avez déjà un compte ?"
+            "alreadyAccount": "Vous avez déjà un compte ?",
+            "purchaseBanner": "Dernière étape pour accéder à votre achat : créez votre compte avec <b>{email}</b>, l'adresse utilisée pour le paiement. Votre achat y sera ajouté automatiquement.",
+            "purchaseEmailHint": "Cette adresse est celle de votre paiement : elle ne peut pas être modifiée ici.",
+            "purchaseGoogleHint": "Avec Google, choisissez le compte {email}.",
+            "purchaseAccountExists": "Un compte existe déjà avec <b>{email}</b>. Connectez-vous : votre achat y sera ajouté automatiquement.",
+            "purchaseLogin": "Me connecter"
         },
         "SignUpForm": {
             "enterYourEmail": "Entrez votre e-mail",
