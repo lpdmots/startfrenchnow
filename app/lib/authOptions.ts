@@ -8,6 +8,7 @@ import { claimPendingPurchases } from "@/app/lib/claimPendingPurchases";
 import { sendWelcomeEmail } from "@/app/serverActions/authActions";
 import { buildWelcomeSystemNotification, resolveAuthLocale, welcomeMailMessagesByLocale } from "@/app/lib/authMailMessages";
 import { appendSystemNotification } from "@/app/lib/systemNotifications";
+import { consumeAutoLoginToken } from "@/app/lib/accountActivation";
 
 const SANITY_SESSION_TIMEOUT_MS = 3500;
 const sanitySessionClient = client.withConfig({
@@ -75,6 +76,26 @@ export const authOptions: NextAuthOptions = {
                     throw new Error("User is not active");
                 }
 
+                return {
+                    _id: user._id + "",
+                    email: user.email,
+                    name: user.name,
+                    alias: user.alias,
+                    permissions: user.permissions || [],
+                    lessons: user.lessons || [],
+                };
+            },
+        }),
+        // Connexion automatique juste après l'activation du compte (jeton à usage unique, 10 min)
+        CredentialsProvider({
+            id: "auto-login",
+            name: "Auto login",
+            credentials: {
+                token: { label: "Token", type: "text" },
+            },
+            async authorize(credentials: Record<"token", string> | undefined): Promise<any | null> {
+                const user = await consumeAutoLoginToken(credentials?.token);
+                if (!user) return null;
                 return {
                     _id: user._id + "",
                     email: user.email,

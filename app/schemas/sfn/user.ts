@@ -62,6 +62,20 @@ export default defineType({
             type: "datetime",
         }),
         defineField({
+            name: "autoLoginToken",
+            title: "Jeton de connexion après activation",
+            type: "string",
+            readOnly: true,
+            hidden: true,
+        }),
+        defineField({
+            name: "autoLoginTokenExpiration",
+            title: "Expiration du jeton de connexion",
+            type: "datetime",
+            readOnly: true,
+            hidden: true,
+        }),
+        defineField({
             name: "resetPasswordToken",
             title: "Token de réinitialisation du mot de passe",
             type: "string",

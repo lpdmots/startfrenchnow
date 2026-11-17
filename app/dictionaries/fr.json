@@ -2353,7 +2353,13 @@
             "title": "Compte activé",
             "description": "Votre compte a été activé. Vous pouvez maintenant vous connecter à <b>Start French now</b> et améliorer votre français. <noWrap>À bientôt !</noWrap>",
             "btnLogin": "Aller à la page de connexion",
-            "purchaseAdded": "Votre achat a été ajouté à votre compte : connectez-vous pour y accéder."
+            "purchaseAdded": "Votre achat a été ajouté à votre compte : connectez-vous pour y accéder.",
+            "descriptionConnected": "Votre compte est activé et vous êtes connecté. Bienvenue sur <b>Start French now</b> !",
+            "purchaseReady": "Votre achat a été ajouté à votre compte.",
+            "btnPurchase": "Accéder à mon achat",
+            "btnStart": "Commencer",
+            "activating": "Activation de votre compte…",
+            "activationFailed": "Une erreur est survenue pendant l'activation. Réessayez dans un instant ou connectez-vous."
         },
         "Error": {
             "oops": "Oups !",

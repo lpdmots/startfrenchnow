@@ -1,8 +1,9 @@
 import { SlideFromBottom } from "@/app/components/animations/Slides";
 import Image from "next/image";
 import { Link } from "@/i18n/navigation";
-import React, { use } from "react";
-import { useTranslations } from "next-intl";
+import { getTranslations } from "next-intl/server";
+import { getServerSession } from "next-auth";
+import { authOptions } from "@/app/lib/authOptions";
 import { intelRich } from "@/app/lib/intelRich";
 
 export const metadata = {
@@ -12,11 +13,16 @@ export const metadata = {
 // Seuls les dashboards connus sont acceptés comme destination après connexion
 const PURCHASE_DASHBOARD_PATHS = new Set(["/fide/dashboard", "/courses/dashboard"]);
 
-const Activated = (props: { searchParams: Promise<{ [key: string]: string | string[] | undefined }> }) => {
-    const searchParams = use(props.searchParams);
-    const t = useTranslations("Auth.Activated");
+const Activated = async (props: { searchParams: Promise<{ [key: string]: string | string[] | undefined }> }) => {
+    const searchParams = await props.searchParams;
+    const t = await getTranslations("Auth.Activated");
+    const session = await getServerSession(authOptions);
+    // Connecté automatiquement juste après l'activation : plus besoin de passer par la page de connexion
+    const isLoggedIn = !!session?.user?.email;
     const purchasePath = typeof searchParams?.purchase === "string" && PURCHASE_DASHBOARD_PATHS.has(searchParams.purchase) ? searchParams.purchase : null;
     const signInHref = purchasePath ? `/auth/signIn?${new URLSearchParams({ callbackUrl: purchasePath }).toString()}` : "/auth/signIn";
+    const buttonHref = isLoggedIn ? purchasePath || "/" : signInHref;
+    const buttonLabel = isLoggedIn ? (purchasePath ? t("btnPurchase") : t("btnStart")) : t("btnLogin");
 
     return (
         <div className="flex flex-col min-h-screen justify-center items-center">
@@ -36,11 +42,11 @@ const Activated = (props: { searchParams: Promise<{ [key: string]: string | stri
                                     <div data-w-id="619efe17469a19c94a600b1500000000000b" className="utility-page-content mg-bottom-0 position-relative w-form">
                                         <div className="display-1 mg-bottom-8px">{t("congratulations")}</div>
                                         <h1 className="display-2">{t("title")}</h1>
-                                        <p className={purchasePath ? "mb-4" : "mg-bottom-32px"}>{t.rich("description", intelRich())}</p>
-                                        {purchasePath && <p className="mg-bottom-32px font-bold">{t("purchaseAdded")}</p>}
+                                        <p className={purchasePath ? "mb-4" : "mg-bottom-32px"}>{t.rich(isLoggedIn ? "descriptionConnected" : "description", intelRich())}</p>
+                                        {purchasePath && <p className="mg-bottom-32px font-bold">{isLoggedIn ? t("purchaseReady") : t("purchaseAdded")}</p>}
                                         <div className="buttons-row center">
-                                            <Link href={signInHref} className="btn-primary full-width w-button">
-                                                {t("btnLogin")}
+                                            <Link href={buttonHref} className="btn-primary full-width w-button">
+                                                {buttonLabel}
                                             </Link>
                                         </div>
                                     </div>

@@ -2347,7 +2347,13 @@
             "title": "Account activated",
             "description": "Your account has been activated. You can now connect to <b>Start French now</b> and improve your French. See you soon!",
             "btnLogin": "Go to login page",
-            "purchaseAdded": "Your purchase has been added to your account: log in to access it."
+            "purchaseAdded": "Your purchase has been added to your account: log in to access it.",
+            "descriptionConnected": "Your account is activated and you are logged in. Welcome to <b>Start French now</b>!",
+            "purchaseReady": "Your purchase has been added to your account.",
+            "btnPurchase": "Go to my purchase",
+            "btnStart": "Get started",
+            "activating": "Activating your account…",
+            "activationFailed": "Something went wrong during activation. Try again in a moment or log in."
         },
         "Error": {
             "oops": "Oops!",
