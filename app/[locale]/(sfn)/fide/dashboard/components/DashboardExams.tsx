@@ -12,9 +12,10 @@ interface DashboardExamsProps {
     hero: HeroData;
     locale: "fr" | "en";
     hasPack: boolean;
+    hasListening: boolean;
 }
 
-export const DashboardExams = ({ hero, locale, hasPack }: DashboardExamsProps) => {
+export const DashboardExams = ({ hero, locale, hasPack, hasListening }: DashboardExamsProps) => {
     const t = useTranslations("Fide.dashboard.Exams");
 
     return (
@@ -32,7 +33,7 @@ export const DashboardExams = ({ hero, locale, hasPack }: DashboardExamsProps) =
                 </div>
             </div>
 
-            <ExamsSuggestions hero={hero} hasPack={hasPack} />
+            <ExamsSuggestions hero={hero} hasPack={hasPack} hasListening={hasListening} />
 
             <div className="w-full flex justify-center">
                 <LinkArrowToFideExams className="text-xl font-bold text-neutral-700" category="culture">

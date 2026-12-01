@@ -7,6 +7,7 @@ import { renderStars } from "../common/CompteurIncrement";
 import { X } from "lucide-react";
 import AudioOverlayPlayer from "../common/AudioOverlayPlayer";
 import { Exam } from "@/app/types/fide/exam";
+import { isExamUnlocked } from "@/app/lib/fideAccess";
 import urlFor from "@/app/lib/urlFor";
 import { useSession } from "next-auth/react";
 import { getFideExamProgress } from "@/app/serverActions/fideExamActions";
@@ -27,6 +28,7 @@ export default function ExpandableCardDemo({
     withStars = true,
     twoColumns = false,
     hasPack = true,
+    hasListening = false,
     isPreviewSection = false,
     isLargePreviewCard = false,
     onExamCompleted,
@@ -35,6 +37,7 @@ export default function ExpandableCardDemo({
     withStars?: boolean;
     twoColumns?: boolean;
     hasPack?: boolean;
+    hasListening?: boolean;
     isPreviewSection?: boolean;
     isLargePreviewCard?: boolean;
     onExamCompleted?: (payload: { examId: string; score: number; max: number }) => void;
@@ -145,7 +148,7 @@ export default function ExpandableCardDemo({
             </AnimatePresence>
             <div className={clsx("mx-auto w-full p-0 grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-2 md:gap-4 lg:max-w-none", isPreviewSection && "!grid-cols-1")}>
                 {exams.map((exam, index) => {
-                    const isLocked = !hasPack && !exam.isPreview;
+                    const isLocked = !isExamUnlocked(exam, { hasPack, hasListening });
                     const contentType = exam.pdf?.includes("scenarios") ? "scenarios" : exam.pdf ? "pdf" : "exam";
                     if (contentType === "exam")
                         return (

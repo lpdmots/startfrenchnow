@@ -13,6 +13,7 @@ type Props = {
     initialLevel?: LevelParam;
     initialType?: TypeParam;
     hasPack: boolean;
+    hasListening: boolean;
 };
 
 // Clés "source of truth"
@@ -34,7 +35,7 @@ const TYPE_BY_LABEL = new Map<string, TypeParam>([
     ["read-write", "read-write"],
 ]);
 
-export const ExamCardsList: React.FC<Props> = ({ exams, initialLevel = "all", initialType, hasPack }) => {
+export const ExamCardsList: React.FC<Props> = ({ exams, initialLevel = "all", initialType, hasPack, hasListening }) => {
     const t = useTranslations("Fide.FideExams.filters");
 
     // 1) État local initialisé depuis le SSR (zéro jank)
@@ -138,7 +139,7 @@ export const ExamCardsList: React.FC<Props> = ({ exams, initialLevel = "all", in
                 </Select>
             </div>
 
-            <ExpandableCardDemo exams={filteredExams} withStars={true} twoColumns={true} hasPack={hasPack} />
+            <ExpandableCardDemo exams={filteredExams} withStars={true} twoColumns={true} hasPack={hasPack} hasListening={hasListening} />
         </div>
     );
 };

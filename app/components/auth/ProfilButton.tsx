@@ -8,6 +8,7 @@ import { usePathname } from "@/i18n/navigation";
 import { LinkCurrentBlog } from "../common/LinkCurrentBlog";
 import { useLocale, useTranslations } from "next-intl";
 import { COURSES_PACKAGES_KEYS } from "@/app/lib/constantes";
+import { hasFideListening } from "@/app/lib/fideAccess";
 
 export const ProfilButton = ({ logout }: { logout: string }) => {
     const { data: session } = useSession();
@@ -18,6 +19,7 @@ export const ProfilButton = ({ logout }: { logout: string }) => {
     const hasFideDashboardAccess = !!(
         session?.user?.hasMockExamAccess === true ||
         session?.user?.permissions?.some((p) => p.referenceKey === "pack_fide") ||
+        hasFideListening(session?.user?.permissions) ||
         session?.user?.lessons?.some((l) => l.eventType === "Fide Preparation Class")
     );
     const hasCoursesDashboardAccess = !!session?.user?.permissions?.some((p) => COURSES_PACKAGES_KEYS.includes(p.referenceKey as any));

@@ -11,9 +11,10 @@ interface Props {
     hero: ReturnType<typeof buildHeroData>;
     locale: "fr" | "en";
     hasPack: boolean;
+    hasListening: boolean;
 }
 
-export const DashboardHero = ({ hero, locale, hasPack }: Props) => {
+export const DashboardHero = ({ hero, locale, hasPack, hasListening }: Props) => {
     const t = useTranslations("Fide.dashboard.DashboardHero");
     const kind = hero?.kind;
 
@@ -29,7 +30,7 @@ export const DashboardHero = ({ hero, locale, hasPack }: Props) => {
                     <VideoCard hero={hero} locale={locale} hasPack={hasPack} />
                 </div>
                 <div className={clsx("card col-span-1 h-full w-full overflow-hidden hidden lg:block max-w-96 border-2 border-solid border-neutral-700 shadow-on-hover", kind === "exams" && "!block")}>
-                    <ExamCard hero={hero} locale={locale} hasPack={hasPack} />
+                    <ExamCard hero={hero} locale={locale} hasAccess={hasPack || hasListening} />
                 </div>
                 <div
                     className={clsx("card col-span-1 h-full w-full overflow-hidden hidden lg:block max-w-96 border-2 border-solid border-neutral-700 shadow-on-hover", kind === "coaching" && "!block")}

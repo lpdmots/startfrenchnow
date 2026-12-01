@@ -11,7 +11,7 @@ import { useTranslations } from "next-intl";
 interface Props {
     hero: HeroData | undefined;
     locale: "fr" | "en";
-    hasPack: boolean;
+    hasAccess: boolean;
 }
 
 /* 
@@ -25,7 +25,7 @@ last?: {
     };
 */
 
-export const ExamCard = ({ hero, locale, hasPack }: Props) => {
+export const ExamCard = ({ hero, locale, hasAccess }: Props) => {
     const t = useTranslations("Fide.dashboard.DashboardHero.ExamCard");
 
     const { last, stats } = hero?.exams || {};
@@ -37,7 +37,7 @@ export const ExamCard = ({ hero, locale, hasPack }: Props) => {
 
     return (
         <Link
-            href={!hasPack ? "/fide/pack-fide#pack-pricing" : last ? `/fide/exams?level=${last?.levels[0]}` : `/fide/exams`}
+            href={!hasAccess ? "/fide/pack-fide#pack-pricing" : last ? `/fide/exams?level=${last?.levels[0]}` : `/fide/exams`}
             className="group relative no-underline w-full h-full text-neutral-800 flex flex-col gap-4 px-2 py-4"
         >
             {isKind && (
@@ -48,7 +48,7 @@ export const ExamCard = ({ hero, locale, hasPack }: Props) => {
 
             <div className="flex gap-2">
                 <div className="h-full flex items-center justify-end">
-                    <Image width={65} height={65} src={hasPack ? "/images/pack-fide-icon.png" : "/images/cadenas-ferme.png"} alt={last?.title || ""} className="object-contain" />
+                    <Image width={65} height={65} src={hasAccess ? "/images/pack-fide-icon.png" : "/images/cadenas-ferme.png"} alt={last?.title || ""} className="object-contain" />
                 </div>
                 <div className="flex flex-col w-full">
                     <p className="mb-0 text-3xl underline decoration-secondary-5">{t("heading")}</p>
@@ -86,7 +86,7 @@ export const ExamCard = ({ hero, locale, hasPack }: Props) => {
                 {lastActivity && <p className="text-sm text-neutral-600 mb-0">{t("lastActivity", { time: lastActivity })}</p>}
             </div>
 
-            {!hasPack && (
+            {!hasAccess && (
                 <div className="absolute inset-0 z-10 h-full w-full pointer-events-none [@media(hover:none)]:hidden">
                     <div className="absolute inset-0 bg-neutral-300 opacity-0 transition-opacity duration-300 group-hover:opacity-90" />
                     <div className="absolute inset-0 z-20 flex flex-col items-center justify-center text-center px-4 opacity-0 transition-opacity duration-300 group-hover:opacity-100">

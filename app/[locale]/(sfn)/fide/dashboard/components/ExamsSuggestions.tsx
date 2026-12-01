@@ -22,7 +22,7 @@ const EXAMS_BY_LEVEL_NOT_IN = groq`
   *[
     _type == "fideExam" &&
     $level in coalesce(levels, []) &&
-    !(_id in $done)
+    !(_id in $done) && (!$listeningOnly || competence == "Comprendre")
   ][0...$limit]{
     ...
   }
@@ -30,15 +30,18 @@ const EXAMS_BY_LEVEL_NOT_IN = groq`
 
 // Suggestions autres niveaux (exclure IDs déjà faits)
 const EXAMS_OTHER_LEVELS_NOT_IN = groq`
-  *[_type=="fideExam" && (!defined($level) || level!=$level) && !(_id in $done)][0...$limit]{
+  *[_type=="fideExam" && (!defined($level) || level!=$level) && !(_id in $done) && (!$listeningOnly || competence == "Comprendre")][0...$limit]{
     ...
   }
 `;
 
-export const ExamsSuggestions = ({ hero, hasPack }: { hero: HeroData; hasPack: boolean }) => {
+export const ExamsSuggestions = ({ hero, hasPack, hasListening }: { hero: HeroData; hasPack: boolean; hasListening: boolean }) => {
     const t = useTranslations("Fide.dashboard.Exams.ExamsSuggestions");
     const { data: session } = useSession();
     const userId = (session as any)?.user?._id as string | undefined;
+
+    // Sans le pack, ne suggérer que les compréhensions orales débloquées
+    const listeningOnly = hasListening && !hasPack;
 
     const lastLevel = hero?.exams?.last?.levels[0]; // A1 | A2 | B1 | undefined
 
@@ -64,6 +67,7 @@ export const ExamsSuggestions = ({ hero, hasPack }: { hero: HeroData; hasPack: b
                         level: lastLevel,
                         done: already,
                         limit,
+                        listeningOnly,
                     });
                 }
 
@@ -75,6 +79,7 @@ export const ExamsSuggestions = ({ hero, hasPack }: { hero: HeroData; hasPack: b
                         level: lastLevel ?? null,
                         done: already,
                         limit: remain,
+                        listeningOnly,
                     });
                 }
 
@@ -90,7 +95,7 @@ export const ExamsSuggestions = ({ hero, hasPack }: { hero: HeroData; hasPack: b
         return () => {
             cancelled = true;
         };
-    }, [userId, lastLevel]);
+    }, [userId, lastLevel, listeningOnly]);
 
     return (
         <div>
@@ -101,7 +106,7 @@ export const ExamsSuggestions = ({ hero, hasPack }: { hero: HeroData; hasPack: b
             {!loading && exams.length === 0 && <p>{t("empty")}</p>}
 
             <div className="w-full">
-                <ExpandableCardDemo exams={exams} withStars={true} twoColumns={true} hasPack={hasPack} />
+                <ExpandableCardDemo exams={exams} withStars={true} twoColumns={true} hasPack={hasPack} hasListening={hasListening} />
             </div>
         </div>
     );

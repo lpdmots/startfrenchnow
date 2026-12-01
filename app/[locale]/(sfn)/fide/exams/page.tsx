@@ -5,6 +5,7 @@ import { ExamCardsList } from "./components/ExamCardsList";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/app/lib/authOptions";
 import { useTranslations } from "next-intl";
+import { hasFideListening, isExamUnlocked } from "@/app/lib/fideAccess";
 import { intelRich } from "@/app/lib/intelRich";
 
 const queryExams = groq`
@@ -33,17 +34,30 @@ export default async function FideExamPage(props: { searchParams: Promise<Record
     const exams: Exam[] = await client.fetch(queryExams);
     const session = await getServerSession(authOptions);
     const hasPack = !!session?.user?.permissions?.some((p) => p.referenceKey === "pack_fide");
+    const hasListening = hasFideListening(session?.user?.permissions);
 
-    const sortedExams = sortExams(exams, hasPack);
+    const sortedExams = sortExams(exams, hasPack, hasListening);
 
     const initialLevel = parseLevelParam(searchParams?.level);
     const initialType = parseTypeParam(searchParams?.type);
 
-    return <FideExamPageNoAsync exams={sortedExams} initialLevel={initialLevel} initialType={initialType} hasPack={hasPack} />;
+    return <FideExamPageNoAsync exams={sortedExams} initialLevel={initialLevel} initialType={initialType} hasPack={hasPack} hasListening={hasListening} />;
 }
 
 // ------------------------------------------------------------------
-const FideExamPageNoAsync = ({ exams, initialLevel, initialType, hasPack }: { exams: Exam[]; initialLevel: LevelParam; initialType?: TypeParam; hasPack: boolean }) => {
+const FideExamPageNoAsync = ({
+    exams,
+    initialLevel,
+    initialType,
+    hasPack,
+    hasListening,
+}: {
+    exams: Exam[];
+    initialLevel: LevelParam;
+    initialType?: TypeParam;
+    hasPack: boolean;
+    hasListening: boolean;
+}) => {
     const t = useTranslations("Fide.FideExams");
 
     return (
@@ -58,7 +72,7 @@ const FideExamPageNoAsync = ({ exams, initialLevel, initialType, hasPack }: { ex
                             </div>
                         </div>
 
-                        <ExamCardsList exams={exams} initialLevel={initialLevel} initialType={initialType} hasPack={hasPack} />
+                        <ExamCardsList exams={exams} initialLevel={initialLevel} initialType={initialType} hasPack={hasPack} hasListening={hasListening} />
                     </div>
                 </div>
             </div>
@@ -66,12 +80,12 @@ const FideExamPageNoAsync = ({ exams, initialLevel, initialType, hasPack }: { ex
     );
 };
 
-const sortExams = (exams: Exam[], hasPack: boolean) => {
+const sortExams = (exams: Exam[], hasPack: boolean, hasListening: boolean) => {
     return [...exams].sort((a, b) => {
-        // 1) Si !hasPack : les previews en premier
+        // 1) Si !hasPack : les examens accessibles en premier (previews, ou compréhensions orales débloquées)
         if (!hasPack) {
-            const ap = !!a.isPreview;
-            const bp = !!b.isPreview;
+            const ap = isExamUnlocked(a, { hasPack, hasListening });
+            const bp = isExamUnlocked(b, { hasPack, hasListening });
             if (ap !== bp) return ap ? -1 : 1;
         }
 

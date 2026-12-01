@@ -1,4 +1,5 @@
 import { authOptions } from "@/app/lib/authOptions";
+import { hasFideListening } from "@/app/lib/fideAccess";
 import { SanityServerClient as client } from "@/app/lib/sanity.clientServerDev";
 import { getServerSession } from "next-auth";
 import type { Session } from "next-auth";
@@ -9,7 +10,7 @@ type RequireSessionOptions = {
     info?: string;
 };
 
-export type SessionAccessRule = "packFide" | "privateCourse" | "mockExam" | "frenchCourse";
+export type SessionAccessRule = "packFide" | "fideListening" | "privateCourse" | "mockExam" | "frenchCourse";
 
 type RequireSessionWithAccessOptions = RequireSessionOptions & {
     anyOf?: SessionAccessRule[];
@@ -114,6 +115,8 @@ const hasAccessFromSession = (rule: SessionAccessRule, session: AppSession) => {
     switch (rule) {
         case "packFide":
             return hasPackFideAccess(session);
+        case "fideListening":
+            return hasFideListening(session?.user?.permissions);
         case "privateCourse":
             return hasPrivateCourseAccess(session);
         case "mockExam":
@@ -129,6 +132,8 @@ const hasAccessFromSnapshot = (rule: SessionAccessRule, snapshot: UserAccessSnap
     switch (rule) {
         case "packFide":
             return hasPackFidePermission(snapshot?.permissions);
+        case "fideListening":
+            return hasFideListening(snapshot?.permissions);
         case "privateCourse":
             return hasPrivateLesson(snapshot?.lessons);
         case "mockExam":
@@ -171,7 +176,7 @@ export async function requireSessionAndFide({ callbackUrl = "/", info = "" }: { 
     return requireSessionWithAccess({
         callbackUrl,
         info,
-        anyOf: ["packFide", "privateCourse", "mockExam"],
+        anyOf: ["packFide", "fideListening", "privateCourse", "mockExam"],
         unauthorizedRedirectTo: "/fide/pack-fide#pack-pricing",
     });
 }

@@ -8,6 +8,7 @@ import { Exam } from "@/app/types/fide/exam";
 import { CalendlyData, PrivateLesson } from "@/app/types/sfn/lessons";
 import { getFormattedData } from "@/app/lib/calendlyUtils";
 import { buildHeroData } from "../components/dashboardUtils";
+import { hasFideListening } from "@/app/lib/fideAccess";
 import { requireSessionAndFide } from "@/app/components/auth/requireSession";
 import DashboardVideos from "../components/DashboardVideos";
 import { DashboardCoaching } from "../components/DashboardCoaching";
@@ -38,6 +39,7 @@ async function DashboardPage(props: { params: Promise<{ locale: string; slug?: s
     const session = await requireSessionAndFide({ callbackUrl: "/fide/dashboard", info: "privateLessons" });
     const userId = session?.user?._id ?? null;
     const hasPack = !!session?.user?.permissions?.some((p) => p.referenceKey === "pack_fide");
+    const hasListening = hasFideListening(session?.user?.permissions);
     const dataId = specifiedId?.[0] || userId || "";
     const canCreateMockExam = dataId === userId;
 
@@ -73,7 +75,7 @@ async function DashboardPage(props: { params: Promise<{ locale: string; slug?: s
     return (
         <>
             <div className="w-full flex flex-col items-center gap-24 mt-8 md:mt-12 p-2 mb-12 lg:mb-24">
-                <DashboardHero hero={hero} locale={locale} hasPack={hasPack} />
+                <DashboardHero hero={hero} locale={locale} hasPack={hasPack} hasListening={hasListening} />
                 <DashboardMockExams
                     locale={locale}
                     compilations={compilations}
@@ -82,7 +84,7 @@ async function DashboardPage(props: { params: Promise<{ locale: string; slug?: s
                     availableToPurchase={availableMockExamCompilations}
                 />
                 <DashboardVideos hero={hero} locale={locale} hasPack={hasPack} fidePackSommaire={fidePackSommaire} userId={userId} />
-                <DashboardExams hero={hero} locale={locale} hasPack={hasPack} />
+                <DashboardExams hero={hero} locale={locale} hasPack={hasPack} hasListening={hasListening} />
                 <DashboardCoaching hero={hero} locale={locale} />
                 <DashboardComments locale={locale} userId={dataId} />
             </div>
