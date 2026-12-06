@@ -45,7 +45,7 @@ async function DashboardPage(props: { params: Promise<{ locale: string; slug?: s
 
     const examsPromise = client.fetch<Exam[]>(queryExams);
 
-    const sommairePromise = getFidePackSommaire(locale);
+    const sommairePromise = getFidePackSommaire(locale, undefined, { withPrivateContent: true });
 
     const progressPromise = dataId ? client.fetch<Progress>(FIDE_USER_PROGRESS_QUERY, { userId: dataId }) : Promise.resolve(null);
 

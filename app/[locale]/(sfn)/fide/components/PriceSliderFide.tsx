@@ -4,7 +4,7 @@ import LinkArrow from "@/app/components/common/LinkArrow";
 import { Slider } from "@/app/components/common/Slider";
 import { Separator } from "@/app/components/ui/separator";
 import { intelRich } from "@/app/lib/intelRich";
-import { client } from "@/app/lib/sanity.client";
+import { getFidePreparationClassProducts } from "@/app/serverActions/sanityReadActions";
 import { cn } from "@/app/lib/schadcn-utils";
 import { getProductData, toHours } from "@/app/lib/utils";
 import { getUserPurchases } from "@/app/serverActions/productActions";
@@ -13,7 +13,6 @@ import { Locale } from "@/i18n";
 import { useSession } from "next-auth/react";
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
-import { groq } from "next-sanity";
 import Image from "next/image";
 import React, { useEffect, useState } from "react";
 import { FaAngleRight, FaCheck, FaSpinner } from "react-icons/fa";
@@ -288,10 +287,7 @@ export default function PriceSliderFide({ locale, callbackPath = "/fide/private-
 
     useEffect(() => {
         (async () => {
-            const products: ProductFetch[] = await client.fetch(
-                groq`*[_type == "product" && referenceKey == $referenceKey] | order(maxQuantity desc, _updatedAt desc)`,
-                { referenceKey: "Fide Preparation Class" }
-            );
+            const products: ProductFetch[] = await getFidePreparationClassProducts();
 
             const product =
                 products.find((candidate) => {

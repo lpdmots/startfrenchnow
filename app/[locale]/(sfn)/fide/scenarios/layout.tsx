@@ -16,7 +16,7 @@ export default async function VideosPostLayout(props: { children: React.ReactNod
 
     const session = await getServerSession(authOptions);
     const hasPack = !!session?.user?.permissions?.some((p) => p.referenceKey === "pack_fide");
-    const fidePackSommaire = await getPackSommaire(locale);
+    const fidePackSommaire = await getPackSommaire(locale, undefined, { withPrivateContent: true });
 
     return (
         <div className="grid grid-cols-12 gap-4 xl:gap-8 px-2 sm:px-4 md:px-12 xxl:px-24">

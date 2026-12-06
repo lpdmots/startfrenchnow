@@ -1,4 +1,4 @@
-import { getSubscriberFromServer } from "@/app/lib/apiNavigation";
+import { isKnownFreeVideoSubscriber } from "@/app/serverActions/freeVideoActions";
 import { client } from "@/app/lib/sanity.client";
 import { groq } from "next-sanity";
 import NewsletterCard from "@/app/components/common/newsletter/NewsletterCard";
@@ -19,9 +19,8 @@ async function FreeVideo(props: { params: Promise<{ data: string[] }> }) {
     } = params;
 
     const video = await client.fetch(queryVideo, { slug: data[0] });
-    const { subscriber } = await getSubscriberFromServer(data[1]);
-    //console.log({ subscriber, video });
-    if (!subscriber?.data?.id || !video) return <p className="w-full text-center py-12">Sorry, page not found</p>;
+    const isSubscriber = await isKnownFreeVideoSubscriber(data[1]);
+    if (!isSubscriber || !video) return <p className="w-full text-center py-12">Sorry, page not found</p>;
 
     return (
         <div className="page-wrapper">

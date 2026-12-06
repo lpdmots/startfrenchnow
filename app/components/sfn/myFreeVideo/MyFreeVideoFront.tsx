@@ -1,5 +1,5 @@
 "use client";
-import { getSubscriber, updateSubscriber } from "@/app/lib/apiNavigation";
+import { chooseFreeVideo, findFreeVideoSubscriber } from "@/app/serverActions/freeVideoActions";
 import Image from "next/image";
 import { Link } from "@/i18n/navigation";
 import { useState, FormEvent, ChangeEvent, Dispatch, SetStateAction } from "react";
@@ -8,14 +8,12 @@ import { useRouter } from "@/i18n/navigation";
 
 interface State {
     subscriberId: string | null;
-    subscriberGroups: string[];
     unknownSub: boolean;
     error: boolean;
 }
 
 const initialValue = {
     subscriberId: null,
-    subscriberGroups: [],
     unknownSub: false,
     error: false,
 };
@@ -74,14 +72,13 @@ const EmailInput = ({ setState, translation }: { setState: Dispatch<SetStateActi
         e.preventDefault();
         try {
             setIsLoading(true);
-            const { subscriber } = await getSubscriber(email);
-            if (subscriber.message) {
+            const result = await findFreeVideoSubscriber(email);
+            if (result.status === "unknown") {
                 setState((state) => ({ ...state, unknownSub: true }));
-            } else if (subscriber.data.fields.video) {
-                const slug = subscriber.data.fields.video;
-                router.push(`/my-free-video/${slug}/${subscriber.data.id}`);
+            } else if (result.status === "hasVideo") {
+                router.push(`/my-free-video/${result.slug}/${result.subscriberId}`);
             } else {
-                setState((state) => ({ ...state, subscriberId: subscriber.data.id, subscriberGroups: subscriber.data.groups.map((group: { id: string }) => group.id) }));
+                setState((state) => ({ ...state, subscriberId: result.subscriberId }));
             }
             setIsLoading(false);
         } catch (e) {
@@ -179,8 +176,8 @@ const VideoChoice = ({ state, setState, translation }: { state: State; setState:
     const handleClick = async (slug: string) => {
         try {
             setIsLoading(slug);
-            await updateSubscriber({ fields: { video: slug }, groups: state.subscriberGroups }, state.subscriberId || "");
-            router.push(`/my-free-video/${slug}/${state.subscriberId}`);
+            const chosen = await chooseFreeVideo(state.subscriberId || "", slug);
+            router.push(`/my-free-video/${chosen.slug}/${state.subscriberId}`);
         } catch (e) {
             console.log({ e });
             setState((state) => ({ ...state, error: true }));

@@ -20,7 +20,7 @@ export default async function VideosFidePage(
     
     const session = await getServerSession(authOptions);
     const hasPack = !!session?.user?.permissions?.some((p) => p.referenceKey === "pack_fide");
-    const fidePackSommaire = await getFidePackSommaire(locale);
+    const fidePackSommaire = await getFidePackSommaire(locale, undefined, { withPrivateContent: true });
     const freeFideVideos = await getCategoryPostsSlice("fide", 0, 100);
     const packageParamRaw = searchParams?.package;
     const initialPackageKey = Array.isArray(packageParamRaw) ? packageParamRaw[0] : packageParamRaw;

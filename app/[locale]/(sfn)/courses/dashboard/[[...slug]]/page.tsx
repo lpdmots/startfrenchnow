@@ -56,7 +56,7 @@ async function DashboardPage(props: { params: Promise<{ locale: string; slug?: s
             const shouldFetchProgress = hasAccess && !!dataId;
 
             const [sommaire, progress] = await Promise.all([
-                shouldFetchSommaire ? getPackSommaire(locale, key) : Promise.resolve(null),
+                shouldFetchSommaire ? getPackSommaire(locale, key, { withPrivateContent: true }) : Promise.resolve(null),
                 shouldFetchProgress
                     ? await client.fetch<Progress>(FRENCH_USER_PROGRESS_QUERY, {
                           userId: dataId,

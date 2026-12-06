@@ -44,7 +44,7 @@ async function CoursFidePage(props: { params: Promise<{ locale: string; slug: st
     }
 
     // 3) TOC pour navigation adjacente
-    const fidePackSommaire = await getFidePackSommaire(locale);
+    const fidePackSommaire = await getFidePackSommaire(locale, undefined, { withPrivateContent: true });
 
     // 4) Adjacent avec filtrage preview si pas d’accès
     const { previous, next } = findAdjacentFromTOC(fidePackSommaire, slug, hasPack);

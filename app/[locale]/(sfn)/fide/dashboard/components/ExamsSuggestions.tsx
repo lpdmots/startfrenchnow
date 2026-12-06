@@ -2,38 +2,11 @@
 
 import React from "react";
 import { useSession } from "next-auth/react";
-import { groq } from "next-sanity";
-import { client } from "@/app/lib/sanity.client";
+import { getMyExamSuggestions } from "@/app/serverActions/sanityReadActions";
 import type { Exam } from "@/app/types/fide/exam";
 import type { HeroData } from "./dashboardUtils";
 import ExpandableCardDemo from "@/app/components/ui/expandable-card-demo-standard";
 import { useTranslations } from "next-intl";
-
-// --- GROQ ---
-// IDs des examens déjà faits par l'utilisateur (pack_fide)
-const USER_DONE_EXAMS_IDS = groq`
-  *[_type=="user" && _id==$userId][0]
-    .learningProgress[type=="pack_fide"][0]
-    .examLogs[].exam._ref
-`;
-
-// Suggestions au même niveau (exclure IDs déjà faits)
-const EXAMS_BY_LEVEL_NOT_IN = groq`
-  *[
-    _type == "fideExam" &&
-    $level in coalesce(levels, []) &&
-    !(_id in $done) && (!$listeningOnly || competence == "Comprendre")
-  ][0...$limit]{
-    ...
-  }
-`;
-
-// Suggestions autres niveaux (exclure IDs déjà faits)
-const EXAMS_OTHER_LEVELS_NOT_IN = groq`
-  *[_type=="fideExam" && (!defined($level) || level!=$level) && !(_id in $done) && (!$listeningOnly || competence == "Comprendre")][0...$limit]{
-    ...
-  }
-`;
 
 export const ExamsSuggestions = ({ hero, hasPack, hasListening }: { hero: HeroData; hasPack: boolean; hasListening: boolean }) => {
     const t = useTranslations("Fide.dashboard.Exams.ExamsSuggestions");
@@ -55,35 +28,9 @@ export const ExamsSuggestions = ({ hero, hasPack, hasListening }: { hero: HeroDa
             if (!userId) return;
             setLoading(true);
             try {
-                // 1) IDs d'examens déjà faits
-                const already: string[] = (await client.fetch(USER_DONE_EXAMS_IDS, { userId })) ?? [];
-                if (cancelled) return;
-
-                // 2) Batch prioritaire: même niveau que le dernier examen
-                const limit = 3;
-                let sameLevel: Exam[] = [];
-                if (lastLevel) {
-                    sameLevel = await client.fetch(EXAMS_BY_LEVEL_NOT_IN, {
-                        level: lastLevel,
-                        done: already,
-                        limit,
-                        listeningOnly,
-                    });
-                }
-
-                // 3) Compléter si besoin avec d'autres niveaux
-                const remain = Math.max(0, limit - (sameLevel?.length ?? 0));
-                let others: Exam[] = [];
-                if (remain > 0) {
-                    others = await client.fetch(EXAMS_OTHER_LEVELS_NOT_IN, {
-                        level: lastLevel ?? null,
-                        done: already,
-                        limit: remain,
-                        listeningOnly,
-                    });
-                }
-
-                if (!cancelled) setExams([...(sameLevel ?? []), ...(others ?? [])]);
+                // Les droits (pack, écoute) sont vérifiés côté serveur.
+                const suggestions = await getMyExamSuggestions(lastLevel ?? null);
+                if (!cancelled) setExams(suggestions);
             } catch (err) {
                 console.error("ExamsSuggestions fetch error:", err);
             } finally {

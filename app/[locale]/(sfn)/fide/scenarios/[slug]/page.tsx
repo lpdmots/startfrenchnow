@@ -50,7 +50,7 @@ async function ScenariosFidePage(props: { params: Promise<{ locale: string; slug
     }
 
     // 3) TOC pour navigation adjacente
-    const fidePackSommaire = await getPackSommaire(locale);
+    const fidePackSommaire = await getPackSommaire(locale, undefined, { withPrivateContent: true });
 
     // 4) Adjacent avec filtrage preview si pas d’accès
     const { previous, next } = findAdjacentFromTOC(fidePackSommaire, slug, hasPack);

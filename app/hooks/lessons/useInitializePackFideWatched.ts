@@ -2,23 +2,8 @@
 
 import { useEffect, useMemo, useState, useCallback } from "react";
 import { useSession } from "next-auth/react";
-import { groq } from "next-sanity";
-import { client } from "@/app/lib/sanity.client";
-import { Progress, VideoLog } from "@/app/types/sfn/auth";
+import { getMyWatchedPackFideVideoIds } from "@/app/serverActions/sanityReadActions";
 import { useSfnStore } from "@/app/stores/sfnStore";
-
-// Un seul call : on récupère progress[] -> videoLogs
-const VIDEOLOGS_QUERY = groq`
-*[_type == "user" && _id == $userId][0]{
-  learningProgress[]{
-    type,
-    videoLogs[]{
-      status,
-      post
-    }
-  }
-}
-`;
 
 export function useInitializePackFideWatched() {
     const { watchedVideos, setWatchedVideos } = useSfnStore((s) => ({
@@ -36,9 +21,7 @@ export function useInitializePackFideWatched() {
         setLoading(true);
         setError(null);
         try {
-            const data = await client.fetch(VIDEOLOGS_QUERY, { userId });
-            const logs: VideoLog[] = data?.learningProgress?.find((p: Progress) => p?.type === "pack_fide")?.videoLogs || [];
-            const watchedVideos = logs.filter((v) => v?.status === "watched").map((v) => v.post._ref);
+            const watchedVideos = await getMyWatchedPackFideVideoIds();
 
             setWatchedVideos(watchedVideos);
         } catch (err) {

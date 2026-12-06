@@ -1,6 +1,8 @@
 "use server";
 import { groq } from "next-sanity";
 import { SanityServerClient as client } from "../lib/sanity.clientServerDev";
+import { getServerSession } from "next-auth";
+import { authOptions } from "../lib/authOptions";
 import { EVENT_TYPES } from "../lib/constantes";
 import { Lesson } from "../types/sfn/auth";
 import { Image, Level, Slug } from "../types/sfn/blog";
@@ -214,12 +216,32 @@ const FIDE_TOC_QUERY = groq`
 }
 `;
 
-export async function getFidePackSommaire(locale: Locale = "fr", referenceKey: string = "pack_fide"): Promise<FidePackSommaire> {
+type SommaireOptions = {
+    // Demande les liens des vidéos et PDF payants. Ils ne sont renvoyés que si
+    // la session de l'utilisateur donne accès au contenu ; sinon ils sont masqués.
+    withPrivateContent?: boolean;
+};
+
+const ACCESS_KEYS_BY_REFERENCE: Record<string, string[]> = {
+    pack_fide: ["pack_fide"],
+    pack_fide_scenarios: ["pack_fide"],
+};
+
+async function canAccessPrivateContent(referenceKey: string, options?: SommaireOptions) {
+    if (!options?.withPrivateContent) return false;
+    const session = await getServerSession(authOptions);
+    const permissions = session?.user?.permissions || [];
+    const accepted = ACCESS_KEYS_BY_REFERENCE[referenceKey] ?? [referenceKey];
+    const now = Date.now();
+    return permissions.some((p) => !!p?.referenceKey && accepted.includes(p.referenceKey) && (!p.expiresAt || new Date(p.expiresAt).getTime() > now));
+}
+
+export async function getFidePackSommaire(locale: Locale = "fr", referenceKey: string = "pack_fide", options?: SommaireOptions): Promise<FidePackSommaire> {
     // Pas de cache pour garantir un sommaire toujours frais en édition
-    const data = await client.fetch<FidePackSommaireNoLocale>(FIDE_TOC_QUERY, { referenceKey });
+    const [data, hasAccess] = await Promise.all([client.fetch<FidePackSommaireNoLocale>(FIDE_TOC_QUERY, { referenceKey }), canAccessPrivateContent(referenceKey, options)]);
 
     // Normalisation douce: si le produit est introuvable, renvoyer un shape vide
-    return data ? normalizeFidePackSommaire(data, locale) : { packages: [] };
+    return data ? normalizeFidePackSommaire(data, locale, hasAccess) : { packages: [] };
 }
 
 const FIDE_PACK_QUERY = groq`
@@ -252,15 +274,20 @@ const FIDE_PACK_QUERY = groq`
   }
 `;
 
-export async function getPackSommaire(locale: Locale = "fr", referenceKey: string = "pack_fide_scenarios"): Promise<FidePackSommaire> {
+export async function getPackSommaire(locale: Locale = "fr", referenceKey: string = "pack_fide_scenarios", options?: SommaireOptions): Promise<FidePackSommaire> {
     // Pas de cache pour garantir un sommaire toujours frais en édition
-    const data = await client.fetch<FidePackSommaireNoLocale["packages"][0]>(FIDE_PACK_QUERY, { referenceKey });
-    console.log({ data });
+    const [data, hasAccess] = await Promise.all([
+        client.fetch<FidePackSommaireNoLocale["packages"][0]>(FIDE_PACK_QUERY, { referenceKey }),
+        canAccessPrivateContent(referenceKey, options),
+    ]);
     // Normalisation douce: si le produit est introuvable, renvoyer un shape vide
-    return data ? normalizeFidePackSommaire({ packages: [data] }, locale) : { packages: [] };
+    return data ? normalizeFidePackSommaire({ packages: [data] }, locale, hasAccess) : { packages: [] };
 }
 
-function normalizeFidePackSommaire(data: FidePackSommaireNoLocale, locale: Locale): FidePackSommaire {
+// Marqueur sans chemin réel : indique qu'une vidéo existe sans révéler son adresse.
+const LOCKED_VIDEO = { url: "locked" };
+
+function normalizeFidePackSommaire(data: FidePackSommaireNoLocale, locale: Locale, hasAccess: boolean): FidePackSommaire {
     // Treat empty strings as missing, then pick the best value per locale with graceful fallback.
     const coalesce = (...vals: Array<string | undefined>): string | undefined => vals.find((v) => typeof v === "string" && v.trim().length > 0);
 
@@ -277,19 +304,23 @@ function normalizeFidePackSommaire(data: FidePackSommaireNoLocale, locale: Local
                 title: pickOpt(mod.title, mod.title_en),
                 subtitle: pickOpt(mod.subtitle, mod.subtitle_en),
                 level: mod.level,
-                posts: (mod.posts ?? []).map((post) => ({
-                    _id: post._id,
-                    slug: post.slug,
-                    title: pickReq(post.title, post.title_en, "Untitled"),
-                    mainVideo: post.mainVideo,
-                    mainImage: post.mainImage,
-                    description: pickReq(post.description, post.description_en, ""),
-                    level: post.level,
-                    durationSec: post.durationSec,
-                    isPreview: post.isPreview,
-                    hideFromPackListingWithoutAccess: post.hideFromPackListingWithoutAccess,
-                    resources: post.resources,
-                })),
+                posts: (mod.posts ?? []).map((post) => {
+                    // Sans accès, une leçon payante garde son titre mais pas ses liens.
+                    const isOpen = hasAccess || !!post.isPreview;
+                    return {
+                        _id: post._id,
+                        slug: post.slug,
+                        title: pickReq(post.title, post.title_en, "Untitled"),
+                        mainVideo: isOpen ? post.mainVideo : post.mainVideo?.url ? LOCKED_VIDEO : undefined,
+                        mainImage: post.mainImage,
+                        description: pickReq(post.description, post.description_en, ""),
+                        level: post.level,
+                        durationSec: post.durationSec,
+                        isPreview: post.isPreview,
+                        hideFromPackListingWithoutAccess: post.hideFromPackListingWithoutAccess,
+                        resources: isOpen ? post.resources : undefined,
+                    };
+                }),
             })),
         })),
     };

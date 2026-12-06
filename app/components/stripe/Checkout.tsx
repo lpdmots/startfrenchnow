@@ -10,8 +10,7 @@ import { useSession } from "next-auth/react";
 import { Separator } from "../ui/separator";
 import { isValidEmail } from "@/app/lib/utils";
 import { getUserPurchases } from "@/app/serverActions/productActions";
-import { client } from "@/app/lib/sanity.client";
-import { groq } from "next-sanity";
+import { getProductBySlug } from "@/app/serverActions/sanityReadActions";
 import { useTranslations } from "next-intl";
 import dynamic from "next/dynamic";
 const Payment = dynamic(() => import("./Payment").then((m) => m.Payment), { ssr: false });
@@ -30,9 +29,6 @@ export type AreReadyState = {
     payment: boolean;
 };
 
-const queryProduct = groq`
-        *[_type=='product' && slug.current == $slug][0] 
-    `;
 
 const normalizeCouponCode = (raw?: string | null) =>
     String(raw || "")
@@ -95,7 +91,7 @@ export default function Checkout({ locale, productSlug, quantity: originalQuanti
 
         (async () => {
             try {
-                const product = (await client.fetch(queryProduct, { slug: productSlug })) as ProductFetch;
+                const product = (await getProductBySlug(productSlug)) as ProductFetch;
 
                 const sessionUserId = session?.user?._id;
                 const userPurchasedLesson = sessionUserId ? await getUserPurchases(sessionUserId, product.referenceKey) : undefined;

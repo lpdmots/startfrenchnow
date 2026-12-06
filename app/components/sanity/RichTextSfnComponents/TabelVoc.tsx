@@ -1,26 +1,17 @@
 import { TabelVocProps, TabelVocFilters, ThemeWithVocab, VocabItem } from "@/app/types/sfn/blog";
-import { groq } from "next-sanity";
-import { SanityServerClient as client } from "../../../lib/sanity.clientServerDev";
+import { getThemesWithVocabItems } from "@/app/serverActions/sanityReadActions";
 import { CATEGORIESCOLORS, COLORVARIABLES, natures } from "@/app/lib/constantes";
 import { BsCaretRightFill } from "react-icons/bs";
 import Spinner from "../../common/Spinner";
 import Image from "next/image";
 import { NotePopover, TabelVocSoundButton } from "../../animations/BlogAnimations";
 
-const queryThemes = groq`
-        *[_type == "theme" && _id in $refs] 
-        {
-            ...,
-            vocabItems[]->,
-        }
-    `;
-
 const TabelVoc = async ({ data }: TabelVocProps) => {
     const refs = Array.isArray(data?.themes) ? data.themes.map((theme) => theme?._ref).filter(Boolean) : [];
     const filters = data?.filters ?? { status: "all", nature: "all", tags: [] };
     if (!refs.length) return null;
 
-    const themes: ThemeWithVocab[] = await client.fetch(queryThemes, { refs });
+    const themes: ThemeWithVocab[] = await getThemesWithVocabItems(refs);
     const allVocabItems = (themes || []).flatMap((theme) => (Array.isArray(theme?.vocabItems) ? theme.vocabItems : []));
     const vocabItems = allVocabItems.filter((item) => filterVocabItems(item, filters));
     if (!themes || !vocabItems?.length) {

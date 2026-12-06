@@ -46,7 +46,7 @@ async function IntermediateVideosPage(props: { params: Promise<{ locale: string;
     }
 
     // 3) TOC pour navigation adjacente
-    const fidePackSommaire = await getPackSommaire(locale, "udemy_course_intermediate");
+    const fidePackSommaire = await getPackSommaire(locale, "udemy_course_intermediate", { withPrivateContent: true });
 
     // 4) Adjacent avec filtrage preview si pas d’accès
     const { previous, next } = findAdjacentFromTOC(fidePackSommaire, slug, hasPermission);

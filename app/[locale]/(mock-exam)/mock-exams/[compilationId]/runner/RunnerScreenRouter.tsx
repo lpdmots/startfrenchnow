@@ -30,8 +30,7 @@ import useOutsideClick from "@/app/hooks/useOutsideClick";
 import SpeakingResponsePanel from "./SpeakingResponsePanel";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
-import { client } from "@/app/lib/sanity.client";
-import { groq } from "next-sanity";
+import { getProductBySlug } from "@/app/serverActions/sanityReadActions";
 import { getAmount } from "@/app/serverActions/stripeActions";
 import { applyDiscountToAmount, roundCurrency } from "@/app/lib/pricing";
 import type { ProductFetch } from "@/app/types/sfn/stripe";
@@ -114,9 +113,6 @@ const TASK_TYPE_LABELS: Record<string, string> = {
 const BRAVO_COUPON_CODE = "BRAVO10";
 const BRAVO_COUPON_PERCENT = 10;
 const PRICING_CURRENCY = "CHF" as const;
-const queryProduct = groq`
-    *[_type=='product' && slug.current == $slug][0]
-`;
 
 type FinalOfferKey = "packExam" | "private6h";
 type CouponMode = "stackable" | "nonStackable";
@@ -1850,7 +1846,7 @@ export default function RunnerScreenRouter({
             try {
                 const nextEntries = await Promise.all(
                     FINAL_OFFER_CONFIGS.map(async (offer): Promise<[FinalOfferKey, FinalOfferPricing] | null> => {
-                        const product = (await client.fetch(queryProduct, { slug: offer.slug })) as ProductFetch | null;
+                        const product = await getProductBySlug(offer.slug);
                         if (!product) {
                             return null;
                         }

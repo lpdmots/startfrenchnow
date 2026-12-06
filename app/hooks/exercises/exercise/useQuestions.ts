@@ -1,12 +1,8 @@
 import { AutomatedType, Exercise as ExerciseProps, ExerciseType, LevelChoice, Question, QuestionPriority, TabelVocFilters, Theme, VocabItem } from "@/app/types/sfn/blog";
 import { useEffect } from "react";
-import { client } from "@/app/lib/sanity.client";
-import { groq } from "next-sanity";
+import { getThemesByIds, getVocabItemsByIds } from "@/app/serverActions/sanityReadActions";
 import { useExerciseStore } from "@/app/stores/exerciseStore";
 import { removeDuplicates, removeTrailingPunctuation, shuffleArray, splitSentence } from "@/app/lib/utils";
-
-const queryTheme = groq`
-        *[_type=='theme' && _id in $themeIds]`;
 
 const MAX_LOOP_COUNT = 10;
 
@@ -15,7 +11,7 @@ export const useQuestions = (exercise: ExerciseProps, levelChoice: LevelChoice =
     const { setQuestions, setStatus } = useExerciseStore();
 
     const fetchThemeData = async (themeIds: string[]): Promise<Theme[]> => {
-        return client.fetch(queryTheme, { themeIds });
+        return getThemesByIds(themeIds);
     };
 
     const fetchQuestions = async () => {
@@ -80,7 +76,7 @@ const getAutomatedQuestions = async (exercise: ExerciseProps, nbreToCreate: numb
     const automatedTypesWithLevels = replaceLevels(automatedTypes, levelChoice);
     const automatedQuestions = [];
     const vocabItemsRefs = themesData.map((theme) => theme.vocabItems.map((item) => item._ref)).flat();
-    const allVocabItems: VocabItem[] = await client.fetch(`*[_type=='vocabItem' && _id in $vocabItemsRefs]`, { vocabItemsRefs });
+    const allVocabItems: VocabItem[] = await getVocabItemsByIds(vocabItemsRefs);
     const vocabItems = allVocabItems?.filter((item) => filterVocabItems(item, filters));
     console.log("vocabItems", vocabItems, automatedTypesWithLevels);
     const remainingVocabItems = [...vocabItems];

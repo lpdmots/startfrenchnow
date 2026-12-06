@@ -46,7 +46,7 @@ async function DialogsVideosPage(props: { params: Promise<{ locale: string; slug
     }
 
     // 3) TOC pour navigation adjacente
-    const fidePackSommaire = await getPackSommaire(locale, "udemy_course_dialogs");
+    const fidePackSommaire = await getPackSommaire(locale, "udemy_course_dialogs", { withPrivateContent: true });
 
     // 4) Adjacent avec filtrage preview si pas d’accès
     const { previous, next } = findAdjacentFromTOC(fidePackSommaire, slug, hasPermission);
