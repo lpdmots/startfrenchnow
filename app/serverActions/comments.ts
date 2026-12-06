@@ -20,6 +20,8 @@ import type { Reference } from "../types/sfn/blog";
 import { emojify as emojifyShortcodes } from "node-emoji";
 import { CommentResourceType } from "../types/sfn/comment";
 import { POSTCOMMENTRESOURCE } from "../lib/constantes";
+import { after } from "next/server";
+import { sendCommentNotification } from "../lib/commentNotification";
 
 const MAX_LENGTH = 1000;
 const MAX_LINKS = 3;
@@ -253,6 +255,22 @@ export async function createComment(input: CreateCommentInput) {
         }
     } catch (e) {
         console.error("[comments] notify on create failed:", e);
+    }
+
+    // Copie par email aux admins (Yohann, Nicolas) des commentaires d'utilisateurs, après la réponse.
+    if (!isAdmin) {
+        after(() =>
+            sendCommentNotification({
+                commentId: created._id,
+                resourceType,
+                resourceId,
+                body: finalText,
+                parentId,
+                authorUserId: userRef?._ref ?? null,
+                guestName: doc.guestName,
+                guestEmail: doc.guestEmail,
+            }),
+        );
     }
 
     //si un admin répond à un commentaire, marquer ce commentaire "vu" + "répondu"
