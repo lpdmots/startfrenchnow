@@ -75,7 +75,7 @@ const getQuestionsOnly = async (theme: string, exerciseType: keyof Format, words
             { role: "system", content: SYSTEMQUESTIONSONLY },
             { role: "user", content: userPrompt(theme, words, exerciseType) },
         ],
-        model: "gpt-3.5-turbo",
+        model: "gpt-6.1-terra",
     });
     console.log(chatCompletion.choices[0]?.message?.content);
     return chatCompletion.choices[0]?.message?.content;
@@ -87,7 +87,7 @@ const getQuestionsJson = async (exerciseType: keyof Format, theme: string, words
             { role: "system", content: SYSTEMCONTENT },
             { role: "user", content: userPromptQuestionsJson(theme, exerciseType, questionsOnly || "") },
         ],
-        model: "gpt-3.5-turbo",
+        model: "gpt-6.1-terra",
     });
     const questions = extractAndParseJson(chatCompletion.choices[0]?.message?.content || "");
     console.log(questions);

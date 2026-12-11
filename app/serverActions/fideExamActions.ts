@@ -177,9 +177,8 @@ export async function evaluateB1Answer({
 
     try {
         const res = await openai.chat.completions.create({
-            model: "gpt-5-mini", //gpt-4.1-nano
+            model: "gpt-6.1-terra",
             messages: [{ role: "user", content: prompt }],
-            /* temperature: 0.2, juste pour model gpt-4.1-nano */
         });
 
         const content = res.choices[0].message?.content;

@@ -133,9 +133,9 @@ const DEFAULT_WRITTEN_COMBO: { recommended: WrittenCombo; chosen?: WrittenCombo 
 };
 
 const toRef = (id: string) => ({ _type: "reference" as const, _ref: id });
-const SPEAK_A2_CORRECTION_MODEL = process.env.OPENAI_CORRECTION_MODEL_MOCK_EXAM || process.env.OPENAI_CORRECTION_MODEL || "gpt-5-mini";
+const SPEAK_A2_CORRECTION_MODEL = process.env.OPENAI_CORRECTION_MODEL_MOCK_EXAM || process.env.OPENAI_CORRECTION_MODEL || "gpt-6.1-terra";
 const SPEAK_A2_CORRECTION_TIMEOUT_MS = Number(process.env.OPENAI_CORRECTION_TIMEOUT_MS || 60000);
-const SPEAK_A2_CORRECTION_FALLBACK_MODEL = process.env.OPENAI_CORRECTION_FALLBACK_MODEL || "gpt-4o-mini";
+const SPEAK_A2_CORRECTION_FALLBACK_MODEL = process.env.OPENAI_CORRECTION_FALLBACK_MODEL || "gpt-5.4-mini";
 const READ_WRITE_GENERIC_BATCH_SIZE = Math.max(1, Number(process.env.OPENAI_READ_WRITE_BATCH_SIZE || 8));
 const READ_WRITE_SINGLE_CHOICE_ACTIVITY_BATCH_SIZE = Math.max(1, Number(process.env.OPENAI_READ_WRITE_SINGLE_CHOICE_BATCH_SIZE || 3));
 const READ_WRITE_TEXT_EXTRACT_ACTIVITY_BATCH_SIZE = Math.max(1, Number(process.env.OPENAI_READ_WRITE_TEXT_EXTRACT_BATCH_SIZE || 3));
