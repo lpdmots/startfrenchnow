@@ -7,7 +7,7 @@
 import { getServerSession } from "next-auth";
 import { groq } from "next-sanity";
 import { authOptions } from "@/app/lib/authOptions";
-import { hasFideListening } from "@/app/lib/fideAccess";
+import { hasFideListening, toClientExam } from "@/app/lib/fideAccess";
 import { client } from "@/app/lib/sanity.client";
 import type { Exam } from "@/app/types/fide/exam";
 import type { Progress, VideoLog } from "@/app/types/sfn/auth";
@@ -148,7 +148,8 @@ export async function getMyExamSuggestions(lastLevel?: string | null): Promise<E
     // les autres voient les suggestions verrouillées, comme avant.
     const permissions = session?.user?.permissions || [];
     const hasPack = permissions.some((permission) => permission?.referenceKey === "pack_fide" && isActive(permission?.expiresAt));
-    const listeningOnly = hasFideListening(permissions) && !hasPack;
+    const hasListening = hasFideListening(permissions);
+    const listeningOnly = hasListening && !hasPack;
 
     const level = typeof lastLevel === "string" && SUGGESTION_LEVELS.has(lastLevel) ? lastLevel : null;
     const limit = 3;
@@ -165,5 +166,5 @@ export async function getMyExamSuggestions(lastLevel?: string | null): Promise<E
         others = (await client.fetch<Exam[]>(EXAMS_OTHER_LEVELS_NOT_IN, { level, done, limit: remain, listeningOnly })) ?? [];
     }
 
-    return [...sameLevel, ...others];
+    return [...sameLevel, ...others].map((exam) => toClientExam(exam, { hasPack, hasListening }));
 }

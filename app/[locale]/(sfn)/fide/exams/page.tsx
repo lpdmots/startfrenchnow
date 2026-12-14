@@ -5,7 +5,7 @@ import { ExamCardsList } from "./components/ExamCardsList";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/app/lib/authOptions";
 import { useTranslations } from "next-intl";
-import { hasFideListening, isExamUnlocked } from "@/app/lib/fideAccess";
+import { hasFideListening, isExamUnlocked, toClientExam } from "@/app/lib/fideAccess";
 import { intelRich } from "@/app/lib/intelRich";
 
 const queryExams = groq`
@@ -36,7 +36,8 @@ export default async function FideExamPage(props: { searchParams: Promise<Record
     const hasPack = !!session?.user?.permissions?.some((p) => p.referenceKey === "pack_fide");
     const hasListening = hasFideListening(session?.user?.permissions);
 
-    const sortedExams = sortExams(exams, hasPack, hasListening);
+    // Les cartes sont rendues dans le navigateur : les examens verrouillés y partent sans leur contenu.
+    const sortedExams = sortExams(exams, hasPack, hasListening).map((exam) => toClientExam(exam, { hasPack, hasListening }));
 
     const initialLevel = parseLevelParam(searchParams?.level);
     const initialType = parseTypeParam(searchParams?.type);
