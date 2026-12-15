@@ -127,7 +127,11 @@ export function computeHeroVideoData(progress: Progress | null | undefined, toc:
 
     // 1) principale : "in-progress" la plus récente ; sinon 1ère non vue (ordre du sommaire)
     const lastInProgress = decorated.filter((d) => d.log.status === "in-progress").at(-1)?.log;
-    const mainPostId = lastInProgress?.post?._ref ?? posts.find((p) => !logs.some((l) => l.status === "watched" && l.post?._ref === p._id))?._id;
+    // Tout est vu : on propose de revoir la dernière vidéo regardée (sinon la carte n'a plus de vidéo).
+    const mainPostId =
+        lastInProgress?.post?._ref ??
+        posts.find((p) => !logs.some((l) => l.status === "watched" && l.post?._ref === p._id))?._id ??
+        decorated.at(-1)?.log.post?._ref;
 
     const mainPost = posts.find((p) => p._id === mainPostId);
     const mainLog = logs.find((l) => l.post?._ref === mainPostId);

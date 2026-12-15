@@ -117,7 +117,7 @@ const MiniVideoCard = ({ video, hasPack, locale }: { video: HeroVideoData["mini"
         <div className="group relative col-span-4 md:col-span-2 xl:col-span-1 p-2 border-2 border-solid border-neutral-600 rounded-lg h-full shadow-on-hover overflow-hidden">
             <Link href={isLocked ? "/fide/pack-fide#pack-pricing" : `/fide/videos/${video.slug}`} className="no-underline w-full h-full text-neutral-800 flex gap-4 items-center">
                 <div className="shrink-0">
-                    <img width={400} height={300} src={urlFor(video.mainImage).url()} alt={video.title} className="mx-auto w-20 h-20 md:mx-0 rounded-lg object-cover object-top" />
+                    <img width={400} height={300} src={video.mainImage ? urlFor(video.mainImage).url() : "/images/pack-fide-hero.png"} alt={video.title} className="mx-auto w-20 h-20 md:mx-0 rounded-lg object-cover object-top" />
                 </div>
                 <div className="grow h-full flex flex-col justify-between gap-2">
                     <h4 className="text-lg font-medium text-neutral-800 text-left line-clamp-3 mb-0">

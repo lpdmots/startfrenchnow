@@ -40,7 +40,7 @@ export const VideoCard = ({ hero, locale, hasPack }: Props) => {
 
     const { main, stats } = hero?.video || {};
     const title = main?.title || t("emptyTitle");
-    const mainImage = (main?.mainImage || main?.mainVideo?.url) as any;
+    const mainImage = main?.mainImage;
     const levels = (main?.levels as string[] | undefined) || []; // ex. ["a1","a2"]
 
     const statusKey = (main?.status as "watched" | "unwatched" | "in-progress" | undefined) || "unwatched";
@@ -54,7 +54,7 @@ export const VideoCard = ({ hero, locale, hasPack }: Props) => {
 
     const badges = [...(statusLabel ? [statusLabel] : []), ...levels];
 
-    const href = !hasPack ? "/fide/pack-fide#pack-pricing" : `/fide/videos/${main?.slug}`;
+    const href = !hasPack ? "/fide/pack-fide#pack-pricing" : main?.slug ? `/fide/videos/${main.slug}` : "/fide/videos";
 
     return (
         <Link href={href} className="group relative no-underline w-full h-full text-neutral-800 flex flex-col gap-4 px-2 py-4">
@@ -78,7 +78,7 @@ export const VideoCard = ({ hero, locale, hasPack }: Props) => {
             </div>
 
             <div className="overflow-hidden w-full rounded-xl flex justify-center bg-neutral-200">
-                <Image src={urlFor(mainImage)?.url() || "/images/placeholder.png"} width={300} height={200} alt={t("altVideoThumb")} className="object-cover w-full h-full" />
+                <Image src={mainImage ? urlFor(mainImage).url() : "/images/pack-fide-hero.png"} width={300} height={200} alt={t("altVideoThumb")} className="object-cover w-full h-full" />
             </div>
 
             <div className="flex justify-between items-center">
