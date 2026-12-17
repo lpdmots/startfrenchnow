@@ -13,6 +13,8 @@ import { Permission } from "@/app/types/sfn/auth";
 import { redirect } from "next/navigation";
 import CommentComposer from "@/app/components/comments/CommentComposer";
 import CommentList from "@/app/components/comments/CommentList";
+import { getFideLessonForPost, getLessonResults } from "@/app/lib/fideLesson";
+import type { FideLesson, FideLessonResults } from "@/app/types/fide/lesson";
 
 const query = groq`
         *[_type=='post' && slug.current == $slug][0] 
@@ -51,7 +53,23 @@ async function CoursFidePage(props: { params: Promise<{ locale: string; slug: st
 
     const localizedPost = localizePosts([post], locale)[0];
 
-    return <CoursFidePageNoAsync post={localizedPost} previous={previous} next={next} hasPack={hasPack} fidePackSommaire={fidePackSommaire} locale={locale} />;
+    // 5) Page de leçon FIDE (contenu payant) : lue ici, côté serveur, seulement après le contrôle d'accès
+    //    ci-dessus (Pack actif, ou leçon en aperçu gratuit). Sans document « Leçon FIDE », rien ne change.
+    const lesson = hasPack || isPreview ? await getFideLessonForPost(post._id) : null;
+    const lessonResults = lesson && hasPack ? await getLessonResults(session?.user?._id, post._id) : {};
+
+    return (
+        <CoursFidePageNoAsync
+            post={localizedPost}
+            previous={previous}
+            next={next}
+            hasPack={hasPack}
+            fidePackSommaire={fidePackSommaire}
+            locale={locale}
+            lesson={lesson}
+            lessonResults={lessonResults}
+        />
+    );
 }
 
 export default CoursFidePage;
@@ -63,15 +81,17 @@ interface PropsNoAsync {
     hasPack: boolean;
     fidePackSommaire: FidePackSommaire;
     locale: "fr" | "en";
+    lesson: FideLesson | null;
+    lessonResults: FideLessonResults;
 }
 
-const CoursFidePageNoAsync = ({ post, previous, next, hasPack, fidePackSommaire, locale }: PropsNoAsync) => {
+const CoursFidePageNoAsync = ({ post, previous, next, hasPack, fidePackSommaire, locale, lesson, lessonResults }: PropsNoAsync) => {
     const previousUrl = previous ? `/fide/videos/${previous.slug}` : null;
     const nextUrl = next ? `/fide/videos/${next.slug}` : null;
 
     return (
         <div className="mb-24 flex w-full flex-col gap-8 md:gap-12">
-            <FidePostContent post={post} previous={previousUrl} next={nextUrl} hasPack={hasPack} fidePackSommaire={fidePackSommaire} />
+            <FidePostContent post={post} previous={previousUrl} next={nextUrl} hasPack={hasPack} fidePackSommaire={fidePackSommaire} lesson={lesson} lessonResults={lessonResults} />
             <CommentComposer resourceType="pack_fide" resourceId={post._id} />
             <CommentList resourceType="pack_fide" resourceId={post._id} locale={locale} />
             <BlogLangFixedButton />

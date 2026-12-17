@@ -37,6 +37,9 @@ type Props = {
 
     /** Appelé à la fin de la vidéo */
     onCompleted?: () => void;
+
+    /** Donne accès à l'élément <video> (ex. chapitres de la page de leçon FIDE qui déplacent la lecture) */
+    externalRef?: React.MutableRefObject<HTMLVideoElement | null>;
 };
 
 export default function VideoProgressPlayer({
@@ -55,8 +58,17 @@ export default function VideoProgressPlayer({
     milestones = [0.2, 0.4, 0.6, 0.8, 0.9, 1],
     onMilestone,
     onCompleted,
+    externalRef,
 }: Props) {
     const videoRef = React.useRef<HTMLVideoElement | null>(null);
+
+    useEffect(() => {
+        if (!externalRef) return;
+        externalRef.current = videoRef.current;
+        return () => {
+            externalRef.current = null;
+        };
+    }, [externalRef]);
 
     // Visiteur non connecté (vidéo en aperçu) → progression locale uniquement, pas de synchro serveur
     const { status: sessionStatus } = useSession();

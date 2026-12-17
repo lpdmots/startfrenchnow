@@ -2,7 +2,6 @@
 import * as React from "react";
 import { motion, useReducedMotion } from "framer-motion";
 import "./MotionSwitch.css";
-import { v4 as uuidv4 } from "uuid";
 
 function cx(...classes: Array<string | false | null | undefined>) {
     return classes.filter(Boolean).join(" ");
@@ -42,7 +41,8 @@ const MotionSwitch = React.forwardRef<HTMLButtonElement, MotionSwitchProps>(
         const isOn = isControlled ? (checked as boolean) : internalChecked;
 
         const reduceMotion = useReducedMotion();
-        const switchId = id ?? uuidv4();
+        const generatedId = React.useId();
+        const switchId = id ?? generatedId;
 
         const setOn = (next: boolean) => {
             if (disabled) return;

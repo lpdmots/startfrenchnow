@@ -76,7 +76,7 @@ export default function SommaireModal({ title = "Sommaire", children, openProp, 
                 {/* On anime aussi l’entête (icône + label) */}
                 <motion.span layoutId="sommaire-header" className="flex items-center gap-2">
                     <FaListUl />
-                    <span className="truncate">Sommaire</span>
+                    <span className="truncate">{title}</span>
                 </motion.span>
             </motion.button>
 

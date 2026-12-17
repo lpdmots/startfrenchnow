@@ -1,7 +1,7 @@
 "use server";
 import { SanityServerClient as client } from "@/app/lib/sanity.clientServerDev";
 import { groq } from "next-sanity";
-import { ExamLog, UserProps, VideoLog } from "../types/sfn/auth";
+import { ExamLog, LessonLog, UserProps, VideoLog } from "../types/sfn/auth";
 import { v4 as uuidv4 } from "uuid";
 import { OpenAI } from "openai";
 import { extractJsonSafe } from "../lib/utils";
@@ -206,7 +206,7 @@ export const getFideVideosPostsSlice = async (offset: number, limit: number) => 
 const queryProgressFull = groq`
   *[_type == "user" && _id == $userId][0]{
     learningProgress[ type == $progressType ]{
-      videoLogs, examLogs, current
+      videoLogs, examLogs, lessonLogs, current
     }
   }
 `;
@@ -256,15 +256,16 @@ function upsertVideoLogArray(logs: VideoLog[] | undefined, postId: string, patch
     return nextLogs;
 }
 
-// Remplace l’entrée learningProgress[type == progressType] en préservant l’autre log (examLogs ou videoLogs)
+// Remplace l’entrée learningProgress[type == progressType] en préservant les autres logs (examLogs, lessonLogs)
 async function replaceLearningProgressEntry(params: {
     userId: string;
     progressType: string;
     nextVideoLogs?: VideoLog[];
     keepExamLogs?: ExamLog[];
+    keepLessonLogs?: LessonLog[];
     currentRef?: { _type: "reference"; _ref: string } | null;
 }) {
-    const { userId, progressType, nextVideoLogs, keepExamLogs, currentRef } = params;
+    const { userId, progressType, nextVideoLogs, keepExamLogs, keepLessonLogs, currentRef } = params;
 
     const baseObj: any = {
         _key: uuidv4(),
@@ -272,6 +273,8 @@ async function replaceLearningProgressEntry(params: {
     };
     if (nextVideoLogs) baseObj.videoLogs = nextVideoLogs;
     if (keepExamLogs) baseObj.examLogs = keepExamLogs;
+    // Exercices des pages de leçon : à garder, sinon « vidéo vue » les effacerait
+    if (keepLessonLogs?.length) baseObj.lessonLogs = keepLessonLogs;
     if (currentRef) {
         baseObj.current = { post: currentRef, updatedAt: nowISO() };
     }
@@ -303,7 +306,7 @@ export async function syncVideoMilestone(evt: Extract<VideoEvent, { kind: "miles
     const progressType = evt.progressType || "pack_fide"; // garde un défaut
     const { postId, milestone, progress } = evt;
     const now = nowISO();
-    const user: { learningProgress?: Array<{ videoLogs?: VideoLog[]; examLogs?: ExamLog[] }> } | null = await client.fetch(queryProgressFull, { userId, progressType });
+    const user: { learningProgress?: Array<{ videoLogs?: VideoLog[]; examLogs?: ExamLog[]; lessonLogs?: LessonLog[] }> } | null = await client.fetch(queryProgressFull, { userId, progressType });
 
     const current = user?.learningProgress?.[0] ?? {};
     const existingVideoLogs = current?.videoLogs ?? [];
@@ -335,6 +338,7 @@ export async function syncVideoMilestone(evt: Extract<VideoEvent, { kind: "miles
         progressType,
         nextVideoLogs,
         keepExamLogs: existingExamLogs as any,
+        keepLessonLogs: (current as { lessonLogs?: LessonLog[] })?.lessonLogs,
         currentRef: toRef(postId),
     });
 
@@ -349,7 +353,7 @@ export async function markVideoCompleted(evt: Extract<VideoEvent, { kind: "compl
     const progressType = evt.progressType || "pack_fide";
     const { postId } = evt;
     const now = nowISO();
-    const user: { learningProgress?: Array<{ videoLogs?: VideoLog[]; examLogs?: ExamLog[] }> } | null = await client.fetch(queryProgressFull, { userId, progressType });
+    const user: { learningProgress?: Array<{ videoLogs?: VideoLog[]; examLogs?: ExamLog[]; lessonLogs?: LessonLog[] }> } | null = await client.fetch(queryProgressFull, { userId, progressType });
 
     const current = user?.learningProgress?.[0] ?? {};
     const existingVideoLogs = current?.videoLogs ?? [];
@@ -372,6 +376,7 @@ export async function markVideoCompleted(evt: Extract<VideoEvent, { kind: "compl
         progressType,
         nextVideoLogs,
         keepExamLogs: existingExamLogs as any,
+        keepLessonLogs: (current as { lessonLogs?: LessonLog[] })?.lessonLogs,
         currentRef: null, // plus de "current" une fois vu
     });
 
@@ -410,7 +415,7 @@ export async function resetVideoProgress({ progressType, postId }: { progressTyp
     const now = nowISO();
 
     const user: {
-        learningProgress?: Array<{ videoLogs?: VideoLog[]; examLogs?: ExamLog[] }>;
+        learningProgress?: Array<{ videoLogs?: VideoLog[]; examLogs?: ExamLog[]; lessonLogs?: LessonLog[] }>;
     } = await client.fetch(queryProgressFull, { userId, progressType: type });
 
     const current = user?.learningProgress?.[0] ?? {};
@@ -435,6 +440,7 @@ export async function resetVideoProgress({ progressType, postId }: { progressTyp
         progressType: type,
         nextVideoLogs,
         keepExamLogs: existingExamLogs as any,
+        keepLessonLogs: (current as { lessonLogs?: LessonLog[] })?.lessonLogs,
         // vidéo "en cours" → on (re)renseigne current
         currentRef: toRef(postId),
     });

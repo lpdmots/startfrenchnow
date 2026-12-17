@@ -55,6 +55,23 @@ export interface Progress {
     type: PackagesKey;
     videoLogs?: VideoLog[];
     examLogs?: ExamLog[];
+    lessonLogs?: LessonLog[];
+}
+
+// Exercices faits sur une page de leçon FIDE (scores de 0 à 1, jamais une note FIDE)
+export interface LessonExerciseResult {
+    _key: string;
+    exerciseKey: string;
+    bestScore: number;
+    lastScore: number;
+    updatedAt: string;
+}
+
+export interface LessonLog {
+    _key: string;
+    post: Reference;
+    exercises?: LessonExerciseResult[];
+    updatedAt: string;
 }
 
 export interface VideoLog {

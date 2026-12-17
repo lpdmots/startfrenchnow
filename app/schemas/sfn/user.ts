@@ -564,6 +564,54 @@ export default defineType({
                                 },
                             ],
                         }),
+
+                        // -------------------------
+                        // Exercices des pages de leçon FIDE (document « Leçon FIDE »)
+                        // -------------------------
+                        defineField({
+                            name: "lessonLogs",
+                            title: "Exercices des leçons (logs)",
+                            type: "array",
+                            of: [
+                                {
+                                    name: "lessonLog",
+                                    type: "object",
+                                    title: "Exercices d'une leçon",
+                                    fields: [
+                                        defineField({
+                                            name: "post",
+                                            title: "Leçon (Post)",
+                                            type: "reference",
+                                            to: [{ type: "post" }],
+                                            validation: (Rule) => Rule.required(),
+                                        }),
+                                        defineField({
+                                            name: "exercises",
+                                            title: "Exercices faits",
+                                            type: "array",
+                                            of: [
+                                                {
+                                                    name: "exerciseResult",
+                                                    type: "object",
+                                                    fields: [
+                                                        // _key de l'exercice dans le document « Leçon FIDE »
+                                                        defineField({ name: "exerciseKey", title: "Exercice (clé)", type: "string" }),
+                                                        defineField({ name: "bestScore", title: "Meilleur score (0..1)", type: "number" }),
+                                                        defineField({ name: "lastScore", title: "Dernier score (0..1)", type: "number" }),
+                                                        defineField({ name: "updatedAt", title: "Dernière fois", type: "datetime" }),
+                                                    ],
+                                                },
+                                            ],
+                                        }),
+                                        defineField({ name: "updatedAt", title: "Dernière mise à jour", type: "datetime" }),
+                                    ],
+                                    preview: {
+                                        select: { title: "post.title", count: "exercises.length" },
+                                        prepare: ({ title, count }) => ({ title: title || "Leçon", subtitle: `${count ?? 0} exercice(s) fait(s)` }),
+                                    },
+                                },
+                            ],
+                        }),
                     ],
                     preview: {
                         select: {

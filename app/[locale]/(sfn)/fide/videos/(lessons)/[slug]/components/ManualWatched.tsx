@@ -2,9 +2,11 @@
 import MotionSwitch from "@/app/components/common/MotionSwitch/MotionSwitch";
 import { useSfnStore } from "@/app/stores/sfnStore";
 import { useEffect, useState, useTransition } from "react";
+import { useLocale } from "next-intl";
 import { markVideoSeenManually, resetVideoProgress } from "@/app/serverActions/fideExamActions";
 
 export const ManualWatched = ({ postId, progressType = "pack_fide" }: { postId: string; progressType?: string }) => {
+    const locale = useLocale();
     // source de vérité locale (persistée par zustand)
     const watchedFromStore = useSfnStore((s) => s.watchedVideos.includes(postId));
     const addWatchedVideo = useSfnStore((s) => s.addWatchedVideo);
@@ -51,5 +53,5 @@ export const ManualWatched = ({ postId, progressType = "pack_fide" }: { postId: 
         });
     };
 
-    return <MotionSwitch size="md" label="Vu" checked={watched} onCheckedChange={handleManualWatched} disabled={isPending} />;
+    return <MotionSwitch size="md" label={locale === "fr" ? "Vu" : "Watched"} checked={watched} onCheckedChange={handleManualWatched} disabled={isPending} />;
 };

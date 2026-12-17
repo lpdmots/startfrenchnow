@@ -697,7 +697,9 @@
                 "packFide": "Exam Pack",
                 "summary": "{modules, plural, one {# module} other {# modules}} • {lessons, plural, one {# lesson} other {# lessons}}",
                 "progress": "{watched}/{total} {total, plural, one {lesson} other {lessons}} • {duration}",
-                "freePreview": "Preview"
+                "freePreview": "Preview",
+                "exercises": "Exercises {done}/{total}",
+                "bestScore": "best {score}%"
             }
         },
         "CommentComposer": {

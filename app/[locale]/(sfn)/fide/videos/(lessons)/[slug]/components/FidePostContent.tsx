@@ -16,6 +16,9 @@ import { FidePackSommaire } from "@/app/serverActions/productActions";
 import { CoursesAccordionClient } from "../../../../components/CoursesAccordionClient";
 import clsx from "clsx";
 import OfficialFideSourceNotice from "@/app/components/sfn/post/OfficialFideSourceNotice";
+import { useRef } from "react";
+import type { FideLesson, FideLessonResults } from "@/app/types/fide/lesson";
+import FideLessonView from "./lesson/FideLessonView";
 
 const cloudFrontDomain = process.env.NEXT_PUBLIC_CLOUD_FRONT_DOMAIN_NAME;
 
@@ -27,6 +30,8 @@ function FidePostContent({
     fidePackSommaire,
     linkPrefix, // pour avoir le bon link vers la vidéo
     progressType = "pack_fide", // pour suivre la progression du user
+    lesson = null, // page de leçon FIDE (résumé, mots, exercices, cartes), lue côté serveur après contrôle d'accès
+    lessonResults = {},
 }: {
     post: Post;
     previous: string | null;
@@ -35,9 +40,12 @@ function FidePostContent({
     fidePackSommaire: FidePackSommaire;
     linkPrefix?: string;
     progressType?: string;
+    lesson?: FideLesson | null;
+    lessonResults?: FideLessonResults;
 }) {
     const locale = useLocale() as Locale;
     const { title, categories, mainVideo, mainImage, body } = post;
+    const videoRef = useRef<HTMLVideoElement | null>(null);
 
     return (
         <div className="space-y-8">
@@ -54,6 +62,7 @@ function FidePostContent({
                                 progressType={progressType}
                                 subtitleFRUrl={mainVideo.subtitleFr ? cloudFrontDomain + mainVideo.subtitleFr : undefined}
                                 subtitleENUrl={mainVideo.subtitleEn ? cloudFrontDomain + mainVideo.subtitleEn : undefined}
+                                externalRef={lesson ? videoRef : undefined}
                             />
 
                             {previous && (
@@ -96,7 +105,7 @@ function FidePostContent({
                     <h1 className="display-3 mb-0 flex justify-center w-full lg:w-auto lg:justify-start">{title}</h1>
                     <div className="flex items-center justify-between w-full lg:w-auto">
                         <div className="lg:hidden">
-                            <SommaireModal>
+                            <SommaireModal title={locale === "fr" ? "Sommaire" : "Contents"}>
                                 <CoursesAccordionClient fidePackSommaire={fidePackSommaire} hasPack={hasPack} expandAll={false} linkPrefix={linkPrefix} />
                             </SommaireModal>
                         </div>
@@ -104,8 +113,9 @@ function FidePostContent({
                     </div>
                 </div>
             </div>
+            {lesson && <FideLessonView lesson={lesson} postId={post._id} locale={locale} canSave={hasPack} initialResults={lessonResults} videoRef={videoRef} />}
             <div className="mg-bottom-48px">
-                {!!body?.length ? (
+                {lesson && !body?.length ? null : !!body?.length ? (
                     <>
                         <PortableText value={body} components={RichTextComponents(categories[0] as keyof typeof CATEGORIESCOLORS)} />
                     </>

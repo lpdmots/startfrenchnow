@@ -1,6 +1,6 @@
 "use client";
 
-import { LuLock, LuFileText, LuClock } from "react-icons/lu";
+import { LuLock, LuFileText, LuClock, LuPencilLine } from "react-icons/lu";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/app/components/ui/accordion";
 import clsx from "clsx";
 import { Link } from "@/i18n/navigation";
@@ -18,6 +18,8 @@ import { useSfnStore } from "@/app/stores/sfnStore";
 import { useTranslations } from "next-intl";
 import { Locale } from "@/i18n";
 import { PdfDropdown } from "./PdfDropdown";
+import { useInitializeFideLessonStats } from "@/app/hooks/lessons/useInitializeFideLessonStats";
+import type { FideLessonStats } from "@/app/types/fide/lesson";
 
 const cloudFrontDomain = process.env.NEXT_PUBLIC_CLOUD_FRONT_DOMAIN_NAME;
 
@@ -98,6 +100,10 @@ export function CoursesAccordionClient({
     }, []);
     const safeWatched = mounted ? watchedVideos : [];
 
+    // Exercices des pages de leçon FIDE (faits / total, meilleur score), seulement pour un élève du Pack
+    const lessonStats = useInitializeFideLessonStats(effectiveHasPack && linkPrefix === "/fide/videos/");
+    const safeLessonStats = mounted ? lessonStats : {};
+
     // 0) Clé du premier module (fallback si pas de slug)
     const defaultModuleKey = useMemo(() => {
         const firstPkg = visiblePackSommaire.packages?.[0];
@@ -136,8 +142,8 @@ export function CoursesAccordionClient({
         <>
             {visiblePackSommaire.packages.map((block, idx) => (
                 <div key={block.referenceKey} className={clsx("p-0 pb-2 sm:p-4", noPadding && "p-0")}>
-                    <div className="mb-3 flex items-center justify-between">
-                        {withPackageName && <h3 className="m-0 text-lg font-semibold text-neutral-800">{block.referenceKey === "pack_fide" ? t("packFide") : block.title}</h3>}
+                    <div className="mb-3 flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+                        {withPackageName && <h3 className="m-0 whitespace-nowrap text-lg font-semibold text-neutral-800">{block.referenceKey === "pack_fide" ? t("packFide") : block.title}</h3>}
                         <div className="text-sm text-neutral-600">
                             <div className="text-sm text-neutral-600">
                                 {t("summary", {
@@ -158,7 +164,7 @@ export function CoursesAccordionClient({
                                     <AccordionTrigger className="px-4 hover:no-underline rounded-lg text-neutral-800 border-2 border-solid border-neutral-800 bg-neutral-100 mb-2">
                                         <div className="flex flex-col sm:flex-row w-full sm:items-center justify-between pr-4 sm:flex-wrap">
                                             <div className="flex gap-2 mr-2">
-                                                <div className="font-medium text-neutral-800 text-base">
+                                                <div className="font-medium text-neutral-800 text-base text-left">
                                                     {mod.title} {!!mod?.level && mod.level.length > 0 && `(${LEVELDATA[mod.level[0]]?.label})`}
                                                 </div>
                                             </div>
@@ -184,6 +190,7 @@ export function CoursesAccordionClient({
                                                     watchedVideos={safeWatched}
                                                     linkPrefix={linkPrefix}
                                                     currentPostSlug={currentPostSlug}
+                                                    exerciseStats={safeLessonStats[post._id]}
                                                 />
                                             ))}
                                         </div>
@@ -206,6 +213,7 @@ function LessonRow({
     watchedVideos,
     linkPrefix,
     currentPostSlug,
+    exerciseStats,
 }: {
     lesson: Post;
     hasPack: boolean;
@@ -214,6 +222,7 @@ function LessonRow({
     watchedVideos: string[];
     linkPrefix: string;
     currentPostSlug?: string;
+    exerciseStats?: FideLessonStats;
 }) {
     const pathname = usePathname();
     const isFideSection = pathname?.includes("/fide") || false;
@@ -241,6 +250,16 @@ function LessonRow({
                         <span className="inline-flex items-center gap-1">
                             <LuClock /> {secondsToMinutes(lesson.durationSec ?? 0)}
                         </span>
+                        {!!exerciseStats?.total && (
+                            <span className="inline-flex items-center gap-1" suppressHydrationWarning>
+                                <LuPencilLine />
+                                {t("exercises", {
+                                    done: exerciseStats.done,
+                                    total: exerciseStats.total,
+                                })}
+                                {exerciseStats.best !== null && ` · ${t("bestScore", { score: Math.round(exerciseStats.best * 100) })}`}
+                            </span>
+                        )}
                         {lesson.resources && lesson.resources.length > 0 && (
                             <span style={{ pointerEvents: isActive ? "auto" : "initial" }}>
                                 <PdfButton locale={isFideSection ? "fr" : "en"} resources={lesson.resources} />

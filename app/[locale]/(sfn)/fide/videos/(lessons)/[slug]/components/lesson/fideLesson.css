@@ -1,0 +1,1671 @@
+/*! purgecss start ignore */
+/* Page de leçon FIDE : « la fiche du prof, passée au surligneur ».
+   Tout est rangé sous .fl-root pour ne rien changer ailleurs sur le site.
+   - Une couleur par partie (bande noire, rond coloré, onglet) : jaune, bleu, violet, vert.
+   - Des fiches blanches à contour noir et tête colorée ; un panneau gris pour les schémas.
+   - Le jaune montre aussi ce que l'on entend ou ce que l'on touche.
+   - Le vert et le rouge d'une réponse viennent toujours avec une icône.
+   - L'ombre franche reste réservée à la carte à retourner.
+   Le bloc « purgecss ignore » garde les classes composées dans le code (ex. fl-${status}) et le mode sombre. */
+
+.fl-root {
+    --fl-ink: #0b0b0b;
+    --fl-text: #333231;
+    --fl-muted: #5e5d5a;
+    --fl-rule: #dfdbd2;
+    --fl-edge: #8a867e;
+    --fl-paper: #faf9f6;
+    --fl-surface: #ffffff;
+    --fl-tint: #f1eee7;
+    --fl-mark: #ffc431;
+    --fl-mark-soft: #ffeec2;
+    --fl-on-mark: #0b0b0b;
+    --fl-link: #0a5cb8;
+    --fl-ok: #00695a;
+    --fl-ok-soft: #dff5ee;
+    --fl-ko: #b5132a;
+    --fl-ko-soft: #ffe7ea;
+    --fl-warn: #7a4e00;
+    --fl-warn-soft: #ffeec2;
+    --fl-band: #0b0b0b;
+
+    /* Teintes claires des couleurs du site, pour les fonds */
+    --fl-yellow-soft: #ffeec2;
+    --fl-blue-soft: #d8ebff;
+    --fl-purple-soft: #e6e2ff;
+    --fl-coral-soft: #ffdfe3;
+    --fl-green-soft: #cdf5ec;
+
+    /* Six tailles, pas plus */
+    --fl-t-title: 1.75rem;
+    --fl-t-head: 1.25rem;
+    --fl-t-body: 1.0625rem;
+    --fl-t-small: 0.9375rem;
+    --fl-t-note: 0.8125rem;
+    --fl-t-card: clamp(1.5rem, 6vw, 2rem);
+
+    --fl-radius: 12px;
+    --fl-ease: cubic-bezier(0.22, 1, 0.36, 1);
+
+    padding-inline: 8px;
+    color: var(--fl-text);
+    font-size: var(--fl-t-body);
+    font-weight: 400;
+    line-height: 1.6;
+    text-align: left;
+    accent-color: var(--fl-ink);
+}
+[data-theme="dark"] .fl-root {
+    --fl-ink: #ffffff;
+    --fl-text: #dedbd5;
+    --fl-muted: #b3afa7;
+    --fl-rule: #34322f;
+    --fl-edge: #85817a;
+    --fl-paper: #0e0e0e;
+    --fl-surface: #1d1d1d;
+    --fl-tint: #232220;
+    --fl-mark-soft: #4a3907;
+    --fl-link: #7dbcff;
+    --fl-ok: #5cdcbf;
+    --fl-ok-soft: #0c322a;
+    --fl-ko: #ff9ba7;
+    --fl-ko-soft: #43151c;
+    --fl-warn: #ffd56e;
+    --fl-warn-soft: #3d2f06;
+    --fl-band: #1d1d1d;
+    --fl-yellow-soft: #3f3108;
+    --fl-blue-soft: #12304d;
+    --fl-purple-soft: #2c2560;
+    --fl-coral-soft: #4c1c24;
+    --fl-green-soft: #0d3a31;
+}
+/* Couleur du bloc : vive (--fl-c), claire (--fl-c-soft), encre posée sur la vive (--fl-on-c) */
+.fl-root .fl-c-yellow {
+    --fl-c: #ffc431;
+    --fl-c-soft: var(--fl-yellow-soft);
+    --fl-on-c: #0b0b0b;
+}
+.fl-root .fl-c-blue {
+    --fl-c: #1c92ff;
+    --fl-c-soft: var(--fl-blue-soft);
+    --fl-on-c: #0b0b0b;
+}
+.fl-root .fl-c-purple {
+    --fl-c: #5c42fb;
+    --fl-c-soft: var(--fl-purple-soft);
+    --fl-on-c: #ffffff;
+}
+.fl-root .fl-c-coral {
+    --fl-c: #ff4a60;
+    --fl-c-soft: var(--fl-coral-soft);
+    --fl-on-c: #0b0b0b;
+}
+.fl-root .fl-c-green {
+    --fl-c: #00c9a7;
+    --fl-c-soft: var(--fl-green-soft);
+    --fl-on-c: #0b0b0b;
+}
+@media (min-width: 768px) {
+    .fl-root {
+        --fl-t-title: 2rem;
+        padding-inline: 0;
+    }
+}
+
+/* Remises à zéro. « .fl-root.fl-root » : plus fort que les styles généraux du site (p:not([class])…),
+   et « :where() » pour rester plus faible que les classes de ce fichier, écrites « .fl-root .fl-… » plus bas. */
+.fl-root.fl-root :where(h2, h3, p, ul, ol, li) {
+    margin: 0;
+    padding: 0;
+}
+.fl-root.fl-root :where(ul, ol) {
+    list-style: none;
+}
+.fl-root.fl-root :where(h2, h3) {
+    color: var(--fl-ink);
+    font-family: inherit;
+    font-weight: 700;
+    line-height: 1.3;
+    text-wrap: balance;
+}
+.fl-root.fl-root :where(h3) {
+    font-size: var(--fl-t-head);
+}
+.fl-root.fl-root :where(p, li) {
+    text-wrap: pretty;
+}
+.fl-root.fl-root :where(button) {
+    font: inherit;
+    color: inherit;
+    text-align: inherit;
+    cursor: pointer;
+    border: 0;
+    border-radius: 0;
+    background: none;
+    padding: 0;
+}
+.fl-root.fl-root :where(button:disabled) {
+    cursor: default;
+}
+.fl-root.fl-root :where(input) {
+    font: inherit;
+}
+.fl-root.fl-root :where(a, button, input, [tabindex]):focus-visible {
+    outline: 3px solid var(--fl-link);
+    outline-offset: 2px;
+}
+.fl-root ::selection {
+    background: var(--fl-mark);
+    color: var(--fl-on-mark);
+}
+.fl-root [hidden] {
+    display: none !important;
+}
+
+/* La phrase en français : ce qu'il faut retenir, donc ce qui est le plus noir */
+.fl-root q {
+    quotes: "«\00a0" "\00a0»";
+    font-weight: 600;
+    color: var(--fl-ink);
+}
+.fl-root strong {
+    font-weight: 700;
+    color: var(--fl-ink);
+}
+
+/* Coup de surligneur */
+.fl-root .fl-mark {
+    background: var(--fl-mark);
+    color: var(--fl-on-mark);
+    padding: 0.06em 0.22em;
+    margin-inline: -0.22em;
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
+}
+
+/* Bandeau d'essai */
+.fl-root .fl-test {
+    font-size: var(--fl-t-small);
+    color: var(--fl-warn);
+    padding-bottom: 16px;
+}
+
+/* Boutons */
+.fl-root .fl-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    min-height: 48px;
+    padding: 10px 22px;
+    border: 2px solid var(--fl-ink);
+    border-radius: var(--fl-radius);
+    background: var(--fl-ink);
+    color: var(--fl-paper);
+    font-size: var(--fl-t-small);
+    font-weight: 600;
+    line-height: 1.2;
+    transition:
+        background-color 0.18s var(--fl-ease),
+        color 0.18s var(--fl-ease),
+        border-color 0.18s var(--fl-ease),
+        transform 0.18s var(--fl-ease);
+}
+.fl-root .fl-btn:hover:not(:disabled) {
+    background: var(--fl-mark);
+    color: var(--fl-on-mark);
+}
+.fl-root .fl-btn:active:not(:disabled) {
+    transform: translateY(2px);
+}
+.fl-root .fl-btn:disabled {
+    border-color: var(--fl-tint);
+    background: var(--fl-tint);
+    color: var(--fl-muted);
+    cursor: not-allowed;
+}
+.fl-root .fl-btn-line {
+    background: var(--fl-surface);
+    color: var(--fl-ink);
+}
+.fl-root .fl-btn-line:disabled {
+    border-color: var(--fl-rule);
+    background: transparent;
+}
+.fl-root .fl-btn-square {
+    width: 48px;
+    padding: 0;
+}
+.fl-root .fl-link {
+    min-height: 44px;
+    font-size: var(--fl-t-small);
+    font-weight: 600;
+    color: var(--fl-link);
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 4px;
+}
+.fl-root .fl-fb .fl-link {
+    min-height: 0;
+    padding-block: 10px;
+    margin-block: -10px;
+}
+.fl-root .fl-link:hover {
+    text-decoration-thickness: 2px;
+}
+
+/* ---------- Chapitres : une ligne avec le chapitre en cours, la liste au clic ---------- */
+
+.fl-root .fl-chapters {
+    margin: 24px 0 0;
+    border: 1.5px solid var(--fl-ink);
+    border-radius: 16px;
+    background: var(--fl-surface);
+}
+.fl-root .fl-chap-toggle {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 2px 16px;
+    width: 100%;
+    min-height: 56px;
+    padding: 12px 16px;
+    border-radius: 14px;
+    color: var(--fl-ink);
+    font-size: var(--fl-t-small);
+    font-weight: 400;
+    line-height: 1.5;
+}
+.fl-root .fl-chap-title {
+    font-size: var(--fl-t-head);
+    font-weight: 700;
+    line-height: 1.3;
+}
+.fl-root .fl-chap-now {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    color: var(--fl-text);
+    text-wrap: pretty;
+}
+.fl-root .fl-chap-more {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-weight: 600;
+}
+.fl-root .fl-chap-more svg {
+    flex: none;
+    transition: transform 0.2s var(--fl-ease);
+}
+.fl-root .fl-chap-toggle[aria-expanded="true"] svg {
+    transform: rotate(180deg);
+}
+.fl-root .fl-chap-toggle:hover .fl-chap-more span {
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 4px;
+}
+.fl-root .fl-chapters time {
+    justify-self: start;
+    padding: 0 5px;
+    color: var(--fl-muted);
+    font-variant-numeric: tabular-nums;
+}
+.fl-root .fl-chap-now time {
+    margin-right: 4px;
+    background: var(--fl-mark);
+    color: var(--fl-on-mark);
+    font-weight: 600;
+}
+.fl-root .fl-chapters ol {
+    margin: 0 16px 8px;
+    border-top: 1px solid var(--fl-rule);
+    animation: fl-appear 0.25s var(--fl-ease);
+}
+.fl-root .fl-chapters li {
+    break-inside: avoid;
+}
+.fl-root .fl-chapters li + li {
+    border-top: 1px solid var(--fl-rule);
+}
+.fl-root .fl-chapters li button {
+    width: 100%;
+    min-height: 44px;
+    display: grid;
+    grid-template-columns: 3.6rem minmax(0, 1fr);
+    align-items: baseline;
+    padding: 10px 0;
+    font-size: var(--fl-t-small);
+    line-height: 1.4;
+}
+.fl-root .fl-chapters li time {
+    margin-left: -5px;
+}
+.fl-root .fl-chapters li button:hover span {
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 4px;
+}
+.fl-root .fl-chapters li button[aria-current="true"] {
+    color: var(--fl-ink);
+    font-weight: 600;
+}
+.fl-root .fl-chapters li button[aria-current="true"] time {
+    margin-left: 0;
+    background: var(--fl-mark);
+    color: var(--fl-on-mark);
+}
+@media (min-width: 768px) {
+    .fl-root .fl-chap-toggle {
+        grid-template-columns: auto minmax(0, 1fr) auto;
+        gap: 20px;
+        padding: 12px 20px;
+    }
+    .fl-root .fl-chap-now {
+        grid-column: 2;
+        grid-row: 1;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+    .fl-root .fl-chap-more {
+        grid-column: 3;
+    }
+    .fl-root .fl-chapters ol {
+        columns: 2;
+        column-gap: 40px;
+        margin: 0 20px 12px;
+    }
+}
+
+/* ---------- Menu collant ---------- */
+
+.fl-root .fl-tabs {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    margin: 40px -8px 0;
+    padding: 0 8px;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 12px;
+    background: var(--fl-paper);
+    border-bottom: 1px solid var(--fl-rule);
+}
+.fl-root .fl-tabs ul {
+    flex: 1;
+    display: flex;
+    justify-content: space-between;
+}
+.fl-root .fl-tabs a {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 56px;
+    padding: 6px 4px 4px;
+    margin-bottom: -1px;
+    border-bottom: 5px solid transparent;
+    color: var(--fl-muted);
+    font-size: var(--fl-t-small);
+    line-height: 1.3;
+    text-decoration: none;
+    white-space: nowrap;
+    transition:
+        color 0.18s var(--fl-ease),
+        border-color 0.18s var(--fl-ease);
+}
+.fl-root .fl-tabs small {
+    font-size: var(--fl-t-note);
+    font-variant-numeric: tabular-nums;
+}
+.fl-root .fl-tabs a:hover {
+    color: var(--fl-ink);
+    border-bottom-color: var(--fl-rule);
+}
+.fl-root .fl-tabs a[aria-current="true"] {
+    color: var(--fl-ink);
+    font-weight: 700;
+    border-bottom-color: var(--fl-c);
+}
+.fl-root .fl-tabs a[aria-current="true"] small {
+    font-weight: 400;
+}
+@media (min-width: 768px) {
+    .fl-root .fl-tabs {
+        margin: 48px 0 0;
+        padding: 0;
+    }
+    .fl-root .fl-tabs ul {
+        flex: none;
+        justify-content: flex-start;
+        gap: 40px;
+    }
+    .fl-root .fl-tabs a {
+        flex-direction: row;
+        align-items: baseline;
+        gap: 7px;
+        padding: 16px 0 10px;
+        font-size: var(--fl-t-body);
+    }
+}
+
+/* Langue : toujours sous la main, à droite du menu */
+.fl-root .fl-lang {
+    flex: none;
+    display: flex;
+    align-self: center;
+    padding: 2px;
+    border: 1.5px solid var(--fl-ink);
+    border-radius: 11px;
+}
+.fl-root .fl-lang button {
+    position: relative;
+    display: grid;
+    place-items: center;
+    min-width: 32px;
+    min-height: 30px;
+    padding: 0 4px;
+    border-radius: 8px;
+    color: var(--fl-text);
+    font-size: var(--fl-t-note);
+    font-weight: 600;
+    line-height: 1;
+    transition:
+        color 0.18s var(--fl-ease),
+        background-color 0.18s var(--fl-ease);
+}
+/* Zone de toucher de 44px de haut */
+.fl-root .fl-lang button::after {
+    content: "";
+    position: absolute;
+    inset: -8px 0;
+}
+.fl-root .fl-lang button:hover {
+    background: var(--fl-tint);
+}
+.fl-root .fl-lang button[aria-pressed="true"] {
+    background: var(--fl-ink);
+    color: var(--fl-paper);
+}
+.fl-root .fl-lang .fl-long {
+    display: none;
+}
+/* La largeur de la colonne compte, pas celle de l'écran : à côté du sommaire, la colonne est étroite */
+.fl-root .fl-tabs {
+    container-type: inline-size;
+}
+@media (min-width: 768px) {
+    .fl-root .fl-lang button {
+        min-height: 34px;
+        padding: 0 12px;
+        font-size: var(--fl-t-small);
+    }
+}
+@container (min-width: 660px) {
+    .fl-root .fl-lang .fl-long {
+        display: inline;
+    }
+    .fl-root .fl-lang .fl-brief {
+        display: none;
+    }
+}
+
+/* Très petits téléphones : le menu et la langue restent sur une ligne */
+@media (max-width: 374px) {
+    .fl-root .fl-tabs {
+        gap: 6px;
+    }
+    .fl-root .fl-tabs a {
+        padding-inline: 1px;
+        font-size: var(--fl-t-note);
+    }
+    .fl-root .fl-lang button {
+        min-width: 28px;
+        padding: 0 2px;
+    }
+    .fl-root .fl-chap-more span {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+    }
+}
+
+/* ---------- Parties de la page ---------- */
+
+.fl-root .fl-sec {
+    scroll-margin-top: 24px;
+    padding: 80px 0 0; /* le site donne 240px à chaque <section> */
+}
+@media (min-width: 768px) {
+    .fl-root .fl-sec {
+        padding-top: 112px;
+    }
+}
+.fl-root .fl-board,
+.fl-root .fl-band + .fl-sheet {
+    margin-top: 28px;
+}
+@media (min-width: 768px) {
+    .fl-root .fl-board,
+    .fl-root .fl-band + .fl-sheet {
+        margin-top: 48px;
+    }
+}
+
+/* En-tête d'une partie : la bande « Contact préparation au test » du site */
+.fl-root .fl-band {
+    --fl-ink: #ffffff;
+    --fl-muted: #d0ccc4;
+    --fl-rule: #5a5752;
+    --fl-link: #7dbcff;
+    display: grid;
+    grid-template-columns: 84px minmax(0, 1fr);
+    align-items: center;
+    gap: 0 14px;
+    margin-top: 8px;
+    padding: 14px 16px 14px 10px;
+    border-radius: 18px;
+    background: var(--fl-band);
+}
+.fl-root .fl-disc {
+    display: grid;
+    place-items: center;
+    width: 84px;
+    height: 84px;
+    align-self: start;
+    margin-top: -34px;
+    border: 2px solid #0b0b0b;
+    border-radius: 50%;
+    background: var(--fl-c);
+}
+.fl-root .fl-disc svg {
+    width: 52px;
+    height: 52px;
+}
+.fl-root .fl-band h2 {
+    font-size: var(--fl-t-title);
+    letter-spacing: -0.015em;
+    line-height: 1.2;
+}
+.fl-root .fl-band p {
+    margin-top: 4px;
+    color: var(--fl-muted);
+    font-size: var(--fl-t-small);
+    line-height: 1.5;
+}
+.fl-root .fl-band > :nth-child(3) {
+    grid-column: 1 / -1;
+    margin-top: 12px;
+    padding-left: 6px;
+}
+@media (min-width: 768px) {
+    .fl-root .fl-band {
+        grid-template-columns: 132px minmax(0, 1fr) auto;
+        gap: 24px;
+        padding: 20px 28px 20px 20px;
+    }
+    .fl-root .fl-disc {
+        width: 132px;
+        height: 132px;
+        align-self: center;
+        margin-block: -40px;
+    }
+    .fl-root .fl-disc svg {
+        width: 78px;
+        height: 78px;
+    }
+    .fl-root .fl-band > :nth-child(3) {
+        grid-column: 3;
+        margin-top: 0;
+        padding-left: 0;
+    }
+}
+/* ---------- Résumé ---------- */
+
+/* Fiche : contour noir, tête colorée */
+.fl-root .fl-sheet {
+    border: 1.5px solid var(--fl-ink);
+    border-radius: 16px;
+    background: var(--fl-surface);
+    overflow: clip;
+}
+.fl-root :is(.fl-topic, .fl-wgroup) > h3 {
+    padding: 12px 16px;
+    border-bottom: 1.5px solid var(--fl-ink);
+    background: var(--fl-c-soft);
+}
+.fl-root .fl-topic > .fl-rich {
+    padding: 16px 16px 20px;
+}
+.fl-root .fl-badge {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 36px;
+    height: 36px;
+    border: 1.5px solid #0b0b0b;
+    border-radius: 10px;
+    background: var(--fl-c);
+    color: var(--fl-on-c);
+}
+.fl-root .fl-board {
+    display: grid;
+    gap: 20px;
+}
+.fl-root .fl-callout {
+    padding: 18px 16px 20px;
+    border-radius: 16px;
+    background: var(--fl-c-soft);
+}
+.fl-root .fl-callout-label {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 10px;
+    color: var(--fl-ink);
+    font-size: var(--fl-t-head);
+    font-weight: 700;
+    line-height: 1.3;
+}
+@media (min-width: 768px) {
+    .fl-root .fl-board {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 24px;
+    }
+    .fl-root .fl-board > :is(.fl-wide, .fl-diagram) {
+        grid-column: 1 / -1;
+    }
+    .fl-root :is(.fl-topic, .fl-wgroup) > h3 {
+        padding: 12px 20px;
+    }
+    .fl-root .fl-topic > .fl-rich {
+        padding: 18px 20px 22px;
+    }
+    .fl-root .fl-callout {
+        padding: 20px 20px 22px;
+    }
+}
+.fl-root .fl-rich {
+    max-width: 66ch;
+}
+.fl-root .fl-rich :is(li, p) + :is(li, p) {
+    margin-top: 12px;
+}
+.fl-root .fl-rich ul > li {
+    position: relative;
+    padding-left: 24px;
+}
+.fl-root .fl-rich ul > li::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 0.48em;
+    width: 11px;
+    height: 11px;
+    border: 2px solid var(--fl-ink);
+    border-radius: 3px;
+    background: var(--fl-c);
+}
+.fl-root .fl-rich ol {
+    list-style: decimal;
+    padding-left: 1.4em;
+}
+.fl-root .fl-g {
+    border-bottom: 2px dotted var(--fl-link);
+    cursor: help;
+    transition: background-color 0.18s var(--fl-ease);
+}
+.fl-root :is(.fl-g.fl-open, .fl-g:hover) {
+    background: var(--fl-mark-soft);
+}
+.fl-root .fl-tip {
+    position: fixed;
+    z-index: 60;
+    max-width: min(280px, calc(100vw - 16px));
+    padding: 8px 12px;
+    border-radius: 8px;
+    background: var(--fl-ink);
+    color: var(--fl-paper);
+    font-size: var(--fl-t-small);
+    font-weight: 500;
+    line-height: 1.4;
+    pointer-events: none;
+}
+
+/* ---------- Schémas ---------- */
+
+.fl-root .fl-diagram {
+    margin-block: 12px;
+}
+.fl-root .fl-diagram:last-child {
+    margin-bottom: 0;
+}
+.fl-root .fl-panel {
+    padding: 22px 16px;
+    border-radius: 20px;
+    background: var(--fl-tint);
+}
+@media (min-width: 768px) {
+    .fl-root .fl-panel {
+        padding: 28px 32px 32px;
+    }
+}
+.fl-root .fl-lead {
+    margin-top: 4px;
+    max-width: 80ch;
+    color: var(--fl-muted);
+    font-size: var(--fl-t-small);
+}
+.fl-root .fl-diagram-body {
+    margin-top: 16px;
+}
+
+/* Dialogue : un panneau, des bulles de chaque côté d'un pointillé */
+.fl-root .fl-lanes {
+    display: flex;
+    justify-content: space-between;
+    color: var(--fl-ink);
+    font-size: var(--fl-t-small);
+    font-weight: 600;
+}
+.fl-root .fl-lanes span {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+.fl-root .fl-talk {
+    position: relative;
+    display: grid;
+    gap: 12px;
+    margin-top: 12px;
+}
+.fl-root .fl-line {
+    position: relative;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    gap: 4px 10px;
+    justify-self: start;
+    max-width: 90%;
+    padding: 12px 16px 13px;
+    border: 1.5px solid var(--fl-edge);
+    border-radius: 16px 16px 16px 4px;
+    background: var(--fl-surface);
+    line-height: 1.5;
+    transition:
+        background-color 0.25s var(--fl-ease),
+        border-color 0.25s var(--fl-ease);
+}
+.fl-root .fl-line.fl-right {
+    grid-template-columns: minmax(0, 1fr);
+    justify-self: end;
+    border-radius: 16px 16px 4px 16px;
+    background: var(--fl-blue-soft);
+}
+.fl-root .fl-line .fl-what {
+    color: var(--fl-muted);
+    font-size: var(--fl-t-small);
+    line-height: 1.4;
+}
+.fl-root .fl-line.fl-right .fl-what {
+    color: var(--fl-text);
+}
+.fl-root .fl-line q {
+    grid-column: 1 / -1;
+}
+/* La réplique que l'on entend */
+.fl-root .fl-line.fl-playing {
+    border-color: var(--fl-ink);
+    background: var(--fl-mark);
+}
+.fl-root .fl-line.fl-playing :is(q, .fl-what) {
+    color: var(--fl-on-mark);
+}
+.fl-root .fl-line.fl-playing .fl-num {
+    background: #ffffff;
+}
+.fl-root .fl-num {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 28px;
+    height: 28px;
+    border: 1.5px solid #0b0b0b;
+    border-radius: 50%;
+    background: var(--fl-mark);
+    color: var(--fl-on-mark);
+    font-size: var(--fl-t-small);
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    line-height: 1;
+}
+@media (min-width: 768px) {
+    .fl-root .fl-talk::before {
+        content: "";
+        position: absolute;
+        inset: 0 auto 0 50%;
+        border-left: 2px dashed var(--fl-edge);
+    }
+    .fl-root .fl-line {
+        max-width: calc(50% - 20px);
+    }
+}
+.fl-root .fl-diagram-play {
+    margin-top: 24px;
+}
+
+/* Étapes : des numéros reliés par un pointillé */
+.fl-root .fl-steps {
+    display: grid;
+    gap: 12px;
+}
+.fl-root .fl-steps li {
+    position: relative;
+    display: grid;
+    grid-template-columns: 28px minmax(0, 1fr);
+    gap: 4px 14px;
+    align-items: center;
+    padding: 14px 16px;
+    border: 1.5px solid var(--fl-edge);
+    border-radius: 16px;
+    background: var(--fl-surface);
+}
+.fl-root .fl-steps li + li::before {
+    content: "";
+    position: absolute;
+    left: 29px;
+    bottom: 100%;
+    height: 13px;
+    border-left: 2px dashed var(--fl-ink);
+}
+.fl-root .fl-steps li > :where(.fl-step-title, q) {
+    grid-column: 2;
+}
+/* Trois colonnes seulement si la place suffit (sinon l'exemple passe sous le titre) */
+.fl-root .fl-steps {
+    container-type: inline-size;
+}
+@container (min-width: 640px) {
+    .fl-root .fl-steps li {
+        grid-template-columns: 28px minmax(0, 1fr) minmax(0, 1.25fr);
+        column-gap: 16px;
+        padding: 14px 20px 14px 16px;
+    }
+    .fl-root .fl-steps li > q {
+        grid-column: 3;
+    }
+}
+
+/* Frise */
+.fl-root .fl-timeline {
+    position: relative;
+    display: grid;
+    gap: 24px;
+}
+.fl-root .fl-timeline::before {
+    content: "";
+    position: absolute;
+    left: 7px;
+    top: 8px;
+    bottom: 8px;
+    border-left: 2px solid var(--fl-ink);
+}
+.fl-root .fl-timeline li {
+    position: relative;
+    display: grid;
+    padding-left: 34px;
+}
+.fl-root .fl-timeline li::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 5px;
+    width: 16px;
+    height: 16px;
+    border: 3px solid var(--fl-ink);
+    border-radius: 5px;
+    background: var(--fl-surface);
+}
+.fl-root .fl-timeline li.fl-now::before {
+    background: var(--fl-mark);
+}
+.fl-root .fl-when {
+    color: var(--fl-ink);
+    font-weight: 700;
+}
+.fl-root .fl-timeline .fl-label {
+    color: var(--fl-muted);
+    font-size: var(--fl-t-small);
+}
+@media (min-width: 768px) {
+    .fl-root .fl-timeline {
+        grid-auto-flow: column;
+        grid-auto-columns: minmax(0, 1fr);
+        padding-top: 36px;
+    }
+    .fl-root .fl-timeline::before {
+        left: 0;
+        right: 0;
+        top: 11px;
+        bottom: auto;
+        border-left: 0;
+        border-top: 2px solid var(--fl-ink);
+    }
+    .fl-root .fl-timeline li {
+        align-content: start;
+        padding: 0 8px 0 0;
+    }
+    .fl-root .fl-timeline li::before {
+        top: -32px;
+    }
+}
+
+/* Tableau : une fiche, en-tête colorée */
+.fl-root .fl-table-wrap {
+    overflow-x: auto;
+    border: 1.5px solid var(--fl-ink);
+    border-radius: 16px;
+    background: var(--fl-surface);
+}
+.fl-root .fl-table {
+    width: 100%;
+    border-collapse: collapse;
+    line-height: 1.5;
+    font-variant-numeric: tabular-nums;
+}
+.fl-root .fl-table :is(th, td) {
+    padding: 12px 20px;
+    text-align: left;
+    vertical-align: baseline;
+    border-bottom: 1px solid var(--fl-rule);
+}
+.fl-root .fl-table tr:last-child td {
+    border-bottom: 0;
+}
+.fl-root .fl-table th {
+    background: var(--fl-c-soft);
+    color: var(--fl-ink);
+    font-size: var(--fl-t-small);
+    font-weight: 600;
+    border-bottom: 1.5px solid var(--fl-ink);
+}
+.fl-root .fl-table td:first-child {
+    color: var(--fl-ink);
+    font-weight: 600;
+}
+@media (max-width: 767px) {
+    .fl-root .fl-table :is(th, td) {
+        padding: 11px 12px;
+    }
+    /* Trois colonnes bavardes : chaque ligne devient un petit bloc lisible */
+    .fl-root .fl-table.fl-stack :is(tbody, tr, td) {
+        display: block;
+        padding: 0;
+        border: 0;
+    }
+    .fl-root .fl-table.fl-stack thead {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+    }
+    .fl-root .fl-table.fl-stack tbody tr {
+        padding: 14px 16px;
+    }
+    .fl-root .fl-table.fl-stack tbody tr + tr {
+        border-top: 1px solid var(--fl-rule);
+    }
+    .fl-root .fl-table.fl-stack td + td {
+        display: grid;
+        grid-template-columns: 5.5rem minmax(0, 1fr);
+        align-items: baseline;
+        margin-top: 4px;
+    }
+    .fl-root .fl-table.fl-stack td + td::before {
+        content: attr(data-label);
+        padding-right: 12px;
+        color: var(--fl-muted);
+        font-size: var(--fl-t-small);
+    }
+}
+
+/* ---------- Mots ---------- */
+
+.fl-root .fl-wgroup + .fl-wgroup {
+    margin-top: 28px;
+}
+.fl-root .fl-words li {
+    display: grid;
+    grid-template-columns: 44px minmax(0, 1fr) auto;
+    column-gap: 12px;
+    padding: 14px 16px 16px 12px;
+}
+.fl-root .fl-words li + li {
+    border-top: 1px solid var(--fl-rule);
+}
+.fl-root .fl-words .fl-say:not(.fl-on) {
+    background: var(--fl-c-soft);
+}
+.fl-root .fl-words .fl-say:hover:not(.fl-on) {
+    background: var(--fl-c);
+    color: var(--fl-on-c);
+}
+.fl-root .fl-words .fl-wimg {
+    grid-column: 3;
+    grid-row: 1;
+    width: 102px;
+    height: 68px;
+    margin-block: -4px;
+    object-fit: cover;
+    border-radius: 8px;
+}
+.fl-root .fl-fr {
+    color: var(--fl-ink);
+    font-weight: 600;
+    line-height: 1.45;
+}
+.fl-root .fl-en {
+    color: var(--fl-muted);
+    font-size: var(--fl-t-small);
+    line-height: 1.5;
+}
+.fl-root .fl-wex {
+    grid-column: 2 / -1;
+    margin-top: 4px;
+    line-height: 1.5;
+}
+@media (min-width: 768px) {
+    .fl-root .fl-words li {
+        grid-template-columns: 44px minmax(0, 1fr) minmax(0, 1.2fr) 102px;
+        column-gap: 16px;
+        align-items: center;
+        padding: 12px 20px 12px 16px;
+    }
+    .fl-root .fl-words .fl-wex {
+        grid-column: 3 / -1;
+        grid-row: 1;
+        margin-top: 0;
+    }
+    .fl-root .fl-words li:has(.fl-wimg) .fl-wex {
+        grid-column: 3;
+    }
+    .fl-root .fl-words .fl-wimg {
+        grid-column: 4;
+    }
+}
+
+/* Bouton haut-parleur : discret au repos, jaune pendant la lecture */
+.fl-root .fl-say {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 44px;
+    height: 44px;
+    border-radius: var(--fl-radius);
+    color: var(--fl-ink);
+    transition:
+        background-color 0.18s var(--fl-ease),
+        color 0.18s var(--fl-ease);
+}
+.fl-root .fl-say:hover {
+    background: var(--fl-tint);
+}
+.fl-root .fl-say.fl-on {
+    background: var(--fl-mark);
+    color: var(--fl-on-mark);
+}
+.fl-root .fl-say-empty {
+    width: 44px;
+}
+
+/* ---------- Exercices ---------- */
+
+.fl-root .fl-score b {
+    color: var(--fl-ink);
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+}
+.fl-root .fl-score span + span::before {
+    content: "·";
+    margin: 0 8px;
+}
+.fl-root .fl-ex + .fl-ex {
+    margin-top: 32px;
+}
+.fl-root .fl-sheet-head {
+    display: grid;
+    grid-template-columns: 36px minmax(0, 1fr);
+    gap: 4px 12px;
+    padding: 14px 16px;
+    border-bottom: 1.5px solid var(--fl-ink);
+    background: var(--fl-c-soft);
+}
+.fl-root .fl-ex-meta {
+    margin-top: 2px;
+    color: var(--fl-text);
+    font-size: var(--fl-t-small);
+}
+.fl-root .fl-ex-meta span {
+    display: inline-block;
+}
+.fl-root .fl-ex-meta span:not(:last-child)::after {
+    content: "\00a0\00a0·";
+    margin-right: 4px;
+}
+.fl-root .fl-redo {
+    grid-column: 2;
+    justify-self: start;
+    color: var(--fl-ink);
+}
+.fl-root .fl-sheet-body {
+    padding: 18px 16px 22px;
+}
+@media (min-width: 768px) {
+    .fl-root .fl-sheet-head {
+        grid-template-columns: 36px minmax(0, 1fr) auto;
+        gap: 0 16px;
+        padding: 16px 24px;
+    }
+    .fl-root .fl-redo {
+        grid-column: 3;
+        align-self: center;
+    }
+    .fl-root .fl-sheet-body {
+        padding: 24px 24px 28px;
+    }
+}
+.fl-root .fl-hint {
+    color: var(--fl-muted);
+    font-size: var(--fl-t-small);
+}
+.fl-root .fl-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px 20px;
+    margin-top: 28px;
+}
+
+/* Correction : l'icône et le mot disent le résultat, la couleur le confirme */
+.fl-root .fl-fb {
+    display: grid;
+    grid-template-columns: 1.5rem minmax(0, 1fr);
+    max-width: 66ch;
+    margin-top: 12px;
+    line-height: 1.5;
+    animation: fl-appear 0.3s var(--fl-ease);
+}
+.fl-root .fl-fb svg {
+    margin-top: 0.22em;
+}
+.fl-root .fl-fb :is(b, svg) {
+    font-weight: 700;
+}
+.fl-root .fl-fb.fl-ok :is(b, svg) {
+    color: var(--fl-ok);
+}
+.fl-root .fl-fb.fl-ko :is(b, svg) {
+    color: var(--fl-ko);
+}
+.fl-root .fl-fb.fl-warn :is(b, svg) {
+    color: var(--fl-warn);
+}
+@keyframes fl-appear {
+    from {
+        opacity: 0;
+        transform: translateY(-4px);
+    }
+}
+
+/* Réponses à toucher (écouter, associer, remettre dans l'ordre) */
+.fl-root .fl-choice {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    min-height: 48px;
+    padding: 10px 16px;
+    border: 1.5px solid var(--fl-edge);
+    border-radius: var(--fl-radius);
+    background: var(--fl-surface);
+    color: var(--fl-ink);
+    line-height: 1.4;
+    transition:
+        border-color 0.18s var(--fl-ease),
+        background-color 0.18s var(--fl-ease),
+        box-shadow 0.18s var(--fl-ease),
+        color 0.18s var(--fl-ease);
+}
+.fl-root .fl-choice:hover:not(:disabled) {
+    border-color: var(--fl-ink);
+    box-shadow: inset 0 0 0 0.5px var(--fl-ink);
+}
+.fl-root .fl-choice:active:not(:disabled) {
+    background: var(--fl-mark-soft);
+}
+.fl-root .fl-choice svg {
+    flex: none;
+}
+.fl-root .fl-choice:disabled {
+    border-color: var(--fl-rule);
+    background: transparent;
+    color: var(--fl-muted);
+}
+.fl-root .fl-choice.fl-ok {
+    border-color: var(--fl-ok);
+    background: var(--fl-ok-soft);
+    color: var(--fl-ok);
+    font-weight: 600;
+}
+.fl-root .fl-choice.fl-ko {
+    border-color: var(--fl-ko);
+    background: var(--fl-ko-soft);
+    color: var(--fl-ko);
+}
+
+/* 1. Écouter et choisir */
+.fl-root .fl-q {
+    display: grid;
+    grid-template-columns: 48px minmax(0, 1fr);
+    gap: 0 16px;
+    padding: 18px 0;
+    border-top: 1px solid var(--fl-rule);
+}
+.fl-root .fl-q:last-child {
+    padding-bottom: 0;
+}
+.fl-root .fl-hint + .fl-q {
+    border-top: 0;
+}
+.fl-root .fl-q .fl-say {
+    width: 48px;
+    height: 48px;
+    border: 2px solid var(--fl-ink);
+    background: var(--fl-ink);
+    color: var(--fl-paper);
+}
+.fl-root .fl-q .fl-say:is(:hover, .fl-on) {
+    background: var(--fl-mark);
+    color: var(--fl-on-mark);
+}
+.fl-root .fl-choices {
+    display: grid;
+    gap: 8px;
+}
+.fl-root .fl-q .fl-fb {
+    grid-column: 2;
+}
+@media (min-width: 768px) {
+    .fl-root .fl-choices {
+        justify-items: start;
+    }
+    .fl-root .fl-choices.fl-inline {
+        display: flex;
+        flex-wrap: wrap;
+    }
+}
+
+/* 2. Compléter */
+.fl-root .fl-fill {
+    display: grid;
+    gap: 20px;
+}
+.fl-root .fl-fill li {
+    display: grid;
+    grid-template-columns: 1.75rem minmax(0, 1fr);
+}
+.fl-root .fl-fill.fl-one li {
+    grid-template-columns: minmax(0, 1fr);
+}
+.fl-root .fl-fill li > :not(.fl-n) {
+    grid-column: -2;
+}
+.fl-root .fl-n {
+    color: var(--fl-muted);
+    line-height: 2.1;
+    font-variant-numeric: tabular-nums;
+}
+.fl-root .fl-blank-line {
+    color: var(--fl-ink);
+    line-height: 2.1;
+}
+.fl-root .fl-fill .fl-fb {
+    margin-top: 2px;
+}
+.fl-root .fl-blank-line input {
+    width: 9.5em;
+    max-width: 100%;
+    height: 2.35rem;
+    padding: 2px 8px;
+    border: 0;
+    border-bottom: 2px solid var(--fl-ink);
+    border-radius: 0;
+    background: var(--fl-tint);
+    color: var(--fl-ink);
+    font-size: var(--fl-t-body);
+    font-weight: 600;
+    caret-color: var(--fl-link);
+    transition: background-color 0.18s var(--fl-ease);
+}
+@media (max-width: 767px) {
+    .fl-root .fl-blank-line input {
+        height: 2.75rem;
+        margin-block: 2px;
+    }
+}
+/* Icône devant le titre d'un schéma (téléphone pour un appel) */
+.fl-root .fl-head-icon {
+    display: inline-flex;
+    vertical-align: -3px;
+    margin-right: 8px;
+}
+
+/* La largeur de la case est fixée par exercice (attribut style), la même pour toutes les questions */
+.fl-root .fl-glue {
+    white-space: nowrap;
+}
+.fl-root .fl-blank-line input.fl-after-apos {
+    padding-left: 3px;
+}
+.fl-root .fl-blank-line input:focus {
+    background: var(--fl-mark-soft);
+}
+.fl-root .fl-blank-line input.fl-ok {
+    background: var(--fl-ok-soft);
+    border-bottom-color: var(--fl-ok);
+    color: var(--fl-ok);
+}
+.fl-root .fl-blank-line input.fl-warn {
+    background: var(--fl-warn-soft);
+    border-bottom-color: var(--fl-warn);
+    color: var(--fl-warn);
+}
+.fl-root .fl-blank-line input.fl-ko {
+    background: var(--fl-ko-soft);
+    border-bottom-color: var(--fl-ko);
+    color: var(--fl-ko);
+}
+
+/* 3. Remettre dans l'ordre : une feuille réglée, une ligne par réplique */
+.fl-root .fl-slots {
+    counter-reset: fl-s;
+    margin-top: -10px;
+}
+.fl-root .fl-slots li {
+    counter-increment: fl-s;
+    display: grid;
+    grid-template-columns: 1.75rem minmax(0, 1fr) auto;
+    align-items: baseline;
+    min-height: 48px;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--fl-rule);
+    line-height: 1.5;
+}
+.fl-root .fl-slots li::before {
+    content: counter(fl-s);
+    color: var(--fl-muted);
+    font-variant-numeric: tabular-nums;
+}
+.fl-root .fl-slots li.fl-filled {
+    color: var(--fl-ink);
+    cursor: pointer;
+}
+.fl-root .fl-slots li.fl-filled:hover {
+    background: var(--fl-tint);
+}
+.fl-root .fl-slots li svg {
+    align-self: center;
+    margin-left: 12px;
+}
+.fl-root .fl-slots li.fl-ok svg {
+    color: var(--fl-ok);
+}
+.fl-root .fl-slots li.fl-ko {
+    color: var(--fl-ko);
+}
+.fl-root .fl-pool {
+    display: grid;
+    justify-items: start;
+    gap: 8px;
+    margin-top: 24px;
+}
+.fl-root .fl-who-tag {
+    color: var(--fl-muted);
+    margin-right: 4px;
+}
+
+/* 4. Associer : le même numéro des deux côtés montre la paire */
+.fl-root .fl-match {
+    display: grid;
+    grid-auto-flow: column;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 8px;
+}
+@media (min-width: 768px) {
+    .fl-root .fl-match {
+        column-gap: 24px;
+    }
+}
+@media (max-width: 767px) {
+    .fl-root .fl-match .fl-choice {
+        padding: 10px;
+        gap: 4px;
+        font-size: var(--fl-t-small);
+        overflow-wrap: break-word;
+        hyphens: auto;
+        hyphenate-limit-chars: 10 4 4;
+    }
+    .fl-root .fl-sheet-body:has(.fl-match) {
+        padding-inline: 12px;
+    }
+}
+.fl-root .fl-choice.fl-sel {
+    border-color: var(--fl-ink);
+    background: var(--fl-mark);
+    color: var(--fl-on-mark);
+}
+.fl-root .fl-choice.fl-linked {
+    border-color: var(--fl-ink);
+    background: var(--fl-mark-soft);
+}
+.fl-root .fl-pairs {
+    margin: 6px 0 10px;
+}
+.fl-root .fl-pairs li + li {
+    margin-top: 2px;
+}
+.fl-root .fl-pairs span {
+    color: var(--fl-ink);
+    font-weight: 600;
+}
+.fl-root .fl-pair {
+    flex: none;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+}
+
+/* 5. Vrai ou faux */
+.fl-root .fl-tf li {
+    padding: 16px 0;
+}
+.fl-root .fl-tf li + li {
+    border-top: 1px solid var(--fl-rule);
+}
+.fl-root .fl-tf li:first-child {
+    padding-top: 0;
+}
+.fl-root .fl-tf li:last-child {
+    padding-bottom: 0;
+}
+.fl-root .fl-tfq {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px 32px;
+}
+.fl-root .fl-tfq > span {
+    flex: 1 1 280px;
+    color: var(--fl-ink);
+}
+.fl-root .fl-vf {
+    display: flex;
+    gap: 8px;
+}
+.fl-root .fl-vf .fl-choice {
+    justify-content: center;
+    min-width: 84px;
+    min-height: 44px;
+    padding: 6px 14px;
+    font-size: var(--fl-t-small);
+    font-weight: 600;
+}
+
+/* ---------- Cartes ---------- */
+
+.fl-root .fl-deck {
+    display: grid;
+    justify-items: center;
+    gap: 36px;
+    margin-top: 28px;
+    padding: 28px 12px;
+    border-radius: 20px;
+    background: var(--fl-c-soft);
+}
+@media (min-width: 768px) {
+    .fl-root .fl-deck {
+        margin-top: 48px;
+        padding: 44px 24px 36px;
+    }
+}
+.fl-root .fl-card {
+    width: min(100% - 8px, 480px);
+    margin-right: 8px;
+    perspective: 1600px;
+    cursor: pointer;
+    border-radius: 18px;
+    -webkit-tap-highlight-color: transparent;
+}
+.fl-root .fl-card:focus-visible {
+    outline-offset: 12px;
+}
+.fl-root .fl-card-in {
+    display: grid;
+    transition: transform 0.5s var(--fl-ease);
+    transform-style: preserve-3d;
+    animation: fl-deal 0.28s var(--fl-ease);
+}
+.fl-root .fl-card.fl-flip .fl-card-in {
+    transform: rotateY(180deg);
+}
+@keyframes fl-deal {
+    from {
+        opacity: 0;
+        transform: translateX(14px);
+    }
+}
+.fl-root .fl-face {
+    grid-area: 1 / 1;
+    min-height: 19rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 20px;
+    padding: 18px 22px 20px;
+    border: 3px solid var(--fl-ink);
+    border-radius: 18px;
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+    text-align: center;
+}
+.fl-root .fl-front {
+    background: var(--fl-surface);
+    color: var(--fl-ink);
+    box-shadow: 8px 8px 0 0 var(--fl-ink);
+}
+.fl-root .fl-back {
+    background: var(--fl-mark);
+    color: var(--fl-on-mark);
+    box-shadow: 8px 8px 0 0 var(--fl-ink);
+    transform: rotateY(180deg);
+}
+.fl-root .fl-lab {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    font-size: var(--fl-t-small);
+    font-variant-numeric: tabular-nums;
+}
+.fl-root :is(.fl-front .fl-lab, .fl-front .fl-sub) {
+    color: var(--fl-muted);
+}
+.fl-root .fl-big {
+    font-size: var(--fl-t-card);
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    line-height: 1.25;
+    text-wrap: balance;
+}
+.fl-root .fl-mid {
+    display: grid;
+    gap: 14px;
+    justify-items: center;
+}
+.fl-root .fl-mid img {
+    width: 132px;
+    height: 92px;
+    object-fit: cover;
+    border-radius: 8px;
+}
+.fl-root .fl-bex {
+    font-weight: 500;
+    line-height: 1.45;
+    text-wrap: balance;
+}
+.fl-root .fl-sub {
+    font-size: var(--fl-t-small);
+}
+.fl-root .fl-foot {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    min-height: 44px;
+    font-size: var(--fl-t-small);
+}
+.fl-root .fl-back .fl-say {
+    color: var(--fl-on-mark);
+    border: 2px solid var(--fl-on-mark);
+}
+.fl-root .fl-back .fl-say:is(:hover, .fl-on) {
+    background: var(--fl-on-mark);
+    color: var(--fl-mark);
+}
+.fl-root .fl-deck-nav {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+}
+.fl-root .fl-flip-btn {
+    min-width: 168px;
+}
+.fl-root .fl-card-note {
+    margin-top: 20px;
+    color: var(--fl-muted);
+    font-size: var(--fl-t-small);
+    text-align: center;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .fl-root *,
+    .fl-root *::before {
+        transition: none !important;
+        animation: none !important;
+    }
+}
+/*! purgecss end ignore */
