@@ -24,6 +24,11 @@ export type Track = {
     title: string;
     src: string;
     text: string;
+    // Pistes « Audio N » seulement, pour la correction : passage qui donne la réponse (souligné),
+    // mot décisif dans ce passage (surligné) et piège expliqué en une phrase.
+    keyPhrase?: string;
+    keyWord?: string;
+    trap?: string;
 };
 
 export type Response = {

@@ -199,6 +199,7 @@ Tout se lance depuis `/Users/nicou/Projets/start-french-now`. Outils dans `fide-
 | 7. Aperçu pour Nicolas | `python3 …/apercu.py <dossier>` | non |
 | 8. Base de test | `node …/push.mjs <dossier> production` | non |
 | 9. Base en ligne (accord de Nicolas) | `node …/push.mjs <dossier> startfrenchnow` | non |
+| 10. Correction (phrase-clé, piège) | `node …/cles.mjs <dossier> production` (puis `startfrenchnow` avec accord) | non |
 
 Remarques sur ces étapes :
 
@@ -211,6 +212,10 @@ Remarques sur ces étapes :
   - il envoie les images dans Sanity ;
   - il met à jour les pistes, `responses` ou `responsesB1`, et l'image.
 - **Nouvel examen en ligne** : `nouveau-doc.mjs <dossier> startfrenchnow --accord-nicolas`, puis l'étape 9.
+- **`cles.mjs`** écrit, sur chaque piste « Audio N », ce que la correction affiche (depuis le 17.12.2026) : `keyPhrase`
+  (passage qui donne la réponse, souligné), `keyWord` (mot décisif dans ce passage, surligné) et `trap` (le piège en
+  une phrase, `**gras**` permis). Il les lit dans le champ `cles` d'`exam.json` (`{"a1": {…}, "a2": {…}, "a3": {…}}`) et
+  refuse une phrase-clé qui n'est pas une copie exacte du texte. Exemples : examens n° 1 et n° 67.
 - Écrire `<dossier>/rapport.md` (10 lignes au plus) : ce qui a changé et pourquoi, bonnes réponses et pièges, voix,
   débits, problèmes éventuels.
 

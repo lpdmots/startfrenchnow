@@ -11,7 +11,6 @@ import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/
 import { useToast } from "@/app/hooks/use-toast";
 import { saveMockExamSpeakingAnswer } from "@/app/serverActions/mockExamActions";
 import type { PortableText as PortableTextType, SpeakingAnswer, TaskType } from "@/app/types/fide/mock-exam";
-import { RecordingIndicator } from "@/app/components/common/AudioOverlayPlayer";
 
 type SpeakingResponsePanelProps = {
     compilationId: string;
@@ -38,6 +37,13 @@ type DialogueTurn = { speaker: SpeakerRole; text: string; start: number };
 type RealtimeDialogueTurn = { itemId: string; speaker: SpeakerRole; text: string };
 
 const DEFAULT_MAX_ATTEMPTS = 3;
+
+const RecordingIndicator = () => (
+    <div className="flex items-center gap-2 text-secondary-4 font-semibold animate-pulse">
+        <span className="w-3 h-3 bg-secondary-4 rounded-full animate-ping mr-2" />
+        <span className="text-sm">Enregistrement en cours...</span>
+    </div>
+);
 const CONVERSATION_MAX_ATTEMPTS = 2;
 const AUTO_STOP_SECONDS = 5 * 60;
 const CONVERSATION_DURATION_SECONDS = 4 * 60;

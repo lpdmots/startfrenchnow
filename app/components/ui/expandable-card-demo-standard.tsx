@@ -1,11 +1,9 @@
 "use client";
 
-import React, { useEffect, useRef, useState } from "react";
-import { AnimatePresence, motion } from "framer-motion";
-import { useOutsideClick } from "@/app/hooks/use-outside-click";
+import React, { useEffect, useState } from "react";
+import { motion } from "framer-motion";
 import { renderStars } from "../common/CompteurIncrement";
-import { X } from "lucide-react";
-import AudioOverlayPlayer from "../common/AudioOverlayPlayer";
+import ComprehensionPlayer from "../comprehension/ComprehensionPlayer";
 import { Exam } from "@/app/types/fide/exam";
 import { isExamUnlocked } from "@/app/lib/fideAccess";
 import urlFor from "@/app/lib/urlFor";
@@ -31,7 +29,6 @@ export default function ExpandableCardDemo({
     hasListening = false,
     isPreviewSection = false,
     isLargePreviewCard = false,
-    onExamCompleted,
 }: {
     exams: Exam[];
     withStars?: boolean;
@@ -40,12 +37,10 @@ export default function ExpandableCardDemo({
     hasListening?: boolean;
     isPreviewSection?: boolean;
     isLargePreviewCard?: boolean;
-    onExamCompleted?: (payload: { examId: string; score: number; max: number }) => void;
 }) {
     const { data: session } = useSession();
     const [logs, setLogs] = useState<ExamLog[] | null>(null);
     const [active, setActive] = useState<(typeof exams)[number] | boolean | null>(null);
-    const ref = useRef<HTMLDivElement>(null);
 
     useEffect(() => {
         (async () => {
@@ -56,96 +51,25 @@ export default function ExpandableCardDemo({
         })();
     }, [session]);
 
-    useEffect(() => {
-        function onKeyDown(event: KeyboardEvent) {
-            if (event.key === "Escape") {
-                setActive(false);
-            }
-        }
-
-        if (active && typeof active === "object") {
-            document.body.style.overflow = "hidden";
-        } else {
-            document.body.style.overflow = "auto";
-        }
-
-        window.addEventListener("keydown", onKeyDown);
-        return () => window.removeEventListener("keydown", onKeyDown);
-    }, [active]);
-
-    useOutsideClick(ref, () => setActive(null));
+    const bestScoreOf = (examId: string) => logs?.find((log) => log.exam._ref === examId)?.bestScore ?? null;
+    const isPlayable = (exam: Exam) => !exam.pdf && isExamUnlocked(exam, { hasPack, hasListening });
+    const activeExam = active && typeof active === "object" ? active : null;
+    const activeIndex = activeExam ? exams.findIndex((e) => e._id === activeExam._id) : -1;
+    const nextExam = activeIndex >= 0 ? exams.slice(activeIndex + 1).find(isPlayable) : undefined;
 
     return (
         <>
-            <AnimatePresence>
-                {active && typeof active === "object" && (
-                    <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="fixed inset-0 bg-neutral-800/20 h-full w-full z-10" />
-                )}
-            </AnimatePresence>
-            <AnimatePresence>
-                {active && typeof active === "object" ? (
-                    <div className="fixed inset-0 grid place-items-center z-[100]">
-                        <motion.button
-                            key={`button-${active.title}-${active._id}`}
-                            layout
-                            initial={{
-                                opacity: 0,
-                            }}
-                            animate={{
-                                opacity: 1,
-                                transition: {
-                                    delay: 0.5,
-                                },
-                            }}
-                            exit={{
-                                opacity: 0,
-                                transition: {
-                                    duration: 0.05,
-                                },
-                            }}
-                            className="flex absolute top-4 right-2 lg:hidden items-center justify-center bg-neutral-200 rounded-full h-6 w-6 z-10"
-                            onClick={() => setActive(null)}
-                        >
-                            <CloseIcon />
-                        </motion.button>
-                        <motion.div
-                            layoutId={`card-${active.title}-${active._id}`}
-                            ref={ref}
-                            className="w-full max-w-2xl h-full md:h-fit md:max-h-[90%] flex flex-col bg-neutral-100 sm:rounded-3xl overflow-hidden border-2 border-solid border-neutral-800"
-                        >
-                            <motion.div layoutId={`image-${active.title}-${active._id}`} className="relative">
-                                <Image
-                                    width={670}
-                                    height={500}
-                                    src={urlFor(active.image).url()}
-                                    alt={active.title}
-                                    className="w-full h-80 lg:h-80 sm:rounded-tr-lg sm:rounded-tl-lg object-cover object-top"
-                                />
-                                <div className="absolute w-full h-full top-0">
-                                    <AudioOverlayPlayer exam={active} setLogs={setLogs} userId={session?.user?._id} onExamCompleted={onExamCompleted} />
-                                </div>
-                            </motion.div>
-
-                            <div className="min-h-60">
-                                <div className="flex justify-between items-start p-4">
-                                    <div className="">
-                                        <motion.h3 layoutId={`title-${active.title}-${active._id}`} className="font-bold text-neutral-700 ">
-                                            {getLevelsLabel(active.levels)} - {active.title}
-                                        </motion.h3>
-                                        <motion.p layoutId={`description-${active.description}-${active._id}`} className="text-neutral-600 mb-0">
-                                            {active.description}
-                                        </motion.p>
-                                    </div>
-
-                                    <motion.div layoutId={`stars-${active.title}-${active._id}`} className="flex flex-grow items-center justify-end mt-4 md:mt-0">
-                                        <RenderStars active={active} logs={logs} />
-                                    </motion.div>
-                                </div>
-                            </div>
-                        </motion.div>
-                    </div>
-                ) : null}
-            </AnimatePresence>
+            {activeExam && (
+                <ComprehensionPlayer
+                    key={activeExam._id}
+                    exam={activeExam}
+                    onClose={() => setActive(null)}
+                    bestScore={bestScoreOf(activeExam._id)}
+                    onNext={nextExam ? () => setActive(nextExam) : undefined}
+                    userId={session?.user?._id}
+                    setLogs={setLogs}
+                />
+            )}
             <div className={clsx("mx-auto w-full p-0 grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-2 md:gap-4 lg:max-w-none", isPreviewSection && "!grid-cols-1")}>
                 {exams.map((exam, index) => {
                     const isLocked = !isExamUnlocked(exam, { hasPack, hasListening });
@@ -307,28 +231,6 @@ const RenderStars = ({ active, logs }: { active: Exam; logs: ExamLog[] | null })
 const getLevelsLabel = (levels: string[]) => {
     if (levels.includes("all")) return "A1➝B1";
     return levels.join(", ");
-};
-
-export const CloseIcon = () => {
-    return (
-        <motion.div
-            initial={{
-                opacity: 0,
-            }}
-            animate={{
-                opacity: 1,
-            }}
-            exit={{
-                opacity: 0,
-                transition: {
-                    duration: 0.05,
-                },
-            }}
-            className="text-neutral-800 bg-neutral-100 p-2 pb-0 rounded-full hover:bg-neutral-300 transition-colors duration-200 cursor-pointer"
-        >
-            <X />
-        </motion.div>
-    );
 };
 
 const competenceIcon = (competence: string) => {

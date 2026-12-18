@@ -3,12 +3,12 @@
 import { useEffect } from "react";
 import confetti from "canvas-confetti";
 
-export function ConfettiFireworks({ delay = 0 }: { delay?: number }) {
+export function ConfettiFireworks({ delay = 0, zIndex = 100 }: { delay?: number; zIndex?: number }) {
     useEffect(() => {
         const timeout = setTimeout(() => {
             const duration = 1 * 1000;
             const animationEnd = Date.now() + duration;
-            const defaults = { startVelocity: 30, spread: 360, ticks: 60, zIndex: 100 };
+            const defaults = { startVelocity: 30, spread: 360, ticks: 60, zIndex };
 
             const randomInRange = (min: number, max: number) => Math.random() * (max - min) + min;
 
@@ -35,7 +35,7 @@ export function ConfettiFireworks({ delay = 0 }: { delay?: number }) {
         }, delay);
 
         return () => clearTimeout(timeout);
-    }, [delay]);
+    }, [delay, zIndex]);
 
     return null;
 }

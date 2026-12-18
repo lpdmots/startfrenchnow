@@ -25,7 +25,7 @@ import type { ExamCorrectionContent, ListeningScenarioResult, OralBranch, ReadWr
 import type { SpeakingAnswer } from "@/app/types/fide/mock-exam";
 import type { Exam } from "@/app/types/fide/exam";
 import type { RunnerReadWriteItem, RunnerTask } from "@/app/types/fide/mock-exam-runner";
-import ExpandableCardDemo from "@/app/components/ui/expandable-card-demo-standard";
+import ComprehensionPlayer from "@/app/components/comprehension/ComprehensionPlayer";
 import useOutsideClick from "@/app/hooks/useOutsideClick";
 import SpeakingResponsePanel from "./SpeakingResponsePanel";
 import Link from "next/link";
@@ -3373,7 +3373,7 @@ export default function RunnerScreenRouter({
 
         return (
             <section
-                className={`pt-0 md:pt-8 lg:pt-12 grid w-full lg:w-auto ${RUNNER_LAYOUT_MAX_WIDTH} ${RUNNER_LAYOUT_BOTTOM_PADDING} grid-cols-1 gap-4 lg:gap-8 py-0 lg:h-full lg:min-h-0 lg:grid-cols-[minmax(220px,280px)_minmax(0,1.18fr)]`}
+                className={`pt-0 md:pt-8 lg:pt-12 grid w-full ${RUNNER_LAYOUT_MAX_WIDTH} ${RUNNER_LAYOUT_BOTTOM_PADDING} grid-cols-1 gap-4 lg:gap-8 py-0 lg:h-full lg:min-h-0 lg:grid-cols-[minmax(220px,280px)_minmax(0,1.18fr)]`}
             >
                 <aside className="min-h-0">
                     <div className="flex flex-col gap-4 lg:gap-8">
@@ -3433,13 +3433,11 @@ export default function RunnerScreenRouter({
                 </aside>
 
                 <div className="min-h-0 flex flex-col gap-3">
-                    <div className="w-full lg:mt-24">
-                        <ExpandableCardDemo
-                            exams={[activeScenario]}
-                            withStars={false}
-                            hasPack={true}
-                            isPreviewSection={true}
-                            isLargePreviewCard={true}
+                    <div className="w-full lg:flex-1 lg:min-h-0">
+                        <ComprehensionPlayer
+                            key={activeScenario._id}
+                            exam={activeScenario}
+                            embedded={{ isLast: listeningCompletedCount + 1 >= orderedListeningScenarios.length }}
                             onExamCompleted={onListeningScenarioCompleted}
                         />
                     </div>
