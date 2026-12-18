@@ -570,6 +570,33 @@ export default defineType({
             ],
         }),
         defineField({
+            name: "vocab",
+            title: "Vocabulaire à réviser",
+            description:
+                "Page « Mon vocabulaire » : noms simples avec l'article, liés au thème, sélection serrée (pas d'expressions). Vide pour une leçon de grammaire. Rempli par fide-work/vocab.",
+            type: "array",
+            group: "words",
+            of: [
+                defineArrayMember({
+                    type: "object",
+                    name: "vocabWord",
+                    fields: [
+                        defineField({
+                            name: "id",
+                            title: "Identifiant",
+                            description: "Ne plus le changer une fois en ligne : les progrès des élèves s'appuient dessus. Le même mot dans deux leçons garde le même identifiant.",
+                            type: "string",
+                            validation: (Rule) => Rule.required().regex(/^[a-z0-9-]+$/),
+                        }),
+                        defineField({ name: "fr", title: "Français, avec l'article", type: "string", validation: (Rule) => Rule.required() }),
+                        defineField({ name: "en", title: "Anglais", type: "string", validation: (Rule) => Rule.required() }),
+                        audioField("audio", "Audio du mot seul (clé S3/CloudFront)"),
+                    ],
+                    preview: { select: { title: "fr", subtitle: "en" } },
+                }),
+            ],
+        }),
+        defineField({
             name: "exercises",
             title: "Exercices",
             type: "array",

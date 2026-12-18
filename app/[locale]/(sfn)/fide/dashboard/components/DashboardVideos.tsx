@@ -22,9 +22,11 @@ interface DashboardVideosProps {
     hasPack: boolean;
     fidePackSommaire: FidePackSommaire;
     userId: string;
+    /** Mots de vocabulaire à faire aujourd'hui ; null : pas de bouton (pas de Pack, ou tableau de bord d'un autre élève). */
+    vocabDue?: number | null;
 }
 
-const DashboardVideos = ({ hero, locale, hasPack, fidePackSommaire, userId }: DashboardVideosProps) => {
+const DashboardVideos = ({ hero, locale, hasPack, fidePackSommaire, userId, vocabDue = null }: DashboardVideosProps) => {
     const t = useTranslations("Fide.dashboard.DashboardVideos");
     const videos = hero.video;
     const pourcentageCompleted = Math.round(((videos?.stats?.watched || 0) / (videos?.stats?.total || 1)) * 100);
@@ -78,6 +80,15 @@ const DashboardVideos = ({ hero, locale, hasPack, fidePackSommaire, userId }: Da
                                             <ProgressSlider defaultValue={[0]} max={100} min={0} step={1} value={[pourcentageCompleted]} displayValue={true} color={`secondary-6`} />
                                         </div>
                                         <p className="mb-0 mt-6 lg:mt-12 text-center w-full ">{t.rich("lastActivityRich", { ...intelRich(), time: lastActivity || "-" })}</p>
+                                        {vocabDue !== null && (
+                                            <Link
+                                                href="/fide/vocabulary"
+                                                className="mt-6 mx-auto flex w-full max-w-md items-center justify-between gap-3 rounded-2xl bg-[#d8ebff] px-4 py-3 font-bold text-neutral-900 no-underline transition-colors hover:bg-[#c4e0ff] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1769d1]"
+                                            >
+                                                <span>{t("vocabulary")}</span>
+                                                <span className="text-sm font-semibold text-neutral-700">{vocabDue ? t("vocabularyDue", { count: vocabDue }) : t("vocabularyNone")}</span>
+                                            </Link>
+                                        )}
                                     </div>
                                 ) : (
                                     <Link href="/fide/pack-fide#pack-pricing" className="w-full no-underline mt-2 lg:mt-8 flex justify-center">

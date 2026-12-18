@@ -8,6 +8,7 @@ import videoBlog from "./sfn/blogTools/videoBlog";
 import theme from "./sfn/blogTools/theme";
 import fideExam from "./sfn/fideExam";
 import fideLesson from "./sfn/fideLesson";
+import fideMemory from "./sfn/fideMemory";
 import productPackage from "./sfn/package";
 import comment from "./sfn/comment";
 import pendingPurchase from "./sfn/pendingPurchase";
@@ -58,6 +59,7 @@ export const schemaTypes = [
     video,
     fideExam,
     fideLesson,
+    fideMemory,
     videoBlog,
     tabelVoc,
     vocabItem,

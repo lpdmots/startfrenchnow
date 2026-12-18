@@ -15,6 +15,8 @@ import { DashboardCoaching } from "../components/DashboardCoaching";
 import { DashboardExams } from "../components/DashboardExams";
 import { DashboardComments } from "../components/DashboardComments";
 import { DashboardMockExams } from "../components/DashboardMockExams";
+import { getVocabDueCount } from "@/app/lib/fideMemory";
+import { hasActivePackFide } from "@/app/lib/fideLesson";
 import { getUserAvailableMockExamCompilationCount, getUserCompilations, getUserMockExamCredits } from "@/app/serverActions/mockExamActions";
 
 const FIDE_USER_PROGRESS_QUERY = groq`
@@ -60,7 +62,16 @@ async function DashboardPage(props: { params: Promise<{ locale: string; slug?: s
           })()
         : Promise.resolve(null);
 
-    const [exams, fidePackSommaire, fideUserProgress, privateLesson, compilations, mockExamCredits, availableMockExamCompilations] = await Promise.all([
+    // Vocabulaire : réservé au Pack (contenu payant), et seulement sur son propre tableau de bord.
+    // Une erreur ici ne doit pas casser le tableau de bord.
+    const vocabPromise: Promise<number | null> = userId && dataId === userId && hasActivePackFide(session?.user?.permissions)
+        ? getVocabDueCount(userId).catch((error) => {
+              console.error("getVocabDueCount failed", error?.message);
+              return null;
+          })
+        : Promise.resolve(null);
+
+    const [exams, fidePackSommaire, fideUserProgress, privateLesson, compilations, mockExamCredits, availableMockExamCompilations, vocabDue] = await Promise.all([
         examsPromise,
         sommairePromise,
         progressPromise,
@@ -68,6 +79,7 @@ async function DashboardPage(props: { params: Promise<{ locale: string; slug?: s
         dataId ? getUserCompilations(dataId) : Promise.resolve([]),
         canCreateMockExam && userId ? getUserMockExamCredits(userId) : Promise.resolve(null),
         canCreateMockExam && userId ? getUserAvailableMockExamCompilationCount(userId) : Promise.resolve(0),
+        vocabPromise,
     ]);
 
     const hero = buildHeroData(fideUserProgress, fidePackSommaire, exams, privateLesson);
@@ -83,7 +95,7 @@ async function DashboardPage(props: { params: Promise<{ locale: string; slug?: s
                     canPurchase={canCreateMockExam}
                     availableToPurchase={availableMockExamCompilations}
                 />
-                <DashboardVideos hero={hero} locale={locale} hasPack={hasPack} fidePackSommaire={fidePackSommaire} userId={userId} />
+                <DashboardVideos hero={hero} locale={locale} hasPack={hasPack} fidePackSommaire={fidePackSommaire} userId={userId} vocabDue={vocabDue} />
                 <DashboardExams hero={hero} locale={locale} hasPack={hasPack} hasListening={hasListening} />
                 <DashboardCoaching hero={hero} locale={locale} />
                 <DashboardComments locale={locale} userId={dataId} />
