@@ -5,7 +5,7 @@ import { groq } from "next-sanity";
 import { redirect } from "next/navigation";
 import { requireSessionAndMockExam } from "@/app/components/auth/requireSession";
 import { SanityServerClient as client } from "@/app/lib/sanity.clientServerDev";
-import clientOpenai from "@/app/lib/openAi.client";
+import { generateAiText } from "@/app/lib/aiText";
 import { MOCK_EXAM_COMPILATION_QUERY, MOCK_EXAM_TASKS_BY_IDS_QUERY, MOCK_EXAM_USER_COMPILATIONS_QUERY, USER_MOCK_EXAM_CREDITS_QUERY } from "@/app/lib/groqQueries";
 import { appendSystemNotification } from "@/app/lib/systemNotifications";
 import { getDefaultMailOptions, htmlToText, transporter } from "@/app/lib/nodemailer";
@@ -133,9 +133,6 @@ const DEFAULT_WRITTEN_COMBO: { recommended: WrittenCombo; chosen?: WrittenCombo 
 };
 
 const toRef = (id: string) => ({ _type: "reference" as const, _ref: id });
-const SPEAK_A2_CORRECTION_MODEL = process.env.OPENAI_CORRECTION_MODEL_MOCK_EXAM || process.env.OPENAI_CORRECTION_MODEL || "gpt-6.1-terra";
-const SPEAK_A2_CORRECTION_TIMEOUT_MS = Number(process.env.OPENAI_CORRECTION_TIMEOUT_MS || 60000);
-const SPEAK_A2_CORRECTION_FALLBACK_MODEL = process.env.OPENAI_CORRECTION_FALLBACK_MODEL || "gpt-5.4-mini";
 const READ_WRITE_GENERIC_BATCH_SIZE = Math.max(1, Number(process.env.OPENAI_READ_WRITE_BATCH_SIZE || 8));
 const READ_WRITE_SINGLE_CHOICE_ACTIVITY_BATCH_SIZE = Math.max(1, Number(process.env.OPENAI_READ_WRITE_SINGLE_CHOICE_BATCH_SIZE || 3));
 const READ_WRITE_TEXT_EXTRACT_ACTIVITY_BATCH_SIZE = Math.max(1, Number(process.env.OPENAI_READ_WRITE_TEXT_EXTRACT_BATCH_SIZE || 3));
@@ -454,23 +451,8 @@ const requestMiniSectionFeedback = async (sectionLabel: string, transcriptions: 
     if (!payload.length) {
         return `Aucune donnée exploitable pour ${sectionLabel}.`;
     }
-    const models = Array.from(new Set([SPEAK_A2_CORRECTION_MODEL, SPEAK_A2_CORRECTION_FALLBACK_MODEL].filter(Boolean)));
-    for (const model of models) {
-        try {
-            const completion = await clientOpenai.chat.completions.create(
-                {
-                    model,
-                    messages: [{ role: "user", content: buildSectionMiniFeedbackPrompt(sectionLabel, payload) }],
-                },
-                { timeout: SPEAK_A2_CORRECTION_TIMEOUT_MS },
-            );
-            const content = String(completion.choices?.[0]?.message?.content || "").trim();
-            if (content) return content;
-        } catch (error) {
-            console.error("Mini feedback IA échoué", { sectionLabel, model, error });
-        }
-    }
-    return `Feedback global indisponible pour ${sectionLabel}.`;
+    const content = await generateAiText("mockExamCorrection", buildSectionMiniFeedbackPrompt(sectionLabel, payload), { logContext: { step: "mini feedback", sectionLabel } });
+    return content || `Feedback global indisponible pour ${sectionLabel}.`;
 };
 
 const buildReadWriteModuleFeedbackPrompt = (params: { moduleLabel: string; score: number; max: number; rows: ReadWriteCorrectionQuestionResult[] }) => {
@@ -515,45 +497,12 @@ const requestReadWriteModuleFeedback = async (params: { moduleLabel: string; sco
     }
 
     const prompt = buildReadWriteModuleFeedbackPrompt(params);
-    const models = Array.from(new Set([SPEAK_A2_CORRECTION_MODEL, SPEAK_A2_CORRECTION_FALLBACK_MODEL].filter(Boolean)));
-    for (const model of models) {
-        try {
-            const completion = await clientOpenai.chat.completions.create(
-                {
-                    model,
-                    messages: [{ role: "user", content: prompt }],
-                },
-                { timeout: SPEAK_A2_CORRECTION_TIMEOUT_MS },
-            );
-            const content = String(completion.choices?.[0]?.message?.content || "").trim();
-            if (content) return content;
-        } catch (error) {
-            console.error("Feedback module Lire/Écrire échoué", { moduleLabel: params.moduleLabel, model, error });
-        }
-    }
-
-    return "Feedback de module indisponible pour le moment.";
+    const content = await generateAiText("mockExamCorrection", prompt, { logContext: { step: "feedback module Lire/Écrire", moduleLabel: params.moduleLabel } });
+    return content || "Feedback de module indisponible pour le moment.";
 };
 
 const requestModelCorrection = async (prompt: string, logContext: { taskId: string; activityKey?: string }) => {
-    const models = Array.from(new Set([SPEAK_A2_CORRECTION_MODEL, SPEAK_A2_CORRECTION_FALLBACK_MODEL].filter(Boolean)));
-    let content = "";
-
-    for (const model of models) {
-        try {
-            const completion = await clientOpenai.chat.completions.create(
-                {
-                    model,
-                    messages: [{ role: "user", content: prompt }],
-                },
-                { timeout: SPEAK_A2_CORRECTION_TIMEOUT_MS },
-            );
-            content = String(completion.choices?.[0]?.message?.content || "").trim();
-            if (content) break;
-        } catch (error) {
-            console.error("Correction IA échouée", { ...logContext, model, error });
-        }
-    }
+    const content = await generateAiText("mockExamCorrection", prompt, { logContext: { step: "correction", ...logContext } });
 
     if (!content) {
         throw new Error("Réponse IA vide.");
