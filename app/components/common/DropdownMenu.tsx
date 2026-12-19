@@ -16,14 +16,19 @@ const DropdownMenu: React.FC<DropdownProps> = ({ content, children, position = "
     const closeTimer = useRef<NodeJS.Timeout | null>(null);
     const isPortalModalOpen = () => typeof document !== "undefined" && document.body.getAttribute("data-portal-modal-open") === "true";
 
-    const handleContentMouseEnter = () => {
+    // Sur téléphone, un appui envoie aussi un faux « survol » juste avant le clic : il ouvrait le menu, puis le clic le refermait aussitôt (il fallait appuyer deux fois). Le survol ne compte donc que pour une vraie souris.
+    const isMouse = (event: React.PointerEvent) => event.pointerType === "mouse";
+
+    const handleContentMouseEnter = (event: React.PointerEvent) => {
+        if (!isMouse(event)) return;
         setIsMouseOverPopover(true);
         if (closeTimer.current) {
             clearTimeout(closeTimer.current);
         }
     };
 
-    const handleContentMouseLeave = () => {
+    const handleContentMouseLeave = (event: React.PointerEvent) => {
+        if (!isMouse(event)) return;
         if (isPortalModalOpen()) return;
         setIsMouseOverPopover(false);
         // Retarde la fermeture
@@ -46,7 +51,8 @@ const DropdownMenu: React.FC<DropdownProps> = ({ content, children, position = "
     };
 
     // Gestionnaire de survol du déclencheur (pour bureau)
-    const handleTriggerMouseEnter = () => {
+    const handleTriggerMouseEnter = (event: React.PointerEvent) => {
+        if (!isMouse(event)) return;
         setIsOpen(true);
         if (closeTimer.current) {
             clearTimeout(closeTimer.current);
@@ -54,7 +60,8 @@ const DropdownMenu: React.FC<DropdownProps> = ({ content, children, position = "
     };
 
     // Gestionnaire de sortie de survol du déclencheur (pour bureau)
-    const handleTriggerMouseLeave = () => {
+    const handleTriggerMouseLeave = (event: React.PointerEvent) => {
+        if (!isMouse(event)) return;
         if (isPortalModalOpen()) return;
         if (!isMouseOverPopover) {
             closeTimer.current = setTimeout(() => {
@@ -79,7 +86,7 @@ const DropdownMenu: React.FC<DropdownProps> = ({ content, children, position = "
 
     const contentWithHandlers = (
         // Les événements mouseEnter/mouseLeave restent pour permettre la transition entre le déclencheur et le contenu sur desktop
-        <div onMouseEnter={handleContentMouseEnter} onMouseLeave={handleContentMouseLeave}>
+        <div onPointerEnter={handleContentMouseEnter} onPointerLeave={handleContentMouseLeave}>
             {content}
         </div>
     );
@@ -113,8 +120,8 @@ const DropdownMenu: React.FC<DropdownProps> = ({ content, children, position = "
                 aria-expanded={openOnClick ? isOpen : undefined}
                 onClick={handleTriggerClick} // Utiliser le clic pour basculer (mobile et bureau)
                 onKeyDown={handleTriggerKeyDown}
-                onMouseEnter={handleTriggerMouseEnter} // Maintenir le survol pour le bureau
-                onMouseLeave={handleTriggerMouseLeave} // Maintenir le survol pour le bureau
+                onPointerEnter={handleTriggerMouseEnter} // Survol à la souris seulement (bureau)
+                onPointerLeave={handleTriggerMouseLeave} // Survol à la souris seulement (bureau)
             >
                 {children}
             </div>
