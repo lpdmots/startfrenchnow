@@ -31,7 +31,9 @@ async function CoursFidePage(props: { params: Promise<{ locale: string; slug: st
     // 0) Session → déterminer l’accès Pack FIDE
     const session = await getServerSession(authOptions);
     const now = Date.now();
-    const hasPack = !!session?.user?.permissions?.some((p: Permission) => p.referenceKey === "pack_fide" && (!p.expiresAt || new Date(p.expiresAt).getTime() > now));
+    const hasPack = !!session?.user?.permissions?.some(
+        (p: Permission) => p.referenceKey === "pack_fide" && (!p.expiresAt || new Date(p.expiresAt).getTime() > now),
+    );
 
     // 1) Post courant (inchangé)
     const post: Post = await client.fetch(query, { slug });
@@ -90,11 +92,20 @@ const CoursFidePageNoAsync = ({ post, previous, next, hasPack, fidePackSommaire,
     const nextUrl = next ? `/fide/videos/${next.slug}` : null;
 
     return (
-        <div className="mb-24 flex w-full flex-col gap-8 md:gap-12">
-            <FidePostContent post={post} previous={previousUrl} next={nextUrl} hasPack={hasPack} fidePackSommaire={fidePackSommaire} lesson={lesson} lessonResults={lessonResults} />
+        <div className="fl-article mb-24 flex w-full flex-col gap-8 md:gap-12">
+            <FidePostContent
+                isPackArticle
+                post={post}
+                previous={previousUrl}
+                next={nextUrl}
+                hasPack={hasPack}
+                fidePackSommaire={fidePackSommaire}
+                lesson={lesson}
+                lessonResults={lessonResults}
+            />
             <CommentComposer resourceType="pack_fide" resourceId={post._id} />
             <CommentList resourceType="pack_fide" resourceId={post._id} locale={locale} />
-            <BlogLangFixedButton />
+            {!lesson && <BlogLangFixedButton />}
         </div>
     );
 };

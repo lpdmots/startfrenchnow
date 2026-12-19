@@ -4,7 +4,7 @@ import { Locale, normalizeLocale } from "@/i18n";
 import { StickyCol } from "./[slug]/components/StickyCol";
 import { authOptions } from "@/app/lib/authOptions";
 import { getFidePackSommaire } from "@/app/serverActions/productActions";
-import { CoursesAccordionClient } from "../../components/CoursesAccordionClient";
+import { LessonSommaire } from "./[slug]/components/LessonSommaire";
 
 export default async function VideosPostLayout(props: { children: React.ReactNode; params: Promise<{ locale: string }> }) {
     const params = await props.params;
@@ -25,7 +25,7 @@ export default async function VideosPostLayout(props: { children: React.ReactNod
             <aside className="hidden lg:block lg:col-span-4">
                 {
                     <StickyCol>
-                        <CoursesAccordionClient fidePackSommaire={fidePackSommaire} hasPack={hasPack} expandAll={false} />
+                        <LessonSommaire fidePackSommaire={fidePackSommaire} hasPack={hasPack} withHeading />
                     </StickyCol>
                 }
             </aside>

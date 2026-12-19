@@ -1,0 +1,554 @@
+/*! purgecss start ignore */
+
+.fp .fp-reference,
+.fp .fp-script {
+    margin: 32px 0 0;
+    scroll-margin-top: 94px;
+    color: var(--fl-ink);
+}
+.fp .fp-reference {
+    overflow-anchor: none;
+    padding: 0 0 12px;
+}
+.fp .fp-reference .fp-table-top {
+    flex-wrap: wrap;
+}
+.fp .fp-table-top h3,
+.fp .fp-script h3 {
+    font-size: clamp(22px, 3cqi, 29px);
+    letter-spacing: -0.035em;
+}
+.fp .fp-guide {
+    font-size: 15px;
+    margin-top: 8px;
+    max-width: 72ch;
+    line-height: 1.6;
+}
+.fp .fp-reference table {
+    margin-top: 23px;
+    border-top: 2px solid var(--fl-ink);
+    border-bottom: 2px solid var(--fl-ink);
+    border-radius: 0;
+    font-size: 16px;
+}
+.fp .fp-reference :is(th, td) {
+    font-weight: 400;
+    text-align: left;
+    line-height: 1.6;
+    padding: 20px 16px;
+}
+.fp .fp-reference thead th {
+    padding: 13px 16px;
+    border-bottom: 1px solid var(--fl-ink);
+    font-weight: 600;
+    font-size: 14px;
+    background: none;
+    color: var(--fl-muted);
+}
+.fp .fp-reference tbody th {
+    font-weight: 500;
+    min-width: 112px;
+    background: none;
+}
+.fp .fp-reference tbody tr + tr > * {
+    border-top: 1px solid var(--fp-line);
+}
+.fp .fp-reference tbody td {
+    border-top: none;
+}
+.fp .fp-reference tbody tr:hover {
+    background: var(--fl-surface);
+}
+.fp .fp-reference mark {
+    color: inherit;
+    background: linear-gradient(to top, transparent 0.08em, var(--fp-marker) 0.08em 0.53em, transparent 0.53em);
+    font-weight: 700;
+}
+.fp .fp-reference .fp-event {
+    gap: 13px;
+}
+.fp .fp-event > span {
+    width: 42px;
+    height: 42px;
+    display: grid;
+    place-items: center;
+    border-radius: 14px;
+    background: var(--fl-blue-soft);
+    flex: none;
+}
+.fp tr:nth-child(2) .fp-event > span {
+    background: var(--fl-ko-soft);
+}
+.fp tr:nth-child(3) .fp-event > span {
+    background: var(--fl-yellow-soft);
+}
+.fp .fp-situations tbody th {
+    width: 38%;
+}
+.fp .fp-situations .fp-said {
+    display: block;
+    font-size: 17px;
+    font-weight: 500;
+    letter-spacing: -0.01em;
+}
+.fp .fp-situations .fp-said:before {
+    content: "« ";
+}
+.fp .fp-situations .fp-said:after {
+    content: " »";
+}
+.fp .fp-reference .fp-test {
+    font-size: 14px;
+    font-weight: 600;
+    background: var(--fl-surface);
+    border: 1.5px solid var(--fl-ink);
+    border-radius: 12px;
+    padding: 9px 16px;
+    min-height: 44px;
+    justify-content: center;
+}
+.fp .fp-reference .fp-test:hover,
+.fp .fp-reference .fp-test[aria-pressed="true"] {
+    background: var(--fl-mark);
+    color: #101010;
+    border-color: #101010;
+}
+.fp .fp-reference .fp-reveal {
+    display: flex;
+    gap: 9px;
+    align-items: center;
+    min-height: 44px;
+    text-align: left;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--fp-pen);
+    border-bottom: 1.5px dashed var(--fp-pen);
+}
+.fp .fp-reference .fp-reveal[aria-expanded="true"] {
+    color: inherit;
+    border: none;
+    font-size: inherit;
+    font-weight: inherit;
+}
+.fp .fp-table-nav {
+    margin-bottom: 28px;
+    font-size: 16px;
+    font-weight: 600;
+    letter-spacing: -0.015em;
+}
+.fp .fp-table-links {
+    display: grid;
+    grid-template-columns: repeat(var(--tables), minmax(0, 1fr));
+    margin-top: 12px;
+    gap: 1px;
+    background: var(--fp-line);
+    border: 1px solid var(--fp-line);
+    border-radius: 14px;
+    overflow: hidden;
+}
+.fp .fp-table-links button {
+    display: grid;
+    place-items: center;
+    min-height: 48px;
+    padding: 8px;
+    background: var(--fl-surface);
+    color: var(--fl-ink);
+    text-align: center;
+    text-decoration: none;
+    font-size: 15px;
+    font-weight: 600;
+    scroll-margin-top: 90px;
+}
+.fp .fp-table-links button:hover {
+    background: #fff0c8;
+    color: #111;
+}
+.fp .fp-table-links button[aria-pressed="true"] {
+    background: var(--fl-mark);
+    color: #111;
+    font-weight: 600;
+}
+.fp .fp-table-links button:focus-visible {
+    outline: 3px solid var(--fp-pen);
+    outline-offset: -4px;
+}
+.fp .fp-table-links button:is(:hover, [aria-pressed="true"]):focus-visible {
+    outline-color: #111;
+}
+@container lesson (max-width: 700px) {
+    .fp .fp-table-nav {
+        margin-bottom: 22px;
+    }
+    .fp .fp-table-links {
+        grid-template-columns: 1fr;
+        margin-top: 9px;
+    }
+    .fp .fp-table-links button {
+        font-size: 14px;
+        min-height: 46px;
+        padding: 6px;
+    }
+}
+.fp .fp-participles tbody th {
+    width: 14%;
+    font-size: 19px;
+    font-weight: 700;
+}
+.fp .fp-participles tbody tr:last-child th {
+    font-size: 14px;
+}
+.fp .fp-participles td:last-child {
+    width: 40%;
+}
+.fp .fp-conjugations {
+    display: flex;
+    gap: 4px 17px;
+    flex-wrap: wrap;
+}
+.fp .fp-conjugations span {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+.fp .fp-conjugations svg {
+    color: var(--fl-muted);
+}
+.fp .fp-conjugations b {
+    font-weight: 600;
+}
+.fp .fp-comparison thead b {
+    font-size: 20px;
+    margin-right: 8px;
+    color: var(--fl-ink);
+}
+.fp .fp-comparison tbody th {
+    font-weight: 600;
+}
+.fp .fp-columns tbody th {
+    width: 31%;
+    font-weight: 600;
+}
+.fp .fp-script-body {
+    margin: 24px 0 0;
+    background: var(--fl-surface);
+    border: 1px solid var(--fp-line);
+    border-radius: 22px;
+    padding: 0 24px;
+}
+.fp .fp-script .fp-transport {
+    padding: 20px 0;
+    justify-content: space-between;
+}
+.fp .fp-script .fp-utterance {
+    display: grid;
+    grid-template-columns: 112px minmax(0, 1fr) 42px;
+    align-items: baseline;
+    width: 100%;
+    gap: 16px;
+    padding: 13px 0;
+    border-top: 1px solid var(--fp-line);
+    line-height: 1.6;
+}
+.fp .fp-speaker {
+    font-size: 14px;
+    font-weight: 600;
+    display: inline-flex;
+    gap: 10px;
+    align-items: center;
+}
+.fp .fp-speaker:before {
+    content: "";
+    display: inline-block;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: #358dea;
+}
+.fp .fp-speaker.fp-client:before {
+    background: #f4ae18;
+}
+.fp .fp-sound-dot {
+    align-self: center;
+    display: grid;
+    place-items: center;
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    background: var(--fl-tint);
+}
+.fp .fp-utterance:hover .fp-sound-dot,
+.fp .fp-utterance[aria-pressed="true"] .fp-sound-dot {
+    background: var(--fl-mark);
+    color: #101010;
+}
+.fp .fp-utterance[aria-pressed="true"] > span[lang] {
+    background: var(--fl-yellow-soft);
+}
+.fp .fp-script .fp-steps {
+    padding: 6px 0;
+}
+.fp .fp-steps summary {
+    cursor: pointer;
+    min-height: 48px;
+    display: flex;
+    gap: 14px;
+    align-items: center;
+    font-size: 15px;
+    font-weight: 600;
+}
+.fp .fp-steps[open] summary svg {
+    transform: rotate(180deg);
+}
+.fp .fp-reference table {
+    width: 100%;
+    border-collapse: collapse;
+    table-layout: fixed;
+}
+.fp .fp-situations col:first-child {
+    width: 38%;
+}
+.fp .fp-participles col:first-child {
+    width: 15%;
+}
+.fp .fp-participles col:nth-child(2) {
+    width: 47%;
+}
+.fp .fp-comparison col:first-child {
+    width: 20%;
+}
+.fp .fp-columns col:first-child {
+    width: 30%;
+}
+@container lesson (max-width: 760px) {
+    .fp .fp-reference :is(th, td) {
+        padding: 15px 10px;
+    }
+    .fp .fp-reference thead th {
+        padding: 12px 10px;
+    }
+    .fp .fp-participles col:first-child {
+        width: 18%;
+    }
+    .fp .fp-participles col:nth-child(2) {
+        width: 44%;
+    }
+}
+@container lesson (max-width: 700px) {
+    .fp .fp-reference :is(th, td),
+    .fp .fp-situations .fp-said {
+        font-size: 15px;
+    }
+    .fp .fp-reference .fp-table-top {
+        gap: 14px;
+    }
+    .fp .fp-reference table {
+        display: block;
+        border-top: 1.75px solid var(--fl-ink);
+    }
+    .fp .fp-reference thead {
+        position: absolute;
+        clip-path: inset(50%);
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+    }
+    .fp .fp-reference tbody,
+    .fp .fp-reference tr,
+    .fp .fp-reference tbody tr :is(th, td) {
+        display: block;
+        width: 100%;
+        text-align: left;
+    }
+    .fp .fp-reference tbody tr {
+        padding: 17px 0;
+    }
+    .fp .fp-reference tbody tr + tr {
+        border-top: 1px solid var(--fp-line);
+    }
+    .fp .fp-reference tbody tr > * {
+        padding: 0 3px;
+        border: none !important;
+    }
+    .fp .fp-reference tbody th {
+        font-size: 16px;
+        font-weight: 600;
+    }
+    .fp .fp-reference td:last-child {
+        width: 100%;
+    }
+    .fp .fp-reference tbody td {
+        padding-top: 8px;
+    }
+    .fp .fp-reference .fp-event {
+        gap: 10px;
+    }
+    .fp .fp-situations .fp-event > span {
+        width: 34px;
+        height: 34px;
+        border-radius: 10px;
+    }
+    .fp .fp-situations .fp-event svg {
+        width: 19px;
+    }
+    .fp .fp-situations tbody tr td {
+        padding: 5px 0 0 47px;
+    }
+    .fp .fp-situations .fp-said {
+        font-weight: 400;
+        font-size: 16px;
+    }
+    .fp .fp-participles tbody tr th {
+        font-size: 20px;
+    }
+    .fp .fp-participles tbody tr td:last-child {
+        font-weight: 500;
+    }
+    .fp .fp-comparison tbody tr td,
+    .fp .fp-columns tbody tr td {
+        display: grid;
+        grid-template-columns: minmax(70px, 29%) minmax(0, 1fr);
+        align-items: baseline;
+        gap: 10px;
+    }
+    .fp .fp-comparison tbody tr td {
+        grid-template-columns: 25px 1fr;
+    }
+    .fp .fp-comparison td:before,
+    .fp .fp-columns td:before {
+        content: attr(data-name);
+        font-size: 13px;
+        color: var(--fl-muted);
+        font-weight: 600;
+    }
+    .fp .fp-comparison td:before {
+        font-size: 17px;
+    }
+    .fp .fp-reference .fp-reveal {
+        width: fit-content;
+        text-align: left;
+    }
+    .fp .fp-reference .fp-reveal[aria-expanded="true"] {
+        display: inline-block;
+    }
+    .fp .fp-guide {
+        font-size: 14px;
+    }
+    .fp .fp-script-body {
+        padding: 0 16px;
+    }
+    .fp .fp-script .fp-utterance {
+        grid-template-columns: minmax(0, 1fr) 40px;
+        gap: 5px 10px;
+        font-size: 15px;
+        padding: 15px 0;
+    }
+    .fp .fp-utterance .fp-sound-dot {
+        grid-column: 2;
+        grid-row: 1/3;
+    }
+    .fp .fp-speaker {
+        font-size: 13px;
+    }
+    .fp .fp-script .fp-transport > span {
+        display: none;
+    }
+    .fp .fp-script .fp-transport .fp-action {
+        width: 100%;
+    }
+    .fp .fp-script .fp-transport {
+        padding: 14px 0;
+    }
+}
+@container lesson (max-width: 560px) {
+    .fp .fp-reference,
+    .fp .fp-script {
+        margin-top: 34px;
+        scroll-margin-top: 80px;
+    }
+    .fp .fp-table-top h3 {
+        flex: 1;
+        min-width: 50%;
+        font-size: 21px;
+    }
+    .fp .fp-reference .fp-test {
+        font-size: 13px;
+        padding: 8px 11px;
+        gap: 7px;
+    }
+    .fp .fp-reference table {
+        margin-top: 15px;
+    }
+}
+@container lesson (max-width: 365px) {
+    .fp .fp-table-top h3 {
+        font-size: 19px;
+    }
+    .fp .fp-table-links button {
+        font-size: 13px;
+    }
+}
+.fp .fp-reference .fp-blank {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 3.75em;
+    height: 1.75em;
+    border-bottom: 1.5px dashed var(--fp-pen);
+    color: var(--fp-pen);
+    vertical-align: middle;
+}
+.fp .fp-reference .fp-reveal:is(:hover, :focus-visible) .fp-blank {
+    background: var(--fl-yellow-soft);
+}
+.fp .fp-reference :is(.fp-conjugations, .fp-said) .fp-blank svg {
+    color: inherit;
+}
+.fp .fp-participles .fp-reveal,
+.fp .fp-comparison .fp-reveal {
+    color: inherit;
+    font-weight: inherit;
+    border: none;
+    font-size: inherit;
+    display: block;
+}
+.fp .fp-table-top h3 {
+    flex: 1;
+    min-width: 50%;
+}
+.fp .fp-table-links button {
+    line-height: 1.35;
+}
+.fp .fp-speaker:before {
+    flex: none;
+}
+.fp .fp-steps summary svg {
+    margin-left: auto;
+}
+.fp .fp-reference thead th {
+    line-height: 1.4;
+}
+.fp .fp-reference .fp-test {
+    flex: none;
+}
+.fp .fp-reference table :is(th, td) {
+    vertical-align: middle;
+}
+@container lesson (max-width:700px) {
+    .fp .fp-reference table colgroup {
+        display: none;
+    }
+    .fp .fp-reference table :is(th, td) {
+        min-width: 0;
+    }
+}
+@container lesson (max-width:365px) {
+    .fp .fp-reference .fp-test {
+        padding-inline: 7px;
+        gap: 4px;
+        font-size: 12px;
+    }
+    .fp .fp-reference .fp-table-top {
+        gap: 7px;
+    }
+}
+/*! purgecss end ignore */

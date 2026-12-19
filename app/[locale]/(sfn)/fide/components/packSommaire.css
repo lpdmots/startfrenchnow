@@ -9,6 +9,9 @@
     --ps-wash: #ffe3e1;
     color: var(--ps-ink);
     border-top: 2px solid var(--ps-ink);
+    text-align: left;
+    /* Les règles « étroit » suivent la largeur du sommaire, pas celle de l'écran : colonne d'une page de leçon, mobile. */
+    container: ps-root / inline-size;
 }
 [data-theme="dark"] .ps-root {
     --ps-ink: #faf9f6;
@@ -147,7 +150,7 @@
     outline-offset: 2px;
     border-radius: 12px;
 }
-@media (max-width: 700px) {
+@container ps-root (max-width: 560px) {
     .ps-root summary {
         gap: 10px;
         padding: 12px 0;
@@ -177,8 +180,39 @@
         font-size: 13px;
     }
 }
+/* Colonne d'une page de leçon : les icônes (lecture, coche, cadenas) suffisent, seule la leçon ouverte garde son mot. */
+@container ps-root (max-width: 460px) {
+    .ps-root .ps-lesson:not(.ps-current) .ps-action {
+        display: none;
+    }
+}
 @media (prefers-reduced-motion: reduce) {
     .ps-root * {
         transition: none !important;
     }
+}
+
+/* En-tête du sommaire dans la colonne des pages de leçon */
+.ps-heading {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    margin: 0 0 10px;
+    padding-top: 4px;
+}
+.ps-heading b {
+    font-size: 20px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+}
+.ps-heading small {
+    color: #58585c;
+    font-size: 14px;
+}
+[data-theme="dark"] .ps-heading small {
+    color: #c3c2c7;
+}
+.ps-aside {
+    padding-bottom: 24px;
 }

@@ -5,9 +5,11 @@
 // Règles : app/lib/fideMemoryRules.ts ; enregistrement : app/serverActions/fideMemoryActions.ts.
 
 import "./vocabulary.css";
+import {AnswerChoices,PairBoard} from "../../components/practice/Practice";
+import {ListeningPlayer} from "../../components/practice/ListeningPlayer";
 import { FormEvent, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Image from "next/image";
-import { ArrowLeft, ArrowRight, Play } from "lucide-react";
+import { ArrowLeft, ArrowRight, Check, Play, X } from "lucide-react";
 import { emptyWord, isDue, isOut, LEARNED_STEP, reinclude, statusOf, VOCAB_FORMATS } from "@/app/lib/fideMemoryRules";
 import { saveVocabSession, setVocabExcluded, setVocabFormats, setVocabTheme } from "@/app/serverActions/fideMemoryActions";
 import type { VocabFormat, VocabOverview, VocabTheme, VocabWordState } from "@/app/types/fide/memory";
@@ -98,6 +100,7 @@ export default function VocabularyPage({ overview: initial, locale, autoStart }:
     const [openThemes, setOpenThemes] = useState<Record<string, boolean>>({});
     const [free, setFree] = useState<{ format: VocabFormat; themes: string[] | null; count: number }>({ format: "choice", themes: null, count: 10 });
     const player = useRef<HTMLAudioElement | null>(null);
+    const [rate,setRate]=useState(1);
     const [playing, setPlaying] = useState<string | null>(null);
     const nextBtn = useRef<HTMLButtonElement | null>(null);
     const writeInput = useRef<HTMLInputElement | null>(null);
@@ -141,9 +144,9 @@ export default function VocabularyPage({ overview: initial, locale, autoStart }:
         setPlaying(w.id);
     }, []);
     useEffect(() => () => player.current?.pause(), []);
-    const SayBtn = ({ w, big }: { w: SessionWord | { id: string; fr: string; audio?: string | null }; big?: boolean }) =>
+    const SayBtn = ({ w }: { w: SessionWord | { id: string; fr: string; audio?: string | null } }) =>
         w.audio ? (
-            <button type="button" className={`say ${playing === w.id ? "on" : ""} ${big ? "say-big" : ""}`} aria-label={t.themes.listen(w.fr)} onClick={() => play(w)}>
+            <button type="button" className={`say ${playing === w.id ? "on" : ""}`} aria-label={t.themes.listen(w.fr)} onClick={() => play(w)}>
                 <Speaker />
             </button>
         ) : null;
@@ -209,7 +212,7 @@ export default function VocabularyPage({ overview: initial, locale, autoStart }:
             it.filled = it.target.map((c) => (c === " " ? " " : null));
             it.used = {};
         }
-        if (it.fmt === "listen") setTimeout(() => play(w), 250);
+
     };
     const start = (mode: "today" | "free") => {
         player.current?.pause();
@@ -291,9 +294,10 @@ export default function VocabularyPage({ overview: initial, locale, autoStart }:
     const answer = (ok: boolean, warn?: "accent" | "article") => {
         const s = ses.current!;
         const it = s.items[s.i];
+        if(it.state.done)return;
         it.state = { ...it.state, done: true, ok, warn };
         mark(it.words[0].id, ok);
-        play(it.words[0]);
+        if(it.fmt!=="listen")play(it.words[0]);
         rerender();
         if (ok && !warn) setTimeout(() => ses.current === s && s.items[s.i] === it && next(), 1100);
     };
@@ -305,6 +309,7 @@ export default function VocabularyPage({ overview: initial, locale, autoStart }:
         next();
     };
     const quit = () => {
+        player.current?.pause();setPlaying(null);
         ses.current = null;
         setView("home");
     };
@@ -319,7 +324,7 @@ export default function VocabularyPage({ overview: initial, locale, autoStart }:
     const onPair = (side: "en" | "fr", id: string) => {
         if (!it || it.state.done) return;
         if (!it.sel || it.sel.side === side) {
-            it.sel = { side, id };
+            it.sel = it.sel?.id===id?null:{ side, id };
             it.flash = null;
             return rerender();
         }
@@ -628,88 +633,63 @@ export default function VocabularyPage({ overview: initial, locale, autoStart }:
         const w = item.words[0];
         const doneWords = s.items.slice(0, s.i).reduce((n, x) => n + x.words.length, 0);
         const today = s.mode === "today";
+        const prompt=<div className="fv-prompt"><WordPic w={w} size="big" /><div className="prompt" lang="en">{w.en}</div></div>;
+        const status = item.state.done && item.fmt !== "pairs" ? (item.state.ok ? " fp-correct" : " fp-wrong") : "";
         let body: React.ReactNode = null;
         if (item.fmt === "pairs") {
-            const col = (list: SessionWord[], side: "en" | "fr") =>
-                list.map((x) => {
-                    const m = item.matched?.[x.id];
-                    const sel = item.sel?.side === side && item.sel.id === x.id;
-                    const ko = item.flash?.[side] === x.id;
-                    return (
-                        <button key={x.id} type="button" className={`opt ${m ? "ok gone" : ""} ${sel ? "sel" : ""} ${ko ? "ko" : ""}`} disabled={!!m} lang={side} onClick={() => onPair(side, x.id)}>
-                            {/* Le dessin aide ceux qui lisent mal l'anglais. */}
-                            {side === "fr" ? x.fr : <>{x.image && <WordPic w={x} size="small" />}{x.en}</>}
-                        </button>
-                    );
-                });
-            body = (
+            const left=item.left!, right=item.right!;
+            const links: Record<number,number>={};
+            left.forEach((word,index)=>{
+                if(item.matched?.[word.id])links[index]=right.findIndex(r=>r.id===word.id);
+            });
+            const sel=item.sel;
+            body=(
                 <>
-                    <p className="prompt-sub" style={{ marginTop: 14 }}>
-                        {t.session.pairsHelp}
-                    </p>
-                    <div className="pairs">
-                        <div className="col">{col(item.left!, "en")}</div>
-                        <div className="col">{col(item.right!, "fr")}</div>
-                    </div>
+                    <p className="fp-instruction">{t.session.pairsHelp}</p>
+                    <PairBoard leftLang="en" locked links={links}
+                        left={left.map(x=><>{x.image&&<WordPic w={x} size="small"/>}{x.en}</>)}
+                        right={right.map(x=>x.fr)}
+                        selected={sel?{side:sel.side==="en"?"left":"right",index:(sel.side==="en"?left:right).findIndex(x=>x.id===sel.id)}:undefined}
+                        mistake={item.flash?{left:left.findIndex(x=>x.id===item.flash?.en),right:right.findIndex(x=>x.id===item.flash?.fr)}:undefined}
+                        onSelect={({side,index})=>side==="left"?onPair("en",left[index].id):onPair("fr",right[index].id)}
+                    />
+                    {!item.state.done&&<div className="fp-footbar fp-between"><span role="status">{Object.keys(links).length} / {left.length} {fr?"paires":"pairs"}</span></div>}
                 </>
             );
         } else if (item.fmt === "choice" || item.fmt === "listen") {
             const field = item.fmt === "choice" ? "fr" : "en";
+            const options=item.opts!;
             body = (
                 <>
                     {item.fmt === "choice" ? (
                         <>
-                            <WordPic w={w} size="big" />
-                            <div className="prompt" lang="en">
-                                {w.en}
-                            </div>
-                            <p className="prompt-sub">{t.session.choiceHelp}</p>
+                            <p className="fp-instruction">{t.session.choiceHelp}</p>
+                            {prompt}
                         </>
                     ) : (
                         <>
-                            <div className="listen-big">
-                                <SayBtn w={w} big />
-                            </div>
-                            <p className="prompt-sub">{t.session.listenHelp}</p>
+                            <p className="fp-instruction">{t.session.listenHelp}</p>
+                            <ListeningPlayer key={w.id} src={audioUrl(w.audio)} lang={locale} rate={rate} setRate={setRate}
+                                autoStart answered={item.state.done} onStart={()=>{player.current?.pause();setPlaying(null)}}/>
                         </>
                     )}
-                    <div className="opts">
-                        {item.opts!.map((o) => {
-                            const cls = item.state.done ? (o.id === w.id ? "ok" : o.id === item.state.pick ? "ko" : "") : "";
-                            return (
-                                <button
-                                    key={o.id}
-                                    type="button"
-                                    className={`opt ${cls}`}
-                                    disabled={item.state.done}
-                                    lang={field}
-                                    onClick={() => {
-                                        item.state.pick = o.id;
-                                        answer(o.id === w.id);
-                                    }}
-                                >
-                                    {o[field]}
-                                </button>
-                            );
-                        })}
-                    </div>
+                    <AnswerChoices key={w.id} lang={field} options={options.map(o=>o[field])} correct={options.findIndex(o=>o.id===w.id)}
+                        selected={item.state.done?options.findIndex(o=>o.id===item.state.pick):undefined}
+                        onChoose={i=>{item.state.pick=options[i].id;answer(options[i].id===w.id)}}/>
                 </>
             );
         } else if (item.fmt === "letters") {
             body = (
                 <>
-                    <WordPic w={w} size="big" />
-                    <div className="prompt" lang="en">
-                        {w.en}
-                    </div>
-                    <p className="prompt-sub">{item.extra ? t.session.lettersHelpExtra : t.session.lettersHelp}</p>
-                    <div className="slots" lang="fr">
+                    <p className="fp-instruction">{item.extra ? t.session.lettersHelpExtra : t.session.lettersHelp}</p>
+                    {prompt}
+                    <div className={"slots" + status} lang="fr">
                         {item.art && <span className="art">{item.art}</span>}
                         {item.target!.map((c, k) => {
                             if (c === " ") return <span key={k} className="gap" />;
                             const f = item.filled![k];
                             return (
-                                <button key={k} type="button" className={`slot ${f ? "filled" : ""}`} disabled={item.state.done} onClick={() => onSlot(k)}>
+                                <button key={k} type="button" className={`slot ${f ? "filled" : ""}`} aria-label={(fr?"Lettre ":"Letter ")+(k+1)+(f&&f!==" "?" · "+f.c:"")} disabled={item.state.done||!f} onClick={() => onSlot(k)}>
                                     {f && f !== " " ? f.c : ""}
                                 </button>
                             );
@@ -727,12 +707,9 @@ export default function VocabularyPage({ overview: initial, locale, autoStart }:
         } else if (item.fmt === "write") {
             body = (
                 <>
-                    <WordPic w={w} size="big" />
-                    <div className="prompt" lang="en">
-                        {w.en}
-                    </div>
-                    <p className="prompt-sub">{t.session.writeHelp}</p>
-                    <form className="write" onSubmit={onWrite}>
+                    <p className="fp-instruction">{t.session.writeHelp}</p>
+                    {prompt}
+                    <form className={"write" + status} onSubmit={onWrite}>
                         <input
                             key={`${s.i}`}
                             ref={writeInput}
@@ -745,47 +722,58 @@ export default function VocabularyPage({ overview: initial, locale, autoStart }:
                             defaultValue={item.state.value ?? ""}
                             aria-label={t.session.writeLabel}
                         />
-                        <button className="btn" disabled={item.state.done}>
+                        <button className="fp-action" disabled={item.state.done}>
                             {t.session.check}
                         </button>
                     </form>
                 </>
             );
         }
+        // Correction comme dans les exercices des leçons : encadré « Bravo. / Pas tout à fait. », puis le bouton sous un filet.
         let feedback: React.ReactNode = null;
-        if (item.state.done && item.fmt !== "pairs") {
-            const cls = item.state.ok ? (item.state.warn ? "warn" : "ok") : "ko";
-            const msg = item.state.ok ? (item.state.warn ? t.session[item.state.warn](w.fr) : t.session.right) : t.session.answer(w.fr);
+        if (item.state.done) {
+            const ok = item.fmt === "pairs" || !!item.state.ok;
+            const warn = item.fmt !== "pairs" && item.state.ok ? item.state.warn : undefined;
             feedback = (
-                <div className={`feedback ${cls}`} role="status">
-                    <SayBtn w={w} />
-                    <span className="grow">
-                        {item.state.ok ? "✓" : "✗"} {msg}
-                    </span>
-                    <button ref={nextBtn} type="button" className="btn btn-small" onClick={next}>
-                        {t.session.next}
-                    </button>
-                </div>
+                <>
+                    <div className={"fp-explain " + (ok ? "fp-correct" : "fp-wrong")} role="status">
+                        <div className="fp-row">
+                            {ok ? <Check size={19} /> : <X size={19} />}
+                            <b>{ok ? t.session.bravo : t.session.notQuite}</b>
+                        </div>
+                        {item.fmt === "pairs" ? (
+                            <p>{t.session.pairsDone}</p>
+                        ) : (
+                            <p className="fv-solution">
+                                <span>
+                                    {warn ? (
+                                        t.session[warn](w.fr)
+                                    ) : (
+                                        <>
+                                            {t.session.solution} <b lang="fr">{w.fr}</b>
+                                        </>
+                                    )}
+                                </span>
+                                {item.fmt !== "listen" && <SayBtn w={w} />}
+                            </p>
+                        )}
+                    </div>
+                    <div className="fp-footbar fp-between">
+                        <span />
+                        <button ref={nextBtn} type="button" className="fp-action fp-row" onClick={next}>
+                            {t.session.next}
+                            <ArrowRight size={18} />
+                        </button>
+                    </div>
+                </>
             );
         }
-        if (item.fmt === "pairs" && item.state.done)
-            feedback = (
-                <div className="feedback ok" role="status">
-                    <span className="grow">✓ {t.session.pairsDone}</span>
-                    <button ref={nextBtn} type="button" className="btn btn-small" onClick={next}>
-                        {t.session.next}
-                    </button>
-                </div>
-            );
         return (
             <>
-                <Band
-                    color={today ? "c-blue" : "c-purple"}
-                    icon={today ? "today" : "free"}
-                    title={today ? t.today.title : t.free.title}
-                    text={today ? t.session.mistake : t.session.freeNote}
-                    first
-                />
+                <div className="fv-session-title">
+                    <h1>{today ? t.today.title : t.free.title}</h1>
+                    <p>{today ? t.session.mistake : t.session.freeNote}</p>
+                </div>
                 <div className="session-top">
                     <div className="progress">
                         <i style={{ width: `${(doneWords / Math.max(1, s.total)) * 100}%` }} />
@@ -797,24 +785,19 @@ export default function VocabularyPage({ overview: initial, locale, autoStart }:
                         {t.session.quit}
                     </button>
                 </div>
-                <div className="stage">
-                    <div className="kind">
-                        <span>
-                            {today ? t.session.dayPrefix(Math.min(s.stepAtStart[w.id] ?? 0, 2) + 1) : ""}
-                            <b>{t.formats[item.fmt]}</b>
-                        </span>
+                <div className="fp-paper" key={s.i}>
+                    <div className="fp-between">
+                        <h3>{t.formats[item.fmt]}</h3>
+                        {today&&<span className="fp-index">{t.session.dayPrefix(Math.min(s.stepAtStart[w.id]??0,2)+1).replace(/ · $/,"")}</span>}
                     </div>
                     {body}
                     {feedback}
-                    <div className="stage-foot">
-                        {today && item.fmt !== "pairs" && !item.state.done ? (
+                    {today&&item.fmt!=="pairs"&&!item.state.done&&<div className="stage-foot">
+
                             <button type="button" className="known" onClick={() => skipKnown(w.id)}>
                                 {t.session.exclude}
                             </button>
-                        ) : (
-                            <span />
-                        )}
-                    </div>
+                    </div>}
                 </div>
             </>
         );
@@ -889,8 +872,8 @@ export default function VocabularyPage({ overview: initial, locale, autoStart }:
     };
 
     return (
-        <div className={view==="home"?"fv fv-home":"fv"} ref={topRef}>
-            {view!=="home"&&<h1>{t.pageTitle}</h1>}
+        <div className={view==="home"?"fv fv-home":view==="session"?"fv fv-session fp":"fv"} ref={topRef}>
+            {view==="result"&&<h1>{t.pageTitle}</h1>}
             {view === "session" && ses.current ? renderSession() : view === "result" && ses.current ? renderResult() : (
                 <>
                     {renderToday()}

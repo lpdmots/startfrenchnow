@@ -4,7 +4,7 @@ import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import urlFor from "@/app/lib/urlFor";
 import type { FideWord, LessonLang } from "@/app/types/fide/lesson";
-import { SayButton, useLessonAudio } from "./LessonAudio";
+import { useLessonAudio } from "./LessonAudio";
 import { PartHead } from "./LessonPart";
 import { nb, UI } from "./lessonUtils";
 
@@ -53,7 +53,9 @@ export function LessonCards({ words, shuffle, lang }: { words: FideWord[]; shuff
         if (flipped) return;
         setFlipped(true);
         if (flipTimer.current) window.clearTimeout(flipTimer.current);
-        flipTimer.current = window.setTimeout(() => play(word.audio, audioId), 300);
+        flipTimer.current = window.setTimeout(() => {
+            if (cardRef.current?.offsetWidth) play(word.audio, audioId);
+        }, 300);
     };
     const goTo = (i: number, focus = false) => {
         if (flipTimer.current) window.clearTimeout(flipTimer.current);
@@ -66,20 +68,18 @@ export function LessonCards({ words, shuffle, lang }: { words: FideWord[]; shuff
 
     return (
         <section className="fl-sec fl-c-green" id="cartes" aria-labelledby="fl-h-cartes">
-            <PartHead part="cartes" headingId="fl-h-cartes" title={t.cardsTitle} help={t.cardsHelp} />
+            <PartHead headingId="fl-h-cartes" title={t.cardsTitle} />
+            <p>{t.cardsHelp}</p>
             <div className="fl-deck">
                 <div
                     ref={cardRef}
                     className={`fl-card${flipped ? " fl-flip" : ""}`}
                     tabIndex={0}
                     role="button"
-                    aria-label={t.cardAria(word.en)}
-                    onClick={(e) => {
-                        if ((e.target as Element).closest(".fl-say")) return;
-                        tap();
-                    }}
+                    aria-label={flipped ? `${word.fr}. ${t.tapNext}` : t.cardAria(word.en)}
+                    onClick={tap}
                     onKeyDown={(e) => {
-                        if (e.key === "Enter" || e.key === " ") {
+                        if (e.target === e.currentTarget && (e.key === "Enter" || e.key === " ")) {
                             e.preventDefault();
                             tap();
                         }
@@ -116,23 +116,54 @@ export function LessonCards({ words, shuffle, lang }: { words: FideWord[]; shuff
                                 )}
                             </div>
                             <div className="fl-foot">
-                                {flipped && <SayButton audio={word.audio} id={audioId} label={`${t.listen} : ${word.fr}`} />}
                                 <span>{t.tapNext}</span>
                             </div>
                         </div>
                     </div>
                 </div>
                 <div className="fl-deck-nav">
-                    <button type="button" className="fl-btn fl-btn-line fl-btn-square" aria-label={t.prevCard} disabled={index === 0} onClick={() => goTo(index - 1)}>
-                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <button
+                        type="button"
+                        className="fl-btn fl-btn-line fl-btn-square"
+                        aria-label={t.prevCard}
+                        disabled={index === 0}
+                        onClick={() => goTo(index - 1)}
+                    >
+                        <svg
+                            width="20"
+                            height="20"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            strokeWidth="2.4"
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            aria-hidden="true"
+                        >
                             <path d="M15 18l-6-6 6-6" />
                         </svg>
                     </button>
-                    <button type="button" className="fl-btn fl-flip-btn" onClick={() => (flipped ? play(word.audio, audioId) : flip())}>
-                        {flipped ? t.listenAgain : t.flip}
+                    <button type="button" className="fl-btn fl-flip-btn" onClick={() => (flipped && word.audio ? play(word.audio, audioId) : tap())}>
+                        {flipped ? (word.audio ? t.listenAgain : t.nextCard) : t.flip}
                     </button>
-                    <button type="button" className="fl-btn fl-btn-line fl-btn-square" aria-label={t.nextCard} disabled={index === order.length - 1} onClick={() => goTo(index + 1)}>
-                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <button
+                        type="button"
+                        className="fl-btn fl-btn-line fl-btn-square"
+                        aria-label={t.nextCard}
+                        disabled={index === order.length - 1}
+                        onClick={() => goTo(index + 1)}
+                    >
+                        <svg
+                            width="20"
+                            height="20"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            strokeWidth="2.4"
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            aria-hidden="true"
+                        >
                             <path d="M9 18l6-6-6-6" />
                         </svg>
                     </button>

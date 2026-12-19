@@ -7,6 +7,7 @@ import { audioUrl } from "./lessonUtils";
 type PlayOptions = { onEnded?: () => void };
 
 interface LessonAudioApi {
+    videoRef?: React.RefObject<HTMLVideoElement | null>;
     playingId: string | null;
     play: (key: string | undefined, id: string, options?: PlayOptions) => void;
     toggle: (key: string | undefined, id: string) => void;
@@ -15,7 +16,7 @@ interface LessonAudioApi {
 
 const LessonAudioContext = createContext<LessonAudioApi | null>(null);
 
-export function LessonAudioProvider({ children }: { children: React.ReactNode }) {
+export function LessonAudioProvider({ children, videoRef }: { children: React.ReactNode; videoRef?: React.RefObject<HTMLVideoElement | null> }) {
     const playerRef = useRef<HTMLAudioElement | null>(null);
     const endedRef = useRef<(() => void) | null>(null);
     const [playingId, setPlayingId] = useState<string | null>(null);
@@ -44,16 +45,22 @@ export function LessonAudioProvider({ children }: { children: React.ReactNode })
         setPlayingId(null);
     }, []);
 
-    const play = useCallback((key: string | undefined, id: string, options?: PlayOptions) => {
-        const player = playerRef.current;
-        const src = audioUrl(key);
-        if (!player || !src) return;
-        player.pause();
-        endedRef.current = options?.onEnded ?? null;
-        player.src = src;
-        setPlayingId(id);
-        player.play().catch(() => setPlayingId(null));
-    }, []);
+    const play = useCallback(
+        (key: string | undefined, id: string, options?: PlayOptions) => {
+            const player = playerRef.current;
+            const src = audioUrl(key);
+            if (!player || !src) return;
+            videoRef?.current?.pause();
+            player.pause();
+            endedRef.current = options?.onEnded ?? null;
+            player.src = src;
+            setPlayingId(id);
+            player.play().catch((error) => {
+                if (error.name !== "AbortError") setPlayingId(null);
+            });
+        },
+        [videoRef],
+    );
 
     const toggle = useCallback(
         (key: string | undefined, id: string) => {
@@ -63,7 +70,7 @@ export function LessonAudioProvider({ children }: { children: React.ReactNode })
         [play, stop, playingId],
     );
 
-    const api = useMemo(() => ({ playingId, play, toggle, stop }), [playingId, play, toggle, stop]);
+    const api = useMemo(() => ({ playingId, play, toggle, stop, videoRef }), [playingId, play, toggle, stop, videoRef]);
     return <LessonAudioContext.Provider value={api}>{children}</LessonAudioContext.Provider>;
 }
 

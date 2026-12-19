@@ -9,7 +9,7 @@ import type { FideChapter, FideLesson, FideLessonResults, LessonLang } from "@/a
 import { LessonAudioProvider, useLessonAudio } from "./LessonAudio";
 import { LessonCards } from "./LessonCards";
 import { LessonExercises, summarizeResults } from "./LessonExercises";
-import type { PartId } from "./LessonPart";
+import { ArrowLeftRight, ArrowRight, BookOpen, ChevronDown, Layers, ListChecks, ListVideo, MessagesSquare } from "lucide-react";
 import { LessonSummary } from "./LessonSummary";
 import { LessonWords } from "./LessonWords";
 import { nb, pick, toSeconds, UI } from "./lessonUtils";
@@ -35,6 +35,7 @@ function LessonChapters({ chapters, lang, videoRef, seek }: { chapters: FideChap
             });
             setCurrent(idx);
         };
+        update();
         el.addEventListener("timeupdate", update);
         el.addEventListener("seeked", update);
         return () => {
@@ -44,108 +45,58 @@ function LessonChapters({ chapters, lang, videoRef, seek }: { chapters: FideChap
     }, [videoRef, starts]);
 
     return (
-        <nav className="fl-chapters" aria-label={t.chapters}>
-            <h2>
-                <button type="button" className="fl-chap-toggle" aria-expanded={open} aria-controls="fl-chap-list" onClick={() => setOpen((o) => !o)}>
-                    <span className="fl-chap-title">{t.chapters}</span>
-                    {!open && (
-                        <span className="fl-chap-now">
-                            <time>{chapters[current]?.start}</time> {nb(pick(chapters[current], "title", lang))}
-                        </span>
-                    )}
-                    <span className="fl-chap-more">
-                        <span>{open ? t.hideChapters : t.seeAllChapters(chapters.length)}</span>
-                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                            <path d="M6 9l6 6 6-6" />
-                        </svg>
-                    </span>
-                </button>
-            </h2>
-            <ol id="fl-chap-list" hidden={!open}>
+        <>
+            <button type="button" className="fl-chap-toggle" aria-expanded={open} aria-controls="fl-chap-list" onClick={() => setOpen(!open)}>
+                <ListVideo size={21} />
+                {t.chapterCount(chapters.length)}
+                <ChevronDown size={16} />
+            </button>
+            <ol className="fl-chapters" id="fl-chap-list" hidden={!open} aria-label={t.chapters}>
                 {chapters.map((chapter, i) => (
                     <li key={chapter._key}>
-                        <button type="button" aria-current={i === current} onClick={() => seek(starts[i])}>
+                        <button
+                            type="button"
+                            aria-current={i === current}
+                            onClick={() => {
+                                setOpen(false);
+                                seek(starts[i]);
+                            }}
+                        >
                             <time>{chapter.start}</time>
                             <span>{nb(pick(chapter, "title", lang))}</span>
                         </button>
                     </li>
                 ))}
             </ol>
-        </nav>
+        </>
     );
 }
 
-/* ---------- Menu collant ---------- */
+const parts = {
+    resume: { icon: BookOpen, color: "yellow" },
+    mots: { icon: MessagesSquare, color: "blue" },
+    exercices: { icon: ListChecks, color: "purple" },
+    cartes: { icon: Layers, color: "green" },
+};
+type PartId = keyof typeof parts;
+type Tab = { id: PartId; label: string; badge?: string };
 
-type TabId = PartId;
-const TAB_COLORS: Record<TabId, string> = { resume: "fl-c-yellow", mots: "fl-c-blue", exercices: "fl-c-purple", cartes: "fl-c-green" };
-
-const LANGS: Array<{ id: LessonLang; label: string }> = [
-    { id: "fr", label: "Français" },
-    { id: "en", label: "English" },
-];
-
-function LessonTabs({ tabs, lang, onLangChange }: { tabs: Array<{ id: TabId; label: string; badge?: string }>; lang: LessonLang; onLangChange: (lang: LessonLang) => void }) {
-    const [active, setActive] = useState<TabId>(tabs[0]?.id ?? "resume");
-
-    useEffect(() => {
-        const onScroll = () => {
-            let cur: TabId = tabs[0]?.id ?? "resume";
-            for (const tab of tabs) {
-                const el = document.getElementById(tab.id);
-                if (el && el.getBoundingClientRect().top <= 140) cur = tab.id;
-            }
-            const last = tabs[tabs.length - 1];
-            const lastEl = last ? document.getElementById(last.id) : null;
-            if (lastEl && lastEl.getBoundingClientRect().bottom <= window.innerHeight + 4 && window.scrollY > 0 && lastEl.getBoundingClientRect().top < window.innerHeight * 0.6) cur = last.id;
-            setActive(cur);
-        };
-        onScroll();
-        window.addEventListener("scroll", onScroll, { passive: true });
-        window.addEventListener("resize", onScroll);
-        return () => {
-            window.removeEventListener("scroll", onScroll);
-            window.removeEventListener("resize", onScroll);
-        };
-    }, [tabs]);
-
+function LessonTitle({ title }: { title: string }) {
+    const split = title.search(/\S+(?:\s+[?!])?\s*$/);
+    if (split < 0) return <h1>{title}</h1>;
     return (
-        <nav className="fl-tabs" aria-label={UI[lang].tabsLabel}>
-            <ul>
-                {tabs.map((tab) => (
-                    <li key={tab.id}>
-                        <a
-                            href={`#${tab.id}`}
-                            aria-current={active === tab.id}
-                            className={TAB_COLORS[tab.id]}
-                            onClick={(e) => {
-                                e.preventDefault();
-                                document.getElementById(tab.id)?.scrollIntoView({ behavior: "smooth", block: "start" });
-                                history.replaceState(null, "", `#${tab.id}`);
-                            }}
-                        >
-                            {tab.label}
-                            {tab.badge !== undefined && <small>{tab.badge}</small>}
-                        </a>
-                    </li>
-                ))}
-            </ul>
-            <div className="fl-lang" role="group" aria-label={UI[lang].langGroup}>
-                {LANGS.map(({ id, label }) => (
-                    <button type="button" key={id} aria-pressed={lang === id} aria-label={label} onClick={() => onLangChange(id)} lang={id}>
-                        {/* Version courte sur téléphone : le menu doit tenir sur une ligne */}
-                        <span className="fl-long">{label}</span>
-                        <span className="fl-brief">{id.toUpperCase()}</span>
-                    </button>
-                ))}
-            </div>
-        </nav>
+        <h1>
+            {title.slice(0, split)}
+            <em>{title.slice(split)}</em>
+        </h1>
     );
 }
-
-/* ---------- Page de leçon ---------- */
 
 interface Props {
+    title: string;
+    levels?: string[];
+    duration?: number;
+    watched: React.ReactNode;
     lesson: FideLesson;
     illustration?: string | null;
     postId: string;
@@ -156,19 +107,59 @@ interface Props {
     videoRef: VideoRef;
 }
 
+function LessonHeader({
+    title,
+    levels,
+    duration,
+    watched,
+    children,
+}: Pick<Props, "title" | "levels" | "duration" | "watched"> & { children?: React.ReactNode }) {
+    const seconds = Math.round(duration ?? 0);
+    return (
+        <>
+            <div className="fl-meta">
+                <b>Pack FIDE</b>
+                {levels?.length ? <span>{levels.join(" – ").toUpperCase()}</span> : null}
+                {seconds > 0 && (
+                    <span>
+                        {Math.floor(seconds / 60)}:{String(seconds % 60).padStart(2, "0")}
+                    </span>
+                )}
+                {children}
+                {watched}
+            </div>
+            <LessonTitle title={title} />
+        </>
+    );
+}
+
+export function VideoOnlyHeader(props: Pick<Props, "title" | "levels" | "duration" | "watched" | "locale">) {
+    return (
+        <div className="fl-root" lang={props.locale}>
+            <LessonHeader {...props} />
+        </div>
+    );
+}
+
 export default function FideLessonView(props: Props) {
     return (
-        <LessonAudioProvider>
+        <LessonAudioProvider videoRef={props.videoRef}>
             <FideLessonInner {...props} />
         </LessonAudioProvider>
     );
 }
 
-function FideLessonInner({ lesson, illustration, postId, locale, canSave, initialResults, videoRef }: Props) {
+function FideLessonInner({ title, levels, duration, watched, lesson, illustration, postId, locale, canSave, initialResults, videoRef }: Props) {
     const [lang, setLang] = useState<LessonLang>(locale);
     const [results, setResults] = useState<FideLessonResults>(initialResults);
     const setOneStat = useFideLessonStore((s) => s.setOne);
     const { stop } = useLessonAudio();
+    useEffect(() => {
+        const video = videoRef.current;
+        video?.addEventListener("play", stop);
+        return () => video?.removeEventListener("play", stop);
+    }, [videoRef, stop]);
+
     const t = UI[lang];
 
     useEffect(() => setLang(locale), [locale]);
@@ -177,7 +168,9 @@ function FideLessonInner({ lesson, illustration, postId, locale, canSave, initia
     const rootRef = useRef<HTMLDivElement | null>(null);
     const keep = useRef<{ el: Element; top: number } | null>(null);
     const changeLang = useCallback((next: LessonLang) => {
-        const reading = [...(rootRef.current?.querySelectorAll(".fl-band, .fl-sheet, .fl-callout, .fl-diagram, .fl-deck") ?? [])].find((el) => el.getBoundingClientRect().bottom > 80);
+        const reading = [...(rootRef.current?.querySelectorAll(".fl-topic, .fp-paper, .fl-sheet, .fl-callout, .fl-diagram, .fl-deck") ?? [])].find(
+            (el) => el.getBoundingClientRect().bottom > 80,
+        );
         keep.current = reading && window.scrollY > 0 ? { el: reading, top: reading.getBoundingClientRect().top } : null;
         setLang(next);
     }, []);
@@ -211,7 +204,7 @@ function FideLessonInner({ lesson, illustration, postId, locale, canSave, initia
             if (!el) return;
             stop();
             el.currentTime = seconds;
-            el.scrollIntoView({ behavior: "smooth", block: "center" });
+            el.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth", block: "center" });
             el.play().catch(() => {});
         },
         [videoRef, stop],
@@ -247,17 +240,136 @@ function FideLessonInner({ lesson, illustration, postId, locale, canSave, initia
         wordCount ? { id: "mots" as const, label: t.tabs.words, badge: String(wordCount) } : null,
         exercises.length ? { id: "exercices" as const, label: t.tabs.exercises, badge: `${stats.done}/${stats.total}` } : null,
         showCards ? { id: "cartes" as const, label: t.tabs.cards, badge: String(cardWords.length) } : null,
-    ].filter(Boolean) as Array<{ id: TabId; label: string; badge?: string }>;
+    ].filter(Boolean) as Tab[];
 
+    const [selected, setSelected] = useState<PartId>();
+    const active = selected ?? tabs[0]?.id;
+    const next = tabs[tabs.findIndex((tab) => tab.id === active) + 1];
+    const menuRef = useRef<HTMLDivElement>(null);
+    const show = useCallback(
+        (id: PartId, scroll: boolean) => {
+            stop();
+            setSelected(id);
+            if (scroll) requestAnimationFrame(() => menuRef.current?.scrollIntoView({ block: "start" }));
+        },
+        [stop],
+    );
+    useEffect(() => {
+        function fromHash() {
+            const hash = window.location.hash.slice(1);
+            const id = (Object.keys(parts) as PartId[]).find((part) => part === hash);
+            if (id && menuRef.current?.querySelector(`#${id}`)) show(id, true);
+            else if (!hash) {
+                stop();
+                setSelected(undefined);
+            }
+        }
+        fromHash();
+        window.addEventListener("hashchange", fromHash);
+        return () => window.removeEventListener("hashchange", fromHash);
+    }, [show, stop]);
+    function choose(id: PartId) {
+        const scrolled = (menuRef.current?.getBoundingClientRect().top ?? 1) <= 0;
+        if (active !== id) history.pushState(null, "", "#" + id);
+        show(id, scrolled);
+    }
     return (
         <div className="fl-root" lang={lang} ref={rootRef}>
             {lesson.isTest && <p className="fl-test">{t.testBanner}</p>}
-            {chapters.length > 0 && <LessonChapters chapters={chapters} lang={lang} videoRef={videoRef} seek={seek} />}
-            {tabs.length > 0 && <LessonTabs tabs={tabs} lang={lang} onLangChange={changeLang} />}
-            {summary.length > 0 && <LessonSummary illustration={illustration} blocks={summary} lang={lang} />}
-            {wordCount > 0 && <LessonWords groups={wordGroups} lang={lang} />}
-            {exercises.length > 0 && <LessonExercises exercises={exercises} lang={lang} results={results} canSave={canSave} onResult={onResult} seek={seek} />}
-            {showCards && <LessonCards words={cardWords} shuffle={!!lesson.cards?.shuffle} lang={lang} />}
+            <LessonHeader title={title} duration={duration} levels={levels} watched={watched}>
+                {chapters.length > 0 && <LessonChapters chapters={chapters} lang={lang} videoRef={videoRef} seek={seek} />}
+            </LessonHeader>
+            {tabs.length > 0 && (
+                <div className="fl-work" ref={menuRef}>
+                    <nav className="fl-tabs" aria-label={t.tabsLabel}>
+                        {tabs.map(({ id, label, badge }) => {
+                            const { icon: Icon, color } = parts[id];
+                            return (
+                                <button
+                                    key={id}
+                                    type="button"
+                                    className={`fl-tab fl-c-${color}`}
+                                    aria-current={active === id ? "page" : undefined}
+                                    aria-controls={id}
+                                    onClick={() => choose(id)}
+                                >
+                                    <Icon size={20} />
+                                    {label}
+                                    {badge && <small>{badge}</small>}
+                                </button>
+                            );
+                        })}
+                        <div className="fl-lang" role="group" aria-label={t.langGroup}>
+                            {(["fr", "en"] as const).map((l) => (
+                                <button
+                                    type="button"
+                                    key={l}
+                                    lang={l}
+                                    aria-label={l === "fr" ? "Français" : "English"}
+                                    aria-pressed={lang === l}
+                                    onClick={() => changeLang(l)}
+                                >
+                                    {l.toUpperCase()}
+                                </button>
+                            ))}
+                            <button
+                                type="button"
+                                className="fl-swap"
+                                aria-label={lang === "fr" ? "Passer en anglais" : "Switch to French"}
+                                onClick={() => changeLang(lang === "fr" ? "en" : "fr")}
+                            >
+                                {lang.toUpperCase()}
+                                <ArrowLeftRight size={14} />
+                            </button>
+                        </div>
+                    </nav>
+                    {/* Garder les parties montées préserve les réponses, la recherche et la carte courante. */}
+                    {summary.length > 0 && (
+                        <div hidden={active !== "resume"}>
+                            <LessonSummary illustration={illustration} blocks={summary} groups={wordGroups} lang={lang} />
+                        </div>
+                    )}
+                    {wordCount > 0 && (
+                        <div hidden={active !== "mots"}>
+                            <LessonWords groups={wordGroups} lang={lang} />
+                        </div>
+                    )}
+                    {exercises.length > 0 && (
+                        <div hidden={active !== "exercices"}>
+                            <LessonExercises
+                                active={active === "exercices"}
+                                cards={showCards ? () => choose("cartes") : undefined}
+                                exercises={exercises}
+                                lang={lang}
+                                results={results}
+                                canSave={canSave}
+                                onResult={onResult}
+                                seek={seek}
+                            />
+                        </div>
+                    )}
+                    {showCards && (
+                        <div hidden={active !== "cartes"}>
+                            <LessonCards words={cardWords} shuffle={!!lesson.cards?.shuffle} lang={lang} />
+                        </div>
+                    )}
+                    {next && active !== "exercices" && (
+                        <div className="fl-next">
+                            <button
+                                type="button"
+                                className="fl-btn"
+                                onClick={() => {
+                                    choose(next.id);
+                                    menuRef.current?.querySelector<HTMLButtonElement>(`[aria-controls="${next.id}"]`)?.focus({ preventScroll: true });
+                                }}
+                            >
+                                {t.next[next.id]}
+                                <ArrowRight size={18} />
+                            </button>
+                        </div>
+                    )}
+                </div>
+            )}
         </div>
     );
 }

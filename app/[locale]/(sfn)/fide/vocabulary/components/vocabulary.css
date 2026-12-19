@@ -98,22 +98,6 @@
 .fv .progress{flex:1;height:10px;border-radius:999px;background:var(--tint);overflow:hidden}
 .fv .progress i{display:block;height:100%;background:var(--green);transition:width .3s var(--ease)}
 .fv .count{font-size:14px;font-weight:600;font-variant-numeric:tabular-nums}
-.fv .stage{margin-top:18px;padding:22px 18px 24px;border:2px solid var(--line);border-radius:18px;background:#fff;box-shadow:8px 8px 0 0 var(--blue-soft)}
-.fv .kind{display:flex;justify-content:space-between;gap:10px;align-items:baseline;font-size:14px;color:var(--muted)}
-.fv .kind b{color:var(--ink)}
-.fv .prompt{margin:18px 0 6px;text-align:center;font-size:clamp(1.6rem,6vw,2.1rem);font-weight:700;color:var(--ink);line-height:1.2}
-.fv .prompt-sub{text-align:center;color:var(--muted);font-size:15px}
-.fv .opts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:20px}
-.fv .opt{min-height:60px;padding:10px 14px;border:2px solid var(--line);border-radius:12px;background:#fff;font-weight:600;font-size:17px;text-align:center;transition:background-color .15s}
-.fv .opt:hover:not(:disabled){border-color:var(--blue);background:#f4f9ff}
-.fv .opt.ok{background:var(--ok-soft);border-color:var(--ok);color:var(--ok)}
-.fv .opt.ko{background:var(--ko-soft);border-color:var(--ko);color:var(--ko)}
-.fv .opt.sel{background:var(--blue-soft);border-color:var(--blue)}
-.fv .opt.gone{opacity:.35}
-.fv .pairs{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px}
-.fv .pairs .col{display:grid;gap:10px;align-content:start}
-.fv .pairs .opt{min-height:52px;font-size:16px}
-.fv .pairs .opt:has(.pic){display:flex;align-items:center;justify-content:center;gap:10px}
 .fv .slots{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-top:22px}
 .fv .slot{width:38px;height:46px;border:0;border-bottom:3px solid var(--line-strong);background:none;font-size:1.4rem;font-weight:700;color:var(--ink);padding:0}
 .fv .slot.filled{background:var(--yellow-soft);border-radius:6px 6px 0 0}
@@ -125,15 +109,8 @@
 .fv .tile:disabled{visibility:hidden}
 .fv .write{display:flex;gap:10px;margin-top:22px}
 .fv .write input{flex:1;min-width:0;min-height:52px;padding:8px 14px;border:2px solid var(--line-strong);border-radius:12px;font-size:1.15rem;font-weight:600}
-.fv .feedback{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-top:20px;padding:12px 14px;border-radius:12px;font-weight:600}
-.fv .feedback.ok{background:var(--ok-soft);color:var(--ok)}
-.fv .feedback.ko{background:var(--ko-soft);color:var(--ko)}
-.fv .feedback.warn{background:var(--yellow-soft);color:var(--warn)}
-.fv .feedback .grow{flex:1}
 .fv .stage-foot{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-top:20px}
 .fv .known{border:0;background:none;padding:6px 0;color:var(--muted);font-size:14px;font-weight:600;text-decoration:underline;text-underline-offset:3px}
-.fv .listen-big{display:flex;justify-content:center;margin-top:14px}
-.fv .listen-big .say{width:72px;height:72px}
 .fv .result h2{font-size:1.6rem}
 .fv .res{margin:16px 0 0;padding:0;list-style:none}
 .fv .res li{display:grid;grid-template-columns:28px 1fr auto;gap:4px 10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--rule)}
@@ -151,7 +128,6 @@
 .fv .words li{grid-template-columns:minmax(0,1fr) auto}
 .fv .w-en{grid-column:1;grid-row:2}
 .fv .tag{grid-row:1/span 2;grid-column:2}
-.fv .opts{grid-template-columns:1fr}
 .fv .slot{width:30px;height:42px;font-size:1.2rem}
 .fv .tile{width:40px;height:46px}
 }
@@ -205,7 +181,7 @@
 .fv .steps{padding:0;list-style:none}
 .fv-home .fv-study h2,.fv-home .fv-study .link,.fv-home .fv-flash h2,.fv-home .fv-flash .link,.fv-home .fv-flash{color:#111}
 [data-theme=dark] .fd-shell .fv{--ink:#faf9f6;--text:#f2effa;--muted:#cbc9d6;--surface:#29282c;--line:#494851;--rule:#494851;--tint:#39383d}
-[data-theme=dark] .fv :is(.chip,.set-row select,.more-n,.btn-line,.opt,.tile,.slot,input,.tag){color:#19171c}
+[data-theme=dark] .fv :is(.chip,.set-row select,.more-n,.btn-line,.tag){color:#19171c}
 [data-theme=dark] .fv .more-head:hover{background:var(--surface)}
 @media(max-width:850px){
  .fv-start{grid-template-columns:1fr;gap:18px}
@@ -227,9 +203,7 @@
 }
 
 
-[data-theme=dark] .fv .stage{background:var(--surface);box-shadow:6px 6px 0 #111}
 [data-theme=dark] .fv .say{color:#111}
-[data-theme=dark] .fv .write input{background:#fff}
 .fd-shell .fv .steps{padding:0}
 
 /* Images des mots (seulement les mots qu'on peut dessiner) */
@@ -238,3 +212,46 @@
 .fv .pic-card{width:92px;height:92px;margin:0 auto}
 .fv .pic-small{width:34px;height:34px;flex-shrink:0}
 @media(max-width:600px){.fv .pic-big{width:104px;height:104px}.fv .pic-card{width:76px;height:76px}}
+
+/* Révision du jour et entraînement libre. Les exercices partagent les mêmes repères que dans les leçons. */
+.fv-session{
+    container:lesson / inline-size;
+    --fl-ink:var(--ink);--fl-muted:var(--muted);--fl-paper:var(--paper);--fl-surface:var(--surface);
+    --fl-tint:var(--tint);--fl-mark:var(--yellow);--fl-yellow-soft:var(--yellow-soft);--fl-purple-soft:var(--purple-soft);
+    --fl-ok:var(--ok);--fl-ok-soft:var(--ok-soft);--fl-ko:var(--ko);--fl-ko-soft:var(--ko-soft);
+    max-width:760px;
+}
+.fv-session .fv-session-title p{color:var(--muted);font-size:15px;margin-top:8px}
+.fv-session .session-top{margin:20px 0 16px}
+.fv-session .progress{height:6px}
+.fv-session .progress i{background:var(--fp-violet)}
+.fv-session .count,.fv-session .session-top .link{color:var(--fp-pen)}
+.fv-session .fp-paper h3{margin:0;color:var(--ink);font-weight:700}
+.fv-session .fp-row,.fv-session .fp-between{align-items:center}
+.fv-session .fp-options .fp-option,.fv-session .fp-matching .fp-pair{text-align:left}
+.fv-session .fp-matching .fp-pair>span:has(img){display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.fv-session .fp-matching .fp-pair:disabled{opacity:1;cursor:default}
+.fv-session .fv-prompt{display:flex;align-items:center;justify-content:center;gap:18px;background:var(--fl-purple-soft);border-radius:16px;margin:20px 0;padding:16px;min-height:110px}
+.fv-session .fv-prompt .prompt{font-size:clamp(21px,4cqi,30px);font-weight:700;letter-spacing:-.03em;line-height:1.3;text-align:center;color:var(--ink)}
+.fv-session .fv-prompt .pic-big{width:min(30%,120px);height:auto;margin:0}
+.fv-session .fp-paper .slot{border-bottom:2px solid var(--fp-violet);background:var(--fl-purple-soft);border-radius:5px 5px 0 0;color:var(--ink)}
+.fv-session .fp-paper .slot.filled{background:var(--yellow-soft);color:#111;border-color:var(--yellow)}
+.fv-session .fp-paper .tile{border:1px solid var(--ink);border-radius:10px;box-shadow:0 2px var(--ink);background:var(--surface);color:var(--ink)}
+.fv-session .fp-paper .tile:enabled:hover{background:var(--yellow);color:#111}
+.fv-session .write input{color:var(--ink);background:var(--fl-purple-soft);border:0;border-bottom:2px solid var(--fp-violet);border-radius:6px 6px 0 0;font-size:16px}
+.fv-session .write .fp-action:disabled{display:none}
+/* Correction : même encadré que les exercices des leçons, avec le mot et son audio */
+.fv-session .fv-solution{display:flex;align-items:center;justify-content:space-between;gap:12px;color:var(--fl-ink)}
+.fv-session .fv-solution b{font-weight:700}
+.fv-session .write:is(.fp-correct,.fp-wrong) input{color:var(--fp-status);background:var(--fp-tint);border-bottom-color:var(--fp-status)}
+.fv-session .slots:is(.fp-correct,.fp-wrong) .slot.filled{color:var(--fp-status);background:var(--fp-tint);border-color:var(--fp-status)}
+.fv-session .fp-paper svg{flex:none}
+.fv-session :focus-visible{outline:3px solid var(--fp-pen);outline-offset:3px}
+[data-theme=dark] .fv-session{--fl-paper:#19191c;--fl-purple-soft:#373058;--fl-ko:#ffa4b5;--fl-ok:#69e8c2;--fl-ko-soft:#43151c;--fl-ok-soft:#0c322a}
+@container lesson (max-width:560px){
+    .fv-session .fv-prompt{gap:10px;min-height:84px;padding:12px}
+    .fv-session .write{flex-direction:column}
+    .fv-session .fp-paper .fp-index{font-size:12px}
+    .fv-session .fp-matching .fp-pair>span:has(img){display:block}
+    .fv-session .fp-matching .pic-small{margin-bottom:4px}
+}

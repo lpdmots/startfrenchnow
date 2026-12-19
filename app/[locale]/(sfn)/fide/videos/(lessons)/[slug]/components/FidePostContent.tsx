@@ -15,11 +15,13 @@ import { ManualWatched } from "./ManualWatched";
 import SommaireModal from "@/app/components/common/SommaireModal";
 import { FidePackSommaire } from "@/app/serverActions/productActions";
 import { CoursesAccordionClient } from "../../../../components/CoursesAccordionClient";
+import { LessonSommaire } from "./LessonSommaire";
 import clsx from "clsx";
 import OfficialFideSourceNotice from "@/app/components/sfn/post/OfficialFideSourceNotice";
 import { useRef } from "react";
 import type { FideLesson, FideLessonResults } from "@/app/types/fide/lesson";
-import FideLessonView from "./lesson/FideLessonView";
+import FideLessonView, { VideoOnlyHeader } from "./lesson/FideLessonView";
+import { LessonSource } from "./lesson/LessonSource";
 
 const cloudFrontDomain = process.env.NEXT_PUBLIC_CLOUD_FRONT_DOMAIN_NAME;
 
@@ -33,6 +35,7 @@ function FidePostContent({
     progressType = "pack_fide", // pour suivre la progression du user
     lesson = null, // page de leçon FIDE (résumé, mots, exercices, cartes), lue côté serveur après contrôle d'accès
     lessonResults = {},
+    isPackArticle = false,
 }: {
     post: Post;
     previous: string | null;
@@ -43,12 +46,24 @@ function FidePostContent({
     progressType?: string;
     lesson?: FideLesson | null;
     lessonResults?: FideLessonResults;
+    isPackArticle?: boolean;
 }) {
     const locale = useLocale() as Locale;
     const { title, categories, mainVideo, mainImage, body } = post;
     const illustration = fideIllustration(post.slug?.current);
     const illustratedSummary = !!lesson?.summary?.length;
     const videoRef = useRef<HTMLVideoElement | null>(null);
+    const header = {
+        title,
+        locale,
+        duration: post.durationSec,
+        levels: post.level,
+        watched: hasPack && (
+            <div className="hidden lg:block">
+                <ManualWatched postId={post._id} progressType={progressType} />
+            </div>
+        ),
+    };
 
     return (
         <div className="space-y-8">
@@ -87,11 +102,18 @@ function FidePostContent({
                     </div>
                 ) : mainImage ? (
                     <div className="cms-featured-image-wrapper image-wrapper border-radius-30px mx-auto mt-6" style={{ maxWidth: "800px" }}>
-                        <Image src={urlFor(mainImage).url()} height={800} width={800} loading="eager" alt={title} className="w-full h-auto object-contain rounded-lg" />
+                        <Image
+                            src={urlFor(mainImage).url()}
+                            height={800}
+                            width={800}
+                            loading="eager"
+                            alt={title}
+                            className="w-full h-auto object-contain rounded-lg"
+                        />
                     </div>
                 ) : null}
             </div>
-            <div className="text-center !mt-4 sm:!mt-12">
+            <div className={clsx("text-center !mt-4 sm:!mt-12", isPackArticle && "lg:hidden")}>
                 <div className="flex flex-col sm:flex-row justify-center sm:justify-between items-center w-full gap-2 flex-wrap">
                     <div className="flex justify-center gap-4 w-full sm:hidden">
                         <Link href={previous ?? "#"} className="flex items-center justify-center">
@@ -105,24 +127,47 @@ function FidePostContent({
                             </button>
                         </Link>
                     </div>
-                    <h1 className="display-3 mb-0 flex justify-center w-full lg:w-auto lg:justify-start">{title}</h1>
+                    {!isPackArticle && <h1 className="display-3 mb-0 flex justify-center w-full lg:w-auto lg:justify-start">{title}</h1>}
                     <div className="flex items-center justify-between w-full lg:w-auto">
                         <div className="lg:hidden">
                             <SommaireModal title={locale === "fr" ? "Sommaire" : "Contents"}>
-                                <CoursesAccordionClient fidePackSommaire={fidePackSommaire} hasPack={hasPack} expandAll={false} linkPrefix={linkPrefix} />
+                                {/* Vidéos du Pack FIDE : nouveau sommaire ; cours et scénarios gardent l'ancien */}
+                                {!linkPrefix || linkPrefix === "/fide/videos/" ? (
+                                    <LessonSommaire fidePackSommaire={fidePackSommaire} hasPack={hasPack} />
+                                ) : (
+                                    <CoursesAccordionClient fidePackSommaire={fidePackSommaire} hasPack={hasPack} expandAll={false} linkPrefix={linkPrefix} />
+                                )}
                             </SommaireModal>
                         </div>
                         {hasPack && <ManualWatched postId={post._id} progressType={progressType} />}
                     </div>
                 </div>
             </div>
-            {lesson && <FideLessonView lesson={lesson} illustration={illustration} postId={post._id} locale={locale} canSave={hasPack} initialResults={lessonResults} videoRef={videoRef} />}
+            {isPackArticle && !lesson && <VideoOnlyHeader {...header} />}
+            {lesson && (
+                <FideLessonView
+                    key={post._id}
+                    {...header}
+                    lesson={lesson}
+                    illustration={illustration}
+                    postId={post._id}
+                    canSave={hasPack}
+                    initialResults={lessonResults}
+                    videoRef={videoRef}
+                />
+            )}
             <div className="mg-bottom-48px flow-root">
                 {illustration && !illustratedSummary && (
-                    <Image unoptimized src={illustration} alt="" width={210} height={200}
-                        className="float-right ml-4 mb-3 w-[32%] max-w-[210px] aspect-square object-contain sm:ml-8" />
+                    <Image
+                        unoptimized
+                        src={illustration}
+                        alt=""
+                        width={210}
+                        height={200}
+                        className="float-right ml-4 mb-3 w-[32%] max-w-[210px] aspect-square object-contain sm:ml-8"
+                    />
                 )}
-                {(lesson || illustration) && !body?.length ? null : !!body?.length ? (
+                {(isPackArticle || illustration) && !body?.length ? null : !!body?.length ? (
                     <>
                         <PortableText value={body} components={RichTextComponents(categories[0] as keyof typeof CATEGORIESCOLORS)} />
                     </>
@@ -133,7 +178,11 @@ function FidePostContent({
                 )}
                 {/* Le cadre ne passe plus sous l'illustration flottante : en dessous sur mobile, à côté dès sm */}
                 <div className="clear-both sm:clear-none flow-root">
-                    <OfficialFideSourceNotice categories={categories} />
+                    {isPackArticle || lesson ? (
+                        <LessonSource lang={locale} categories={categories} />
+                    ) : (
+                        <OfficialFideSourceNotice categories={categories} />
+                    )}
                 </div>
             </div>
         </div>

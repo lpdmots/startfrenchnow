@@ -31,14 +31,16 @@ type Props = {
     defaultModuleIndex?: number;
     linkPrefix?: string;
     lockedHref?: string;
+    /** La leçon mise en avant est celle de la page ouverte : « En cours » au lieu de son action. */
+    here?: boolean;
 };
 
 const TEXT = {
-    fr: { watch: "Regarder", again: "Revoir", resume: "Reprendre", free: "Offert", locked: "Réservé au Pack", exercises: "Exercices", lessons: (n: number) => (n > 1 ? "leçons" : "leçon") },
-    en: { watch: "Watch", again: "Watch again", resume: "Resume", free: "Free", locked: "Pack only", exercises: "Exercises", lessons: (n: number) => (n > 1 ? "lessons" : "lesson") },
+    fr: { watch: "Regarder", again: "Revoir", resume: "Reprendre", free: "Offert", locked: "Réservé au Pack", here: "En cours", exercises: "Exercices", lessons: (n: number) => (n > 1 ? "leçons" : "leçon") },
+    en: { watch: "Watch", again: "Watch again", resume: "Resume", free: "Free", locked: "Pack only", here: "Playing", exercises: "Exercises", lessons: (n: number) => (n > 1 ? "lessons" : "lesson") },
 };
 
-export function PackSommaire({ locale, fidePackSommaire, hasPack, currentSlug, resume = false, currentProgress = 0, defaultModuleIndex = 0, linkPrefix = "/fide/videos/", lockedHref = "/fide/pack-fide#pack-pricing" }: Props) {
+export function PackSommaire({ locale, fidePackSommaire, hasPack, currentSlug, resume = false, currentProgress = 0, defaultModuleIndex = 0, linkPrefix = "/fide/videos/", lockedHref = "/fide/pack-fide#pack-pricing", here = false }: Props) {
     const t = TEXT[locale] ?? TEXT.fr;
 
     // Sans le Pack, on cache les leçons marquées comme invisibles hors accès.
@@ -92,7 +94,7 @@ export function PackSommaire({ locale, fidePackSommaire, hasPack, currentSlug, r
                                 const isWatched = watched.includes(post._id);
                                 const isCurrent = slug === currentSlug;
                                 const exercises = stats[post._id];
-                                const action = locked ? t.locked : isCurrent && resume ? (currentProgress > 0 ? `${t.resume} · ${Math.round(currentProgress)} %` : t.resume) : isWatched ? t.again : t.watch;
+                                const action = locked ? t.locked : isCurrent && here ? t.here : isCurrent && resume ? (currentProgress > 0 ? `${t.resume} · ${Math.round(currentProgress)} %` : t.resume) : isWatched ? t.again : t.watch;
                                 return (
                                     <li key={slug}>
                                         <Link href={locked ? lockedHref : linkPrefix + slug} prefetch={false} className={clsx("ps-lesson", isCurrent && "ps-current", locked && "ps-locked")} aria-current={isCurrent ? "true" : undefined}>

@@ -1,24 +1,16 @@
 /*! purgecss start ignore */
-/* Page de leçon FIDE : « la fiche du prof, passée au surligneur ».
-   Tout est rangé sous .fl-root pour ne rien changer ailleurs sur le site.
-   - Une couleur par partie (bande noire, rond coloré, onglet) : jaune, bleu, violet, vert.
-   - Des fiches blanches à contour noir et tête colorée ; un panneau gris pour les schémas.
-   - Le jaune montre aussi ce que l'on entend ou ce que l'on touche.
-   - Le vert et le rouge d'une réponse viennent toujours avec une icône.
-   - L'ombre franche reste réservée à la carte à retourner.
-   Le bloc « purgecss ignore » garde les classes composées dans le code (ex. fl-${status}) et le mode sombre. */
-
+/* Pack FIDE : la colonne du cours se rétrécit quand le sommaire apparaît. Les composants suivent sa largeur. */
 .fl-root {
     --fl-ink: #0b0b0b;
     --fl-text: #333231;
-    --fl-muted: #5e5d5a;
-    --fl-rule: #dfdbd2;
+    --fl-muted: #58585c;
+    --fl-rule: #deddd9;
     --fl-edge: #8a867e;
     --fl-paper: #faf9f6;
     --fl-surface: #ffffff;
-    --fl-tint: #f1eee7;
+    --fl-tint: #f0efec;
     --fl-mark: #ffc431;
-    --fl-mark-soft: #ffeec2;
+    --fl-mark-soft: #fff0c8;
     --fl-on-mark: #0b0b0b;
     --fl-link: #0a5cb8;
     --fl-ok: #00695a;
@@ -26,20 +18,22 @@
     --fl-ko: #b5132a;
     --fl-ko-soft: #ffe7ea;
     --fl-warn: #7a4e00;
-    --fl-warn-soft: #ffeec2;
-    --fl-band: #0b0b0b;
+    --fl-warn-soft: #fff0c8;
+    --fl-feature: #ffcf53;
+    container: lesson / inline-size;
+    overflow-wrap: anywhere;
 
     /* Teintes claires des couleurs du site, pour les fonds */
-    --fl-yellow-soft: #ffeec2;
-    --fl-blue-soft: #d8ebff;
-    --fl-purple-soft: #e6e2ff;
-    --fl-coral-soft: #ffdfe3;
-    --fl-green-soft: #cdf5ec;
+    --fl-yellow-soft: #fff0c8;
+    --fl-blue-soft: #e1f1ff;
+    --fl-purple-soft: #ebe6ff;
+    --fl-coral-soft: #ffebed;
+    --fl-green-soft: #d5f7ef;
 
-    /* Six tailles, pas plus */
-    --fl-t-title: 1.75rem;
-    --fl-t-head: 1.25rem;
-    --fl-t-body: 1.0625rem;
+    /* Échelle typographique */
+    --fl-t-title: clamp(1.375rem, 3.5cqi, 1.75rem);
+    --fl-t-head: 1.1875rem;
+    --fl-t-body: 1rem;
     --fl-t-small: 0.9375rem;
     --fl-t-note: 0.8125rem;
     --fl-t-card: clamp(1.5rem, 6vw, 2rem);
@@ -72,7 +66,7 @@
     --fl-ko-soft: #43151c;
     --fl-warn: #ffd56e;
     --fl-warn-soft: #3d2f06;
-    --fl-band: #1d1d1d;
+
     --fl-yellow-soft: #3f3108;
     --fl-blue-soft: #12304d;
     --fl-purple-soft: #2c2560;
@@ -107,7 +101,6 @@
 }
 @media (min-width: 768px) {
     .fl-root {
-        --fl-t-title: 2rem;
         padding-inline: 0;
     }
 }
@@ -134,7 +127,7 @@
 .fl-root.fl-root :where(p, li) {
     text-wrap: pretty;
 }
-.fl-root.fl-root :where(button) {
+.fl-root.fl-root :where(button:not(.msw)) {
     font: inherit;
     color: inherit;
     text-align: inherit;
@@ -254,441 +247,568 @@
     text-decoration-thickness: 2px;
 }
 
-/* ---------- Chapitres : une ligne avec le chapitre en cours, la liste au clic ---------- */
-
-.fl-root .fl-chapters {
-    margin: 24px 0 0;
-    border: 1.5px solid var(--fl-ink);
-    border-radius: 16px;
-    background: var(--fl-surface);
-}
-.fl-root .fl-chap-toggle {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    align-items: center;
-    gap: 2px 16px;
-    width: 100%;
-    min-height: 56px;
-    padding: 12px 16px;
-    border-radius: 14px;
-    color: var(--fl-ink);
-    font-size: var(--fl-t-small);
-    font-weight: 400;
-    line-height: 1.5;
-}
-.fl-root .fl-chap-title {
-    font-size: var(--fl-t-head);
-    font-weight: 700;
-    line-height: 1.3;
-}
-.fl-root .fl-chap-now {
-    grid-column: 1 / -1;
-    grid-row: 2;
-    color: var(--fl-text);
-    text-wrap: pretty;
-}
-.fl-root .fl-chap-more {
+/* Titre et chapitres vidéo */
+.fl-root .fl-meta {
     display: flex;
     align-items: center;
-    gap: 6px;
-    font-weight: 600;
-}
-.fl-root .fl-chap-more svg {
-    flex: none;
-    transition: transform 0.2s var(--fl-ease);
-}
-.fl-root .fl-chap-toggle[aria-expanded="true"] svg {
-    transform: rotate(180deg);
-}
-.fl-root .fl-chap-toggle:hover .fl-chap-more span {
-    text-decoration: underline;
-    text-decoration-thickness: 1px;
-    text-underline-offset: 4px;
-}
-.fl-root .fl-chapters time {
-    justify-self: start;
-    padding: 0 5px;
+    gap: 14px;
+    flex-wrap: wrap;
+    font-size: 14px;
+    font-weight: 500;
     color: var(--fl-muted);
-    font-variant-numeric: tabular-nums;
 }
-.fl-root .fl-chap-now time {
-    margin-right: 4px;
-    background: var(--fl-mark);
-    color: var(--fl-on-mark);
-    font-weight: 600;
+.fl-root .fl-meta b {
+    color: var(--fl-ink);
+    font-weight: 700;
 }
-.fl-root .fl-chapters ol {
-    margin: 0 16px 8px;
-    border-top: 1px solid var(--fl-rule);
-    animation: fl-appear 0.25s var(--fl-ease);
+.fl-root .fl-meta > span {
+    display: inline-flex;
+    align-items: center;
+    gap: 14px;
 }
-.fl-root .fl-chapters li {
-    break-inside: avoid;
+.fl-root .fl-meta > span:before {
+    content: "";
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+    background: currentColor;
+    opacity: 0.5;
 }
-.fl-root .fl-chapters li + li {
-    border-top: 1px solid var(--fl-rule);
+.fl-root .fl-meta > div:last-child {margin-left:auto}
+.fl-root .fl-meta .fl-chap-toggle ~ div:last-child {margin-left:0}
+.fl-root .fl-meta .msw-label {
+    font-size: 15px;
 }
-.fl-root .fl-chapters li button {
-    width: 100%;
+.fl-root .fl-chap-toggle,
+.fl-root .fl-secondary {
+    display: inline-flex;
+    gap: 8px;
+    align-items: center;
     min-height: 44px;
-    display: grid;
-    grid-template-columns: 3.6rem minmax(0, 1fr);
-    align-items: baseline;
-    padding: 10px 0;
-    font-size: var(--fl-t-small);
-    line-height: 1.4;
-}
-.fl-root .fl-chapters li time {
-    margin-left: -5px;
-}
-.fl-root .fl-chapters li button:hover span {
-    text-decoration: underline;
-    text-decoration-thickness: 1px;
-    text-underline-offset: 4px;
-}
-.fl-root .fl-chapters li button[aria-current="true"] {
+    padding: 6px 10px;
+    border-radius: 12px;
     color: var(--fl-ink);
     font-weight: 600;
+    font-size: 14px;
 }
-.fl-root .fl-chapters li button[aria-current="true"] time {
-    margin-left: 0;
-    background: var(--fl-mark);
-    color: var(--fl-on-mark);
+.fl-root .fl-chap-toggle {
+    margin-left: auto;
 }
-@media (min-width: 768px) {
-    .fl-root .fl-chap-toggle {
-        grid-template-columns: auto minmax(0, 1fr) auto;
-        gap: 20px;
-        padding: 12px 20px;
-    }
-    .fl-root .fl-chap-now {
-        grid-column: 2;
-        grid-row: 1;
-        overflow: hidden;
-        text-overflow: ellipsis;
-        white-space: nowrap;
-    }
-    .fl-root .fl-chap-more {
-        grid-column: 3;
-    }
-    .fl-root .fl-chapters ol {
-        columns: 2;
-        column-gap: 40px;
-        margin: 0 20px 12px;
-    }
+.fl-root .fl-secondary {
+    font-weight: 500;
+}
+.fl-root :is(.fl-chap-toggle, .fl-secondary):hover {
+    background: var(--fl-tint);
+}
+.fl-root .lucide-chevron-down {
+    margin-left: auto;
+    transition: transform 0.18s var(--fl-ease);
+}
+.fl-root [aria-expanded="true"] > .lucide-chevron-down {
+    transform: rotate(180deg);
+}
+.fl-root .fl-chapters {
+    order: 1;
+    width: 100%;
+    margin-bottom: 10px;
+    padding: 10px;
+    max-height: 22rem;
+    overflow: auto;
+    background: var(--fl-surface);
+    border: 1px solid var(--fl-rule);
+    border-radius: 20px;
+}
+.fl-root .fl-chapters button {
+    display: flex;
+    gap: 14px;
+    align-items: baseline;
+    width: 100%;
+    min-height: 44px;
+    padding: 12px;
+    border-radius: 10px;
+    line-height: 1.45;
+}
+.fl-root .fl-chapters time {
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+}
+.fl-root .fl-chapters button:hover,
+.fl-root .fl-chapters button[aria-current="true"] {
+    background: var(--fl-yellow-soft);
+    color: var(--fl-ink);
+}
+.fl-root h1,
+.fl-root h2,
+.fl-root h3 {
+    letter-spacing: -0.035em;
+    color: var(--fl-ink);
+    line-height: 1.25;
+    text-wrap: balance;
+}
+.fl-root h1 {
+    font-size: clamp(26px, 4.5cqi, 42px);
+    letter-spacing: -0.04em;
+    margin: 15px 0 22px;
+    font-weight: 700;
+}
+.fl-root h2 {
+    font-size: var(--fl-t-title);
+}
+.fl-root :is(h1, h2) em {
+    display: inline-block;
+    max-width: 100%;
+    position: relative;
+    isolation: isolate;
+    font-style: normal;
+    color: inherit;
+}
+.fl-root :is(h1, h2) em:before {
+    position: absolute;
+    content: "";
+    z-index: -1;
+    inset: auto 0 0.11em;
+    height: 0.36em;
+    background: var(--fl-c, var(--fl-mark));
+    transform: rotate(-1.6deg);
+    border-radius: 3px;
+}
+.fl-root h2 em:before,
+[data-theme="dark"] .fl-root h1 em:before {
+    opacity: 0.68;
 }
 
-/* ---------- Menu collant ---------- */
-
+/* Navigation */
 .fl-root .fl-tabs {
     position: sticky;
     top: 0;
     z-index: 20;
-    margin: 40px -8px 0;
-    padding: 0 8px;
     display: flex;
-    align-items: flex-end;
-    justify-content: space-between;
-    gap: 12px;
+    align-items: center;
+    gap: clamp(16px, 4cqi, 42px);
     background: var(--fl-paper);
     border-bottom: 1px solid var(--fl-rule);
 }
-.fl-root .fl-tabs ul {
-    flex: 1;
+.fl-root .fl-tab {
+    min-width: 44px;
+    position: relative;
     display: flex;
-    justify-content: space-between;
-}
-.fl-root .fl-tabs a {
-    display: flex;
-    flex-direction: column;
     align-items: center;
     justify-content: center;
-    min-height: 56px;
-    padding: 6px 4px 4px;
-    margin-bottom: -1px;
-    border-bottom: 5px solid transparent;
+    gap: 8px;
+    min-height: 64px;
     color: var(--fl-muted);
-    font-size: var(--fl-t-small);
-    line-height: 1.3;
-    text-decoration: none;
-    white-space: nowrap;
-    transition:
-        color 0.18s var(--fl-ease),
-        border-color 0.18s var(--fl-ease);
+    font-size: 15px;
+    font-weight: 500;
 }
-.fl-root .fl-tabs small {
-    font-size: var(--fl-t-note);
+.fl-root .fl-tab small {
+    font-size: 12px;
+    font-weight: 600;
+    padding: 1px 7px;
+    border-radius: 8px;
+    background: var(--fl-tint);
     font-variant-numeric: tabular-nums;
 }
-.fl-root .fl-tabs a:hover {
-    color: var(--fl-ink);
-    border-bottom-color: var(--fl-rule);
+.fl-root .fl-tab[aria-current] small {
+    background: var(--fl-c-soft);
 }
-.fl-root .fl-tabs a[aria-current="true"] {
-    color: var(--fl-ink);
+.fl-root .fl-tab[aria-current] {
     font-weight: 700;
-    border-bottom-color: var(--fl-c);
+    color: var(--fl-ink);
 }
-.fl-root .fl-tabs a[aria-current="true"] small {
-    font-weight: 400;
+.fl-root .fl-tab:hover {
+    color: var(--fl-ink);
 }
-@media (min-width: 768px) {
-    .fl-root .fl-tabs {
-        margin: 48px 0 0;
-        padding: 0;
-    }
-    .fl-root .fl-tabs ul {
-        flex: none;
-        justify-content: flex-start;
-        gap: 40px;
-    }
-    .fl-root .fl-tabs a {
-        flex-direction: row;
-        align-items: baseline;
-        gap: 7px;
-        padding: 16px 0 10px;
-        font-size: var(--fl-t-body);
-    }
-}
-
-/* Langue : toujours sous la main, à droite du menu */
-.fl-root .fl-lang {
-    flex: none;
-    display: flex;
-    align-self: center;
-    padding: 2px;
-    border: 1.5px solid var(--fl-ink);
-    border-radius: 11px;
-}
-.fl-root .fl-lang button {
-    position: relative;
-    display: grid;
-    place-items: center;
-    min-width: 32px;
-    min-height: 30px;
-    padding: 0 4px;
-    border-radius: 8px;
-    color: var(--fl-text);
-    font-size: var(--fl-t-note);
-    font-weight: 600;
-    line-height: 1;
-    transition:
-        color 0.18s var(--fl-ease),
-        background-color 0.18s var(--fl-ease);
-}
-/* Zone de toucher de 44px de haut */
-.fl-root .fl-lang button::after {
+.fl-root .fl-tab:after {
     content: "";
     position: absolute;
-    inset: -8px 0;
+    inset: auto 0 -1px;
+    height: 4px;
+    background: var(--fl-c);
+    transform: scaleX(0);
+    transition: transform 0.16s var(--fl-ease);
 }
-.fl-root .fl-lang button:hover {
+.fl-root .fl-tab:is(:hover, [aria-current]):after {
+    transform: scaleX(1);
+}
+.fl-root .fl-lang {
+    display: flex;
+    margin-left: auto;
+    border-radius: 12px;
     background: var(--fl-tint);
+    padding: 3px;
+}
+.fl-root .fl-lang button {
+    display: grid;
+    place-items: center;
+    min-height: 44px;
+    width: 44px;
+    font-weight: 600;
+    font-size: 13px;
+    border-radius: 9px;
+    color: var(--fl-muted);
 }
 .fl-root .fl-lang button[aria-pressed="true"] {
-    background: var(--fl-ink);
-    color: var(--fl-paper);
+    background: var(--fl-surface);
+    color: var(--fl-ink);
+    box-shadow: 0 1px 3px #0002;
 }
-.fl-root .fl-lang .fl-long {
+.fl-root .fl-lang .fl-swap {
     display: none;
 }
-/* La largeur de la colonne compte, pas celle de l'écran : à côté du sommaire, la colonne est étroite */
-.fl-root .fl-tabs {
-    container-type: inline-size;
+.fl-root .fl-sec {
+    padding: 30px 0 0;
+    scroll-margin-top: 72px;
 }
-@media (min-width: 768px) {
+.fl-root .fl-next {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 32px;
+}
+.fl-root .fl-heading {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin: 0 0 22px;
+}
+.fl-root .fl-help {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    font-size: 14px;
+    color: var(--fl-muted);
+    margin: 14px 0;
+}
+.fl-root svg {
+    flex: none;
+}
+@container lesson (max-width:790px) {
+    .fl-root .fl-tab small {
+        display: none;
+    }
+    .fl-root .fl-tab {
+        font-size: 14px;
+        gap: 7px;
+    }
+    .fl-root .fl-tabs {
+        justify-content: space-between;
+        gap: 8px;
+    }
+    .fl-root .fl-lang {
+        margin-left: 0;
+    }
+}
+@container lesson (max-width:625px) {
+    .fl-root .fl-meta,
+    .fl-root .fl-meta > span {
+        gap: 8px;
+        font-size: 12px;
+    }
+    .fl-root .fl-chap-toggle {
+        padding: 6px 0;
+        font-size: 12px;
+        gap: 4px;
+    }
+    .fl-root .fl-tabs {
+        gap: 4px;
+    }
+    .fl-root .fl-tab {
+        flex-direction: column;
+        gap: 4px;
+        font-size: clamp(10px, 3.2cqi, 13px);
+    }
     .fl-root .fl-lang button {
-        min-height: 34px;
-        padding: 0 12px;
-        font-size: var(--fl-t-small);
+        display: none;
+    }
+    .fl-root .fl-lang .fl-swap {
+        display: grid;
+        width: 44px;
+        min-height: 44px;
+        color: var(--fl-ink);
+        line-height: 1.1;
+    }
+    .fl-root .fl-sec {
+        padding-top: 22px;
+    }
+    .fl-root h1 {
+        margin: 10px 0 16px;
+    }
+    .fl-root .fl-secondary {
+        padding: 4px;
+        gap: 4px;
+        font-size: 12px;
     }
 }
-@container (min-width: 660px) {
-    .fl-root .fl-lang .fl-long {
-        display: inline;
-    }
-    .fl-root .fl-lang .fl-brief {
+@container lesson (max-width:400px) {
+    .fl-root .fl-meta > span:nth-of-type(2) {
         display: none;
     }
 }
 
-/* Très petits téléphones : le menu et la langue restent sur une ligne */
-@media (max-width: 374px) {
-    .fl-root .fl-tabs {
-        gap: 6px;
-    }
-    .fl-root .fl-tabs a {
-        padding-inline: 1px;
-        font-size: var(--fl-t-note);
-    }
-    .fl-root .fl-lang button {
-        min-width: 28px;
-        padding: 0 2px;
-    }
-    .fl-root .fl-chap-more span {
-        position: absolute;
-        width: 1px;
-        height: 1px;
-        overflow: hidden;
-        clip-path: inset(50%);
-    }
-}
-
-/* ---------- Parties de la page ---------- */
-
-.fl-root .fl-sec {
-    scroll-margin-top: 24px;
-    padding: 80px 0 0; /* le site donne 240px à chaque <section> */
-}
-@media (min-width: 768px) {
-    .fl-root .fl-sec {
-        padding-top: 112px;
-    }
-}
-.fl-root .fl-board,
-.fl-root .fl-band + .fl-sheet {
-    margin-top: 28px;
-}
-@media (min-width: 768px) {
-    .fl-root .fl-board,
-    .fl-root .fl-band + .fl-sheet {
-        margin-top: 48px;
-    }
-}
-
-/* En-tête d'une partie : la bande « Contact préparation au test » du site */
-.fl-root .fl-band {
-    --fl-ink: #ffffff;
-    --fl-muted: #d0ccc4;
-    --fl-rule: #5a5752;
-    --fl-link: #7dbcff;
-    display: grid;
-    grid-template-columns: 84px minmax(0, 1fr);
+/* Phrase à écouter */
+.fl-root .fl-feature {
+    display: flex;
     align-items: center;
-    gap: 0 14px;
-    margin-top: 8px;
-    padding: 14px 16px 14px 10px;
-    border-radius: 18px;
-    background: var(--fl-band);
+    justify-content: space-between;
+    background: var(--fl-feature);
+    color: var(--fl-on-mark);
+    border: 2px solid currentColor;
+    border-radius: 26px;
+    box-shadow: 5px 5px 0 currentColor;
+    margin-right: 5px;
+    padding: 24px 34px;
 }
-.fl-root .fl-disc {
+.fl-root .fl-feature > div {
+    flex: 1;
+    min-width: 0;
+}
+.fl-root .fl-feature-label,
+.fl-root .fl-controls {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 15px;
+    font-weight: 600;
+}
+.fl-root .fl-quote {
+    font-size: clamp(22px, 3.2cqi, 28px);
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    line-height: 1.28;
+    margin: 10px 0 20px;
+    min-height: 2.56em;
+    color: inherit;
+    text-wrap: balance;
+}
+.fl-root .fl-feature img {
+    width: 28%;
+    height: clamp(145px, 21cqi, 205px);
+    object-fit: contain;
+    margin-block: -12px;
+}
+.fl-root .fl-illustration {
+    margin: auto;
+    object-fit: contain;
+}
+.fl-root .fl-controls {
+    gap: 8px;
+    font-size: 14px;
+}
+.fl-root .fl-controls .fl-btn {
+    margin-right: 10px;
+    background: var(--fl-on-mark);
+    color: white;
+    border-color: var(--fl-on-mark);
+    padding: 10px 18px;
+    min-height: 46px;
+}
+.fl-root .fl-controls .fl-btn:hover {
+    background: #343438;
+    color: white;
+}
+.fl-root .fl-round {
     display: grid;
     place-items: center;
-    width: 84px;
-    height: 84px;
-    align-self: start;
-    margin-top: -34px;
-    border: 2px solid #0b0b0b;
+    background: white;
+    color: var(--fl-on-mark);
+    border: 1.5px solid currentColor;
     border-radius: 50%;
-    background: var(--fl-c);
+    width: 44px;
+    height: 44px;
 }
-.fl-root .fl-disc svg {
-    width: 52px;
-    height: 52px;
+.fl-root .fl-round:hover {
+    background: var(--fl-on-mark);
+    color: white;
+    border-color: var(--fl-on-mark);
 }
-.fl-root .fl-band h2 {
-    font-size: var(--fl-t-title);
-    letter-spacing: -0.015em;
-    line-height: 1.2;
+.fl-root .fl-controls span {
+    text-align: center;
+    width: 42px;
 }
-.fl-root .fl-band p {
-    margin-top: 4px;
-    color: var(--fl-muted);
-    font-size: var(--fl-t-small);
-    line-height: 1.5;
+.fl-root .fl-feature + .fl-heading {
+    margin: 36px 0 14px;
 }
-.fl-root .fl-band > :nth-child(3) {
-    grid-column: 1 / -1;
-    margin-top: 12px;
-    padding-left: 6px;
-}
-@media (min-width: 768px) {
-    .fl-root .fl-band {
-        grid-template-columns: 132px minmax(0, 1fr) auto;
-        gap: 24px;
-        padding: 20px 28px 20px 20px;
+@container lesson (max-width:650px) {
+    .fl-root .fl-feature {
+        padding: 18px;
+        border-radius: 20px;
+        box-shadow: 4px 4px 0 currentColor;
     }
-    .fl-root .fl-disc {
-        width: 132px;
-        height: 132px;
-        align-self: center;
-        margin-block: -40px;
+    .fl-root .fl-controls {
+        gap: 4px;
+        font-size: 13px;
     }
-    .fl-root .fl-disc svg {
-        width: 78px;
-        height: 78px;
+    .fl-root .fl-controls .fl-btn {
+        padding: 10px 13px;
+        font-size: 14px;
+        margin-right: 6px;
     }
-    .fl-root .fl-band > :nth-child(3) {
-        grid-column: 3;
-        margin-top: 0;
-        padding-left: 0;
+    .fl-root .fl-feature-label {
+        font-size: 13px;
+        gap: 7px;
+    }
+    .fl-root .fl-feature + .fl-heading {
+        margin: 28px 0 12px;
     }
 }
-/* ---------- Résumé ---------- */
+@container lesson (max-width:490px) {
+    .fl-root .fl-feature {
+        position: relative;
+    }
+    .fl-root .fl-feature img {
+        position: absolute;
+        right: 5%;
+        bottom: 14px;
+        width: 40%;
+        height: 116px;
+        margin: 0;
+    }
+    .fl-root .fl-quote {
+        font-size: clamp(18px, 5.6cqi, 22px);
+        min-height: 3.85em;
+        margin-bottom: 15px;
+    }
+    .fl-root .fl-controls {
+        display: grid;
+        width: fit-content;
+        grid-template-columns: 44px 42px 44px;
+        gap: 10px 4px;
+        min-height: 96px;
+        align-content: center;
+    }
+    .fl-root .fl-controls .fl-btn {
+        grid-column: 1/-1;
+        margin: 0;
+    }
+    .fl-root .fl-heading {
+        gap: 6px;
+    }
+    .fl-root .fl-heading h2 {
+        font-size: clamp(18px, 5.8cqi, 22px);
+    }
+}
+@container lesson (max-width:325px) {
+    .fl-root .fl-feature img {
+        width: 34%;
+        height: 98px;
+    }
+    .fl-root .fl-heading .fl-secondary svg {
+        display: none;
+    }
+}
 
-/* Fiche : contour noir, tête colorée */
-.fl-root .fl-sheet {
-    border: 1.5px solid var(--fl-ink);
-    border-radius: 16px;
+/* Résumé et exercices */
+
+.fl-root .fl-board {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0 18px;
+}
+.fl-root .fl-board > * {
+    grid-column: 1/-1;
+    min-width: 0;
+}
+.fl-root .fl-board > * + * {
+    margin-top: 24px;
+}
+.fl-root .fl-sheet,
+.fl-root .fl-topic,
+.fl-root .fl-panel {
+    border: 1px solid var(--fl-rule);
     background: var(--fl-surface);
-    overflow: clip;
+    border-radius: 20px;
 }
-.fl-root :is(.fl-topic, .fl-wgroup) > h3 {
-    padding: 12px 16px;
-    border-bottom: 1.5px solid var(--fl-ink);
-    background: var(--fl-c-soft);
+.fl-root .fl-topic:has(+ .fl-topic) {
+    border-bottom-left-radius: 0;
+    border-bottom-right-radius: 0;
 }
-.fl-root .fl-topic > .fl-rich {
-    padding: 16px 16px 20px;
+.fl-root .fl-topic + .fl-topic {
+    margin-top: 0;
+    border-top: 0;
+    border-top-left-radius: 0;
+    border-top-right-radius: 0;
+}
+.fl-root .fl-disclosure {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    width: 100%;
+    min-height: 76px;
+    padding: 16px 24px;
+    font-weight: 600;
+    letter-spacing: -0.025em;
+    scroll-margin-top: 85px;
 }
 .fl-root .fl-badge {
     display: grid;
     place-items: center;
     flex: none;
-    width: 36px;
-    height: 36px;
-    border: 1.5px solid #0b0b0b;
-    border-radius: 10px;
-    background: var(--fl-c);
-    color: var(--fl-on-c);
+    width: 44px;
+    height: 44px;
+    border-radius: 14px;
+    background: var(--fl-c-soft);
 }
-.fl-root .fl-board {
-    display: grid;
-    gap: 20px;
+.fl-root .fl-badge svg {
+    width: 22px;
+    height: 22px;
+}
+.fl-root .fl-disclosure:hover .fl-badge {
+    box-shadow: 0 0 0 1.5px currentColor;
+}
+.fl-root .fl-topic .fl-rich {
+    padding: 0 32px 24px 84px;
+    max-width: 86ch;
 }
 .fl-root .fl-callout {
-    padding: 18px 16px 20px;
-    border-radius: 16px;
+    padding: 24px;
     background: var(--fl-c-soft);
+    border-radius: 20px;
 }
 .fl-root .fl-callout-label {
     display: flex;
+    gap: 10px;
     align-items: center;
-    gap: 12px;
-    margin-bottom: 10px;
-    color: var(--fl-ink);
+    margin-bottom: 12px;
     font-size: var(--fl-t-head);
     font-weight: 700;
-    line-height: 1.3;
+    letter-spacing: -0.035em;
+    color: var(--fl-ink);
 }
-@media (min-width: 768px) {
-    .fl-root .fl-board {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 24px;
+.fl-root .fl-callout .fl-badge {
+    width: auto;
+    height: auto;
+}
+@container lesson (min-width:700px) {
+    .fl-root .fl-callout:not(.fl-wide) {
+        grid-column: auto;
     }
-    .fl-root .fl-board > :is(.fl-wide, .fl-diagram) {
-        grid-column: 1 / -1;
+}
+@container lesson (max-width:625px) {
+    .fl-root .fl-sec {
+        --fl-t-body: 15px;
+        --fl-t-head: 17px;
+        font-size: var(--fl-t-body);
     }
-    .fl-root :is(.fl-topic, .fl-wgroup) > h3 {
-        padding: 12px 20px;
+    .fl-root .fl-disclosure {
+        gap: 12px;
+        padding: 14px 16px;
+        min-height: 68px;
+        font-size: 16px;
     }
-    .fl-root .fl-topic > .fl-rich {
-        padding: 18px 20px 22px;
+    .fl-root .fl-badge {
+        width: 40px;
+        height: 40px;
+        border-radius: 12px;
+    }
+    .fl-root .fl-topic .fl-rich {
+        padding: 0 18px 20px;
     }
     .fl-root .fl-callout {
-        padding: 20px 20px 22px;
+        padding: 18px;
     }
 }
+
 .fl-root .fl-rich {
     max-width: 66ch;
 }
@@ -704,10 +824,9 @@
     position: absolute;
     left: 0;
     top: 0.48em;
-    width: 11px;
-    height: 11px;
-    border: 2px solid var(--fl-ink);
-    border-radius: 3px;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
     background: var(--fl-c);
 }
 .fl-root .fl-rich ol {
@@ -738,21 +857,11 @@
 
 /* ---------- Schémas ---------- */
 
-.fl-root .fl-diagram {
-    margin-block: 12px;
-}
-.fl-root .fl-diagram:last-child {
-    margin-bottom: 0;
-}
 .fl-root .fl-panel {
-    padding: 22px 16px;
-    border-radius: 20px;
-    background: var(--fl-tint);
+    padding: clamp(16px, 3cqi, 28px);
 }
-@media (min-width: 768px) {
-    .fl-root .fl-panel {
-        padding: 28px 32px 32px;
-    }
+.fl-root .fl-diagram h3 {
+    font-size: clamp(19px, 3cqi, 26px);
 }
 .fl-root .fl-lead {
     margin-top: 4px;
@@ -764,98 +873,72 @@
     margin-top: 16px;
 }
 
-/* Dialogue : un panneau, des bulles de chaque côté d'un pointillé */
-.fl-root .fl-lanes {
-    display: flex;
-    justify-content: space-between;
-    color: var(--fl-ink);
-    font-size: var(--fl-t-small);
-    font-weight: 600;
-}
+.fl-root .fl-lanes,
 .fl-root .fl-lanes span {
     display: flex;
     align-items: center;
+    justify-content: space-between;
     gap: 8px;
+    font-size: var(--fl-t-small);
+    font-weight: 600;
+}
+.fl-root .fl-lanes svg {
+    width: 18px;
 }
 .fl-root .fl-talk {
-    position: relative;
     display: grid;
-    gap: 12px;
-    margin-top: 12px;
+    gap: 16px;
+    margin-top: 18px;
 }
 .fl-root .fl-line {
-    position: relative;
     display: grid;
     grid-template-columns: auto minmax(0, 1fr);
     align-items: center;
-    gap: 4px 10px;
+    gap: 6px 10px;
     justify-self: start;
-    max-width: 90%;
-    padding: 12px 16px 13px;
-    border: 1.5px solid var(--fl-edge);
-    border-radius: 16px 16px 16px 4px;
-    background: var(--fl-surface);
-    line-height: 1.5;
-    transition:
-        background-color 0.25s var(--fl-ease),
-        border-color 0.25s var(--fl-ease);
+    max-width: 85%;
 }
 .fl-root .fl-line.fl-right {
-    grid-template-columns: minmax(0, 1fr);
     justify-self: end;
-    border-radius: 16px 16px 4px 16px;
-    background: var(--fl-blue-soft);
+    text-align: right;
 }
 .fl-root .fl-line .fl-what {
     color: var(--fl-muted);
-    font-size: var(--fl-t-small);
+    font-size: 14px;
     line-height: 1.4;
 }
-.fl-root .fl-line.fl-right .fl-what {
-    color: var(--fl-text);
-}
 .fl-root .fl-line q {
-    grid-column: 1 / -1;
+    grid-column: 1/-1;
+    padding: 12px 16px;
+    border-radius: 14px 14px 14px 2px;
+    background: var(--fl-tint);
+    font-weight: 500;
+    text-align: left;
+    quotes: none;
 }
-/* La réplique que l'on entend */
-.fl-root .fl-line.fl-playing {
-    border-color: var(--fl-ink);
+.fl-root .fl-right q {
+    background: var(--fl-blue-soft);
+    border-radius: 14px 14px 2px;
+}
+.fl-root .fl-playing q {
     background: var(--fl-mark);
-}
-.fl-root .fl-line.fl-playing :is(q, .fl-what) {
     color: var(--fl-on-mark);
-}
-.fl-root .fl-line.fl-playing .fl-num {
-    background: #ffffff;
 }
 .fl-root .fl-num {
     display: grid;
     place-items: center;
-    flex: none;
     width: 28px;
     height: 28px;
-    border: 1.5px solid #0b0b0b;
     border-radius: 50%;
-    background: var(--fl-mark);
-    color: var(--fl-on-mark);
-    font-size: var(--fl-t-small);
+    background: var(--fl-yellow-soft);
+    color: var(--fl-ink);
+    font-size: 14px;
     font-weight: 700;
-    font-variant-numeric: tabular-nums;
     line-height: 1;
 }
-@media (min-width: 768px) {
-    .fl-root .fl-talk::before {
-        content: "";
-        position: absolute;
-        inset: 0 auto 0 50%;
-        border-left: 2px dashed var(--fl-edge);
-    }
-    .fl-root .fl-line {
-        max-width: calc(50% - 20px);
-    }
-}
 .fl-root .fl-diagram-play {
-    margin-top: 24px;
+    margin-top: 20px;
+    text-align: center;
 }
 
 /* Étapes : des numéros reliés par un pointillé */
@@ -926,7 +1009,7 @@
     top: 5px;
     width: 16px;
     height: 16px;
-    border: 3px solid var(--fl-ink);
+    border: 2px solid var(--fl-ink);
     border-radius: 5px;
     background: var(--fl-surface);
 }
@@ -941,7 +1024,7 @@
     color: var(--fl-muted);
     font-size: var(--fl-t-small);
 }
-@media (min-width: 768px) {
+@container lesson (min-width: 690px) {
     .fl-root .fl-timeline {
         grid-auto-flow: column;
         grid-auto-columns: minmax(0, 1fr);
@@ -964,77 +1047,47 @@
     }
 }
 
-/* Tableau : une fiche, en-tête colorée */
-.fl-root .fl-table-wrap {
-    overflow-x: auto;
-    border: 1.5px solid var(--fl-ink);
-    border-radius: 16px;
+/* Vocabulaire */
+.fl-root .fl-search {
+    max-width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 10px;
     background: var(--fl-surface);
+    border: 1px solid var(--fl-rule);
+    border-radius: 12px;
+    padding: 10px 14px;
+    color: var(--fl-muted);
+    font-size: 14px;
 }
-.fl-root .fl-table {
-    width: 100%;
-    border-collapse: collapse;
-    line-height: 1.5;
-    font-variant-numeric: tabular-nums;
-}
-.fl-root .fl-table :is(th, td) {
-    padding: 12px 20px;
-    text-align: left;
-    vertical-align: baseline;
-    border-bottom: 1px solid var(--fl-rule);
-}
-.fl-root .fl-table tr:last-child td {
-    border-bottom: 0;
-}
-.fl-root .fl-table th {
-    background: var(--fl-c-soft);
+.fl-root .fl-search input {
+    width: 12em;
+    min-width: 0;
+    flex: 1;
+    outline: none;
+    border: none;
+    background: transparent;
     color: var(--fl-ink);
-    font-size: var(--fl-t-small);
-    font-weight: 600;
-    border-bottom: 1.5px solid var(--fl-ink);
+    padding: 0;
+    margin: 0;
 }
-.fl-root .fl-table td:first-child {
-    color: var(--fl-ink);
-    font-weight: 600;
+.fl-root .fl-search input::placeholder {
+    color: var(--fl-muted);
 }
-@media (max-width: 767px) {
-    .fl-root .fl-table :is(th, td) {
-        padding: 11px 12px;
-    }
-    /* Trois colonnes bavardes : chaque ligne devient un petit bloc lisible */
-    .fl-root .fl-table.fl-stack :is(tbody, tr, td) {
-        display: block;
-        padding: 0;
-        border: 0;
-    }
-    .fl-root .fl-table.fl-stack thead {
-        position: absolute;
-        width: 1px;
-        height: 1px;
-        overflow: hidden;
-        clip-path: inset(50%);
-    }
-    .fl-root .fl-table.fl-stack tbody tr {
-        padding: 14px 16px;
-    }
-    .fl-root .fl-table.fl-stack tbody tr + tr {
-        border-top: 1px solid var(--fl-rule);
-    }
-    .fl-root .fl-table.fl-stack td + td {
-        display: grid;
-        grid-template-columns: 5.5rem minmax(0, 1fr);
-        align-items: baseline;
-        margin-top: 4px;
-    }
-    .fl-root .fl-table.fl-stack td + td::before {
-        content: attr(data-label);
-        padding-right: 12px;
-        color: var(--fl-muted);
-        font-size: var(--fl-t-small);
+.fl-root .fl-search:focus-within {
+    outline: 2px solid var(--fl-link);
+}
+.fl-root .fl-wgroup h3 {
+    background: var(--fl-blue-soft);
+    border-radius: 19px 19px 0 0;
+    padding: 16px 22px;
+}
+@container lesson (max-width:500px) {
+    .fl-root .fl-search {
+        width: 100%;
+        font-size: 16px;
     }
 }
-
-/* ---------- Mots ---------- */
 
 .fl-root .fl-wgroup + .fl-wgroup {
     margin-top: 28px;
@@ -1079,12 +1132,12 @@
     margin-top: 4px;
     line-height: 1.5;
 }
-@media (min-width: 768px) {
+@container lesson (min-width: 690px) {
     .fl-root .fl-words li {
         grid-template-columns: 44px minmax(0, 1fr) minmax(0, 1.2fr) 102px;
         column-gap: 16px;
         align-items: center;
-        padding: 12px 20px 12px 16px;
+        padding: 18px 24px;
     }
     .fl-root .fl-words .fl-wex {
         grid-column: 3 / -1;
@@ -1123,409 +1176,6 @@
     width: 44px;
 }
 
-/* ---------- Exercices ---------- */
-
-.fl-root .fl-score b {
-    color: var(--fl-ink);
-    font-weight: 700;
-    font-variant-numeric: tabular-nums;
-}
-.fl-root .fl-score span + span::before {
-    content: "·";
-    margin: 0 8px;
-}
-.fl-root .fl-ex + .fl-ex {
-    margin-top: 32px;
-}
-.fl-root .fl-sheet-head {
-    display: grid;
-    grid-template-columns: 36px minmax(0, 1fr);
-    gap: 4px 12px;
-    padding: 14px 16px;
-    border-bottom: 1.5px solid var(--fl-ink);
-    background: var(--fl-c-soft);
-}
-.fl-root .fl-ex-meta {
-    margin-top: 2px;
-    color: var(--fl-text);
-    font-size: var(--fl-t-small);
-}
-.fl-root .fl-ex-meta span {
-    display: inline-block;
-}
-.fl-root .fl-ex-meta span:not(:last-child)::after {
-    content: "\00a0\00a0·";
-    margin-right: 4px;
-}
-.fl-root .fl-redo {
-    grid-column: 2;
-    justify-self: start;
-    color: var(--fl-ink);
-}
-.fl-root .fl-sheet-body {
-    padding: 18px 16px 22px;
-}
-@media (min-width: 768px) {
-    .fl-root .fl-sheet-head {
-        grid-template-columns: 36px minmax(0, 1fr) auto;
-        gap: 0 16px;
-        padding: 16px 24px;
-    }
-    .fl-root .fl-redo {
-        grid-column: 3;
-        align-self: center;
-    }
-    .fl-root .fl-sheet-body {
-        padding: 24px 24px 28px;
-    }
-}
-.fl-root .fl-hint {
-    color: var(--fl-muted);
-    font-size: var(--fl-t-small);
-}
-.fl-root .fl-actions {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 12px 20px;
-    margin-top: 28px;
-}
-
-/* Correction : l'icône et le mot disent le résultat, la couleur le confirme */
-.fl-root .fl-fb {
-    display: grid;
-    grid-template-columns: 1.5rem minmax(0, 1fr);
-    max-width: 66ch;
-    margin-top: 12px;
-    line-height: 1.5;
-    animation: fl-appear 0.3s var(--fl-ease);
-}
-.fl-root .fl-fb svg {
-    margin-top: 0.22em;
-}
-.fl-root .fl-fb :is(b, svg) {
-    font-weight: 700;
-}
-.fl-root .fl-fb.fl-ok :is(b, svg) {
-    color: var(--fl-ok);
-}
-.fl-root .fl-fb.fl-ko :is(b, svg) {
-    color: var(--fl-ko);
-}
-.fl-root .fl-fb.fl-warn :is(b, svg) {
-    color: var(--fl-warn);
-}
-@keyframes fl-appear {
-    from {
-        opacity: 0;
-        transform: translateY(-4px);
-    }
-}
-
-/* Réponses à toucher (écouter, associer, remettre dans l'ordre) */
-.fl-root .fl-choice {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px;
-    min-height: 48px;
-    padding: 10px 16px;
-    border: 1.5px solid var(--fl-edge);
-    border-radius: var(--fl-radius);
-    background: var(--fl-surface);
-    color: var(--fl-ink);
-    line-height: 1.4;
-    transition:
-        border-color 0.18s var(--fl-ease),
-        background-color 0.18s var(--fl-ease),
-        box-shadow 0.18s var(--fl-ease),
-        color 0.18s var(--fl-ease);
-}
-.fl-root .fl-choice:hover:not(:disabled) {
-    border-color: var(--fl-ink);
-    box-shadow: inset 0 0 0 0.5px var(--fl-ink);
-}
-.fl-root .fl-choice:active:not(:disabled) {
-    background: var(--fl-mark-soft);
-}
-.fl-root .fl-choice svg {
-    flex: none;
-}
-.fl-root .fl-choice:disabled {
-    border-color: var(--fl-rule);
-    background: transparent;
-    color: var(--fl-muted);
-}
-.fl-root .fl-choice.fl-ok {
-    border-color: var(--fl-ok);
-    background: var(--fl-ok-soft);
-    color: var(--fl-ok);
-    font-weight: 600;
-}
-.fl-root .fl-choice.fl-ko {
-    border-color: var(--fl-ko);
-    background: var(--fl-ko-soft);
-    color: var(--fl-ko);
-}
-
-/* 1. Écouter et choisir */
-.fl-root .fl-q {
-    display: grid;
-    grid-template-columns: 48px minmax(0, 1fr);
-    gap: 0 16px;
-    padding: 18px 0;
-    border-top: 1px solid var(--fl-rule);
-}
-.fl-root .fl-q:last-child {
-    padding-bottom: 0;
-}
-.fl-root .fl-hint + .fl-q {
-    border-top: 0;
-}
-.fl-root .fl-q .fl-say {
-    width: 48px;
-    height: 48px;
-    border: 2px solid var(--fl-ink);
-    background: var(--fl-ink);
-    color: var(--fl-paper);
-}
-.fl-root .fl-q .fl-say:is(:hover, .fl-on) {
-    background: var(--fl-mark);
-    color: var(--fl-on-mark);
-}
-.fl-root .fl-choices {
-    display: grid;
-    gap: 8px;
-}
-.fl-root .fl-q .fl-fb {
-    grid-column: 2;
-}
-@media (min-width: 768px) {
-    .fl-root .fl-choices {
-        justify-items: start;
-    }
-    .fl-root .fl-choices.fl-inline {
-        display: flex;
-        flex-wrap: wrap;
-    }
-}
-
-/* 2. Compléter */
-.fl-root .fl-fill {
-    display: grid;
-    gap: 20px;
-}
-.fl-root .fl-fill li {
-    display: grid;
-    grid-template-columns: 1.75rem minmax(0, 1fr);
-}
-.fl-root .fl-fill.fl-one li {
-    grid-template-columns: minmax(0, 1fr);
-}
-.fl-root .fl-fill li > :not(.fl-n) {
-    grid-column: -2;
-}
-.fl-root .fl-n {
-    color: var(--fl-muted);
-    line-height: 2.1;
-    font-variant-numeric: tabular-nums;
-}
-.fl-root .fl-blank-line {
-    color: var(--fl-ink);
-    line-height: 2.1;
-}
-.fl-root .fl-fill .fl-fb {
-    margin-top: 2px;
-}
-.fl-root .fl-blank-line input {
-    width: 9.5em;
-    max-width: 100%;
-    height: 2.35rem;
-    padding: 2px 8px;
-    border: 0;
-    border-bottom: 2px solid var(--fl-ink);
-    border-radius: 0;
-    background: var(--fl-tint);
-    color: var(--fl-ink);
-    font-size: var(--fl-t-body);
-    font-weight: 600;
-    caret-color: var(--fl-link);
-    transition: background-color 0.18s var(--fl-ease);
-}
-@media (max-width: 767px) {
-    .fl-root .fl-blank-line input {
-        height: 2.75rem;
-        margin-block: 2px;
-    }
-}
-/* Icône devant le titre d'un schéma (téléphone pour un appel) */
-.fl-root .fl-head-icon {
-    display: inline-flex;
-    vertical-align: -3px;
-    margin-right: 8px;
-}
-
-/* La largeur de la case est fixée par exercice (attribut style), la même pour toutes les questions */
-.fl-root .fl-glue {
-    white-space: nowrap;
-}
-.fl-root .fl-blank-line input.fl-after-apos {
-    padding-left: 3px;
-}
-.fl-root .fl-blank-line input:focus {
-    background: var(--fl-mark-soft);
-}
-.fl-root .fl-blank-line input.fl-ok {
-    background: var(--fl-ok-soft);
-    border-bottom-color: var(--fl-ok);
-    color: var(--fl-ok);
-}
-.fl-root .fl-blank-line input.fl-warn {
-    background: var(--fl-warn-soft);
-    border-bottom-color: var(--fl-warn);
-    color: var(--fl-warn);
-}
-.fl-root .fl-blank-line input.fl-ko {
-    background: var(--fl-ko-soft);
-    border-bottom-color: var(--fl-ko);
-    color: var(--fl-ko);
-}
-
-/* 3. Remettre dans l'ordre : une feuille réglée, une ligne par réplique */
-.fl-root .fl-slots {
-    counter-reset: fl-s;
-    margin-top: -10px;
-}
-.fl-root .fl-slots li {
-    counter-increment: fl-s;
-    display: grid;
-    grid-template-columns: 1.75rem minmax(0, 1fr) auto;
-    align-items: baseline;
-    min-height: 48px;
-    padding: 10px 0;
-    border-bottom: 1px solid var(--fl-rule);
-    line-height: 1.5;
-}
-.fl-root .fl-slots li::before {
-    content: counter(fl-s);
-    color: var(--fl-muted);
-    font-variant-numeric: tabular-nums;
-}
-.fl-root .fl-slots li.fl-filled {
-    color: var(--fl-ink);
-    cursor: pointer;
-}
-.fl-root .fl-slots li.fl-filled:hover {
-    background: var(--fl-tint);
-}
-.fl-root .fl-slots li svg {
-    align-self: center;
-    margin-left: 12px;
-}
-.fl-root .fl-slots li.fl-ok svg {
-    color: var(--fl-ok);
-}
-.fl-root .fl-slots li.fl-ko {
-    color: var(--fl-ko);
-}
-.fl-root .fl-pool {
-    display: grid;
-    justify-items: start;
-    gap: 8px;
-    margin-top: 24px;
-}
-.fl-root .fl-who-tag {
-    color: var(--fl-muted);
-    margin-right: 4px;
-}
-
-/* 4. Associer : le même numéro des deux côtés montre la paire */
-.fl-root .fl-match {
-    display: grid;
-    grid-auto-flow: column;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    gap: 8px;
-}
-@media (min-width: 768px) {
-    .fl-root .fl-match {
-        column-gap: 24px;
-    }
-}
-@media (max-width: 767px) {
-    .fl-root .fl-match .fl-choice {
-        padding: 10px;
-        gap: 4px;
-        font-size: var(--fl-t-small);
-        overflow-wrap: break-word;
-        hyphens: auto;
-        hyphenate-limit-chars: 10 4 4;
-    }
-    .fl-root .fl-sheet-body:has(.fl-match) {
-        padding-inline: 12px;
-    }
-}
-.fl-root .fl-choice.fl-sel {
-    border-color: var(--fl-ink);
-    background: var(--fl-mark);
-    color: var(--fl-on-mark);
-}
-.fl-root .fl-choice.fl-linked {
-    border-color: var(--fl-ink);
-    background: var(--fl-mark-soft);
-}
-.fl-root .fl-pairs {
-    margin: 6px 0 10px;
-}
-.fl-root .fl-pairs li + li {
-    margin-top: 2px;
-}
-.fl-root .fl-pairs span {
-    color: var(--fl-ink);
-    font-weight: 600;
-}
-.fl-root .fl-pair {
-    flex: none;
-    font-weight: 700;
-    font-variant-numeric: tabular-nums;
-}
-
-/* 5. Vrai ou faux */
-.fl-root .fl-tf li {
-    padding: 16px 0;
-}
-.fl-root .fl-tf li + li {
-    border-top: 1px solid var(--fl-rule);
-}
-.fl-root .fl-tf li:first-child {
-    padding-top: 0;
-}
-.fl-root .fl-tf li:last-child {
-    padding-bottom: 0;
-}
-.fl-root .fl-tfq {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px 32px;
-}
-.fl-root .fl-tfq > span {
-    flex: 1 1 280px;
-    color: var(--fl-ink);
-}
-.fl-root .fl-vf {
-    display: flex;
-    gap: 8px;
-}
-.fl-root .fl-vf .fl-choice {
-    justify-content: center;
-    min-width: 84px;
-    min-height: 44px;
-    padding: 6px 14px;
-    font-size: var(--fl-t-small);
-    font-weight: 600;
-}
-
 /* ---------- Cartes ---------- */
 
 .fl-root .fl-deck {
@@ -1539,7 +1189,7 @@
 }
 @media (min-width: 768px) {
     .fl-root .fl-deck {
-        margin-top: 48px;
+        margin-top: 18px;
         padding: 44px 24px 36px;
     }
 }
@@ -1577,7 +1227,7 @@
     justify-content: space-between;
     gap: 20px;
     padding: 18px 22px 20px;
-    border: 3px solid var(--fl-ink);
+    border: 2px solid var(--fl-ink);
     border-radius: 18px;
     backface-visibility: hidden;
     -webkit-backface-visibility: hidden;
@@ -1586,12 +1236,12 @@
 .fl-root .fl-front {
     background: var(--fl-surface);
     color: var(--fl-ink);
-    box-shadow: 8px 8px 0 0 var(--fl-ink);
+    box-shadow: 5px 5px 0 0 var(--fl-on-mark);
 }
 .fl-root .fl-back {
     background: var(--fl-mark);
     color: var(--fl-on-mark);
-    box-shadow: 8px 8px 0 0 var(--fl-ink);
+    box-shadow: 5px 5px 0 0 var(--fl-on-mark);
     transform: rotateY(180deg);
 }
 .fl-root .fl-lab {
@@ -1638,14 +1288,6 @@
     min-height: 44px;
     font-size: var(--fl-t-small);
 }
-.fl-root .fl-back .fl-say {
-    color: var(--fl-on-mark);
-    border: 2px solid var(--fl-on-mark);
-}
-.fl-root .fl-back .fl-say:is(:hover, .fl-on) {
-    background: var(--fl-on-mark);
-    color: var(--fl-mark);
-}
 .fl-root .fl-deck-nav {
     display: flex;
     justify-content: center;
@@ -1668,17 +1310,101 @@
         animation: none !important;
     }
 }
-/*! purgecss end ignore */
 
-.fl-root .fl-disc:has(img) {
-    align-self: center;
-    margin-block: -18px;
+@container lesson (max-width:625px) {
+    .fl-root .fl-sheet-body {
+        padding: 4px 16px 18px;
+    }
+    .fl-root .fl-q {
+        grid-template-columns: 44px minmax(0, 1fr);
+        gap: 4px 10px;
+    }
+    .fl-root .fl-q .fl-say {
+        width: 44px;
+        height: 44px;
+    }
+    .fl-root .fl-q .fl-fb {
+        grid-column: 1/-1;
+    }
+    .fl-root .fl-choice {
+        padding: 9px 10px;
+        font-size: 14px;
+    }
+    .fl-root .fl-match .fl-choice {
+        font-size: 13px;
+        gap: 4px;
+        padding: 8px;
+    }
+    .fl-root .fl-face {
+        padding: 16px;
+        min-height: 17rem;
+    }
+    .fl-root .fl-deck-nav {
+        gap: 8px;
+    }
+    .fl-root .fl-flip-btn {
+        min-width: 0;
+        padding: 10px 16px;
+    }
+    .fl-root .fl-score {
+        gap: 6px 10px;
+    }
+    .fl-root .fl-result {
+        max-width: 75px;
+        text-align: right;
+    }
+    .fl-root .fl-blank-line input {
+        font-size: 16px;
+    }
 }
-.fl-root .fl-disc img {
-    width: 118%;
-    max-width: none;
-    height: auto;
-    aspect-ratio: 1;
-    object-fit: contain;
-    transform: translateY(-5%);
+
+/* Compléments sous les leçons : lisibilité du badge de source et du formulaire en clair et en sombre. */
+.fl-article aside .bg-secondaryShades-6 {
+    color: #571c15;
 }
+.fl-article textarea::placeholder,
+.fl-article .text-neutral-500 {
+    color: var(--neutral-700);
+}
+.fl-root .fl-feature button:focus-visible {
+    outline-color: var(--fl-on-mark);
+}
+.fl-root .fl-work :focus-visible {
+    scroll-margin-top: 80px;
+}
+.fl-root .fl-feature + .fl-heading:has(+ .fl-help) {
+    margin-bottom: 0;
+}
+.fl-root .fl-heading + .fl-help {
+    margin: 2px 0 16px;
+}
+@container lesson (max-width:325px) {
+    .fl-root .fl-tab {
+        min-width: 0;
+    }
+    .fl-root .fl-lang .fl-swap {
+        width: 36px;
+    }
+}
+
+/* Source officielle sous la leçon : même forme que les encadrés « À l'examen », en gris neutre */
+.fl-root .fl-source {
+    --fl-c-soft: var(--fl-tint);
+    margin-top: 32px;
+    color: var(--fl-text);
+}
+.fl-root .fl-source .fl-callout-label {
+    margin-bottom: 8px;
+    font-size: var(--fl-t-body);
+}
+.fl-root .fl-source > p:not(.fl-callout-label) {
+    max-width: 66ch;
+    font-size: var(--fl-t-small);
+}
+.fl-root .fl-source .fl-link {
+    display: inline-flex;
+    gap: 6px;
+    align-items: center;
+    margin-top: 4px;
+}
+/*! purgecss end ignore */
