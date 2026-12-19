@@ -13,6 +13,7 @@ import type { ExamLog } from "@/app/types/sfn/auth";
 import { ConfettiFireworks } from "../ui/ConfettiFireworks";
 import OralAnswer from "./OralAnswer";
 import { boldMarkup, highlightAnswer } from "./highlight";
+import { createAudioWakeUp } from "./audioWakeUp";
 
 // Sur le site : comme à l'examen, avec le texte sur demande (la question ne compte plus) et la correction après chaque question.
 // Dans l'examen blanc (embedded) : pas de texte, pas de correction ni de score avant le bilan de l'épreuve.
@@ -96,6 +97,12 @@ export default function ComprehensionPlayer({
     const timersRef = useRef<number[]>([]);
     const backPhaseRef = useRef<Phase>("answer");
     const savedAttemptRef = useRef(false);
+    // Réveil de la sortie son (écouteurs Bluetooth…) avant le premier audio, pour ne pas en perdre le début.
+    const wakeUpRef = useRef<ReturnType<typeof createAudioWakeUp> | null>(null);
+    // Pendant ce réveil, l'audio est seulement débloqué (muet) : ses événements ne comptent pas.
+    const primingRef = useRef(false);
+    // Chaque lecture lancée ou arrêtée change ce numéro : une lecture en attente de réveil sait si elle est encore voulue.
+    const playTokenRef = useRef(0);
 
     // La page derrière ne défile plus pendant l'épreuve (en plein écran seulement).
     useEffect(() => {
@@ -135,6 +142,7 @@ export default function ComprehensionPlayer({
     }, []);
 
     const playList = (srcs: string[], done?: () => void) => {
+        const token = ++playTokenRef.current;
         queueRef.current = [...srcs];
         listRef.current = { srcs: [...srcs], index: 0 };
         if (srcs.length > 1) {
@@ -147,10 +155,35 @@ export default function ComprehensionPlayer({
             });
         }
         queueDoneRef.current = done ?? null;
-        playNext();
+
+        // Appelé dans le clic : on lance le réveil de la sortie son tout de suite.
+        wakeUpRef.current ??= createAudioWakeUp();
+        const ready = wakeUpRef.current.wake();
+        const audio = audioRef.current;
+        if (!ready || !audio || !srcs[0]) {
+            playNext();
+            return;
+        }
+        // Sortie pas encore prête : on débloque l'audio pendant le clic (sinon l'iPhone refusera de le lancer plus tard),
+        // sans le faire entendre, puis on le lance quand la sortie est réveillée.
+        primingRef.current = true;
+        setPlaying(true);
+        audio.muted = true;
+        audio.src = srcs[0];
+        audio.play().catch(() => undefined);
+        audio.pause();
+        ready.then(() => {
+            if (playTokenRef.current !== token) return;
+            audio.muted = false;
+            primingRef.current = false;
+            playNext();
+        });
     };
 
     const stopAudio = () => {
+        playTokenRef.current++;
+        if (primingRef.current && audioRef.current) audioRef.current.muted = false;
+        primingRef.current = false;
         audioRef.current?.pause();
         queueRef.current = [];
         queueDoneRef.current = null;
@@ -180,8 +213,8 @@ export default function ComprehensionPlayer({
                 setProgress((index + audio.currentTime / audio.duration) / srcs.length);
             }
         };
-        const onPlay = () => setPlaying(true);
-        const onPause = () => setPlaying(false);
+        const onPlay = () => !primingRef.current && setPlaying(true);
+        const onPause = () => !primingRef.current && setPlaying(false);
         audio.addEventListener("ended", onEnded);
         audio.addEventListener("timeupdate", onTime);
         audio.addEventListener("play", onPlay);
@@ -194,6 +227,7 @@ export default function ComprehensionPlayer({
             audio.removeEventListener("pause", onPause);
             timersRef.current.forEach((id) => window.clearTimeout(id));
             audioRef.current = null;
+            wakeUpRef.current?.sleep();
         };
     }, [playNext]);
 
@@ -203,7 +237,7 @@ export default function ComprehensionPlayer({
             return;
         }
         const audio = audioRef.current;
-        if (!audio || !audio.src) return;
+        if (!audio || !audio.src || primingRef.current) return;
         if (audio.paused) audio.play().catch(() => undefined);
         else audio.pause();
     };
@@ -352,6 +386,11 @@ export default function ComprehensionPlayer({
         for (let i = 0; i < 3; i++) if (pointsOf(i) < 1) return i;
         return null;
     };
+
+    // Fin de l'épreuve : la sortie son n'a plus besoin d'être gardée éveillée (une réécoute la réveillera).
+    useEffect(() => {
+        if (screen === "result") wakeUpRef.current?.sleep();
+    }, [screen]);
 
     useEffect(() => {
         if (screen !== "result" || savedAttemptRef.current) return;
