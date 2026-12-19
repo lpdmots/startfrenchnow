@@ -3,13 +3,11 @@ import { SanityServerClient as client } from "@/app/lib/sanity.clientServerDev";
 import { groq } from "next-sanity";
 import { ExamLog, LessonLog, UserProps, VideoLog } from "../types/sfn/auth";
 import { v4 as uuidv4 } from "uuid";
-import { OpenAI } from "openai";
+import { generateAiText } from "../lib/aiText";
 import { extractJsonSafe } from "../lib/utils";
 import { ResponseB1 } from "../types/fide/exam";
 import { getServerSession } from "next-auth";
 import { authOptions } from "../lib/authOptions";
-
-const openai = new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
 
 async function getCurrentUserId() {
     const session = await getServerSession(authOptions);
@@ -176,19 +174,14 @@ export async function evaluateB1Answer({
     `;
 
     try {
-        const res = await openai.chat.completions.create({
-            model: "gpt-6.1-terra",
-            messages: [{ role: "user", content: prompt }],
-        });
-
-        const content = res.choices[0].message?.content;
+        const content = await generateAiText("b1AnswerScoring", prompt);
 
         if (!content) return { error: "Réponse vide du modèle" };
         const parsed = extractJsonSafe(content);
         return parsed;
     } catch (err: any) {
-        console.error("Erreur GPT ou parsing :", err);
-        return { error: "Erreur GPT ou parsing JSON" };
+        console.error("Erreur IA ou parsing :", err);
+        return { error: "Erreur IA ou parsing JSON" };
     }
 }
 

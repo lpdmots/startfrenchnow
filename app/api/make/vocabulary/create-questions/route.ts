@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { DataTypes, VocabularyDataTypes } from "../types";
-import clientOpenai from "@/app/lib/openAi.client";
+import { generateAiText } from "@/app/lib/aiText";
 import { SYSTEMCONTENT, SYSTEMQUESTIONSONLY, userPrompt, userPromptQuestionsJson } from "./prompts";
 import { extractAndParseJson } from "@/app/lib/utils";
 import { Question } from "@/app/types/sfn/blog";
@@ -70,26 +70,14 @@ const getQuestions = async (exerciseType: keyof Format, theme: string, words: st
 };
 
 const getQuestionsOnly = async (theme: string, exerciseType: keyof Format, words: string) => {
-    const chatCompletion = await clientOpenai.chat.completions.create({
-        messages: [
-            { role: "system", content: SYSTEMQUESTIONSONLY },
-            { role: "user", content: userPrompt(theme, words, exerciseType) },
-        ],
-        model: "gpt-6.1-terra",
-    });
-    console.log(chatCompletion.choices[0]?.message?.content);
-    return chatCompletion.choices[0]?.message?.content;
+    const content = await generateAiText("vocabularyQuestions", userPrompt(theme, words, exerciseType), { system: SYSTEMQUESTIONSONLY });
+    console.log(content);
+    return content;
 };
 
 const getQuestionsJson = async (exerciseType: keyof Format, theme: string, words: string, questionsOnly: string | null) => {
-    const chatCompletion = await clientOpenai.chat.completions.create({
-        messages: [
-            { role: "system", content: SYSTEMCONTENT },
-            { role: "user", content: userPromptQuestionsJson(theme, exerciseType, questionsOnly || "") },
-        ],
-        model: "gpt-6.1-terra",
-    });
-    const questions = extractAndParseJson(chatCompletion.choices[0]?.message?.content || "");
+    const content = await generateAiText("vocabularyQuestions", userPromptQuestionsJson(theme, exerciseType, questionsOnly || ""), { system: SYSTEMCONTENT });
+    const questions = extractAndParseJson(content);
     console.log(questions);
     return questions as Question[] | null;
 };
