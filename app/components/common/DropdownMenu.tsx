@@ -101,6 +101,8 @@ const DropdownMenu: React.FC<DropdownProps> = ({ content, children, position = "
             // Le onClickOutside gère la fermeture pour le mobile et le bureau
             onClickOutside={handleClickOutside}
             content={contentWithHandlers}
+            // Le menu s'ouvre dans un calque à part : il doit passer au-dessus des barres collantes (onglets du tableau de bord FIDE)
+            containerStyle={{ zIndex: "40" }}
         >
             <div
                 className="cursor-pointer"
