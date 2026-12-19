@@ -50,6 +50,7 @@ function LessonChapters({ chapters, lang, videoRef, seek }: { chapters: FideChap
                 <ListVideo size={21} />
                 {t.chapterCount(chapters.length)}
                 <ChevronDown size={16} />
+                <span className="fl-current-chapter">{pick(chapters[current], "title", lang)}</span>
             </button>
             <ol className="fl-chapters" id="fl-chap-list" hidden={!open} aria-label={t.chapters}>
                 {chapters.map((chapter, i) => (
@@ -94,8 +95,7 @@ function LessonTitle({ title }: { title: string }) {
 
 interface Props {
     title: string;
-    levels?: string[];
-    duration?: number;
+    media: React.ReactNode;
     watched: React.ReactNode;
     lesson: FideLesson;
     illustration?: string | null;
@@ -107,33 +107,28 @@ interface Props {
     videoRef: VideoRef;
 }
 
-function LessonHeader({
-    title,
-    levels,
-    duration,
-    watched,
-    children,
-}: Pick<Props, "title" | "levels" | "duration" | "watched"> & { children?: React.ReactNode }) {
-    const seconds = Math.round(duration ?? 0);
+type HeaderProps = Pick<Props, "title" | "media" | "watched">;
+
+function LessonHeader({ title, media, watched, children }: HeaderProps & { children?: React.ReactNode }) {
     return (
-        <>
-            <div className="fl-meta">
-                <b>Pack FIDE</b>
-                {levels?.length ? <span>{levels.join(" – ").toUpperCase()}</span> : null}
-                {seconds > 0 && (
-                    <span>
-                        {Math.floor(seconds / 60)}:{String(seconds % 60).padStart(2, "0")}
-                    </span>
-                )}
-                {children}
-                {watched}
-            </div>
+        <header className="fl-lesson-header">
             <LessonTitle title={title} />
-        </>
+            {(media || children || watched) && (
+                <div className="fl-player">
+                    {media}
+                    {(children || watched) && (
+                        <div className="fl-player-controls">
+                            {children}
+                            {watched}
+                        </div>
+                    )}
+                </div>
+            )}
+        </header>
     );
 }
 
-export function VideoOnlyHeader(props: Pick<Props, "title" | "levels" | "duration" | "watched" | "locale">) {
+export function VideoOnlyHeader(props: HeaderProps & { locale: LessonLang }) {
     return (
         <div className="fl-root" lang={props.locale}>
             <LessonHeader {...props} />
@@ -149,7 +144,7 @@ export default function FideLessonView(props: Props) {
     );
 }
 
-function FideLessonInner({ title, levels, duration, watched, lesson, illustration, postId, locale, canSave, initialResults, videoRef }: Props) {
+function FideLessonInner({ title, media, watched, lesson, illustration, postId, locale, canSave, initialResults, videoRef }: Props) {
     const [lang, setLang] = useState<LessonLang>(locale);
     const [results, setResults] = useState<FideLessonResults>(initialResults);
     const setOneStat = useFideLessonStore((s) => s.setOne);
@@ -276,7 +271,7 @@ function FideLessonInner({ title, levels, duration, watched, lesson, illustratio
     return (
         <div className="fl-root" lang={lang} ref={rootRef}>
             {lesson.isTest && <p className="fl-test">{t.testBanner}</p>}
-            <LessonHeader title={title} duration={duration} levels={levels} watched={watched}>
+            <LessonHeader title={title} media={media} watched={watched}>
                 {chapters.length > 0 && <LessonChapters chapters={chapters} lang={lang} videoRef={videoRef} seek={seek} />}
             </LessonHeader>
             {tabs.length > 0 && (

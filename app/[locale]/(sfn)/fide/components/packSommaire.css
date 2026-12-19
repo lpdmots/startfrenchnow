@@ -192,27 +192,6 @@
     }
 }
 
-/* En-tête du sommaire dans la colonne des pages de leçon */
-.ps-heading {
-    display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: 12px;
-    margin: 0 0 10px;
-    padding-top: 4px;
-}
-.ps-heading b {
-    font-size: 20px;
-    font-weight: 700;
-    letter-spacing: -0.02em;
-}
-.ps-heading small {
-    color: #58585c;
-    font-size: 14px;
-}
-[data-theme="dark"] .ps-heading small {
-    color: #c3c2c7;
-}
 .ps-aside {
     padding-bottom: 24px;
 }

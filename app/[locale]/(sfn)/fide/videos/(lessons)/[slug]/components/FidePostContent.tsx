@@ -4,7 +4,7 @@ import { fideIllustration } from "@/app/lib/fideIllustration";
 import urlFor from "@/app/lib/urlFor";
 import { Post } from "@/app/types/sfn/blog";
 import { PortableText } from "@portabletext/react";
-import { useLocale, useTranslations } from "next-intl";
+import { useLocale } from "next-intl";
 import { Locale } from "@/i18n";
 import { CATEGORIESCOLORS } from "@/app/lib/constantes";
 import { RichTextComponents } from "@/app/components/sanity/RichTextComponents";
@@ -15,7 +15,7 @@ import { ManualWatched } from "./ManualWatched";
 import SommaireModal from "@/app/components/common/SommaireModal";
 import { FidePackSommaire } from "@/app/serverActions/productActions";
 import { CoursesAccordionClient } from "../../../../components/CoursesAccordionClient";
-import { LessonSommaire } from "./LessonSommaire";
+import { LessonNavigation, LessonSommaire } from "./LessonSommaire";
 import clsx from "clsx";
 import OfficialFideSourceNotice from "@/app/components/sfn/post/OfficialFideSourceNotice";
 import { useRef } from "react";
@@ -53,108 +53,105 @@ function FidePostContent({
     const illustration = fideIllustration(post.slug?.current);
     const illustratedSummary = !!lesson?.summary?.length;
     const videoRef = useRef<HTMLVideoElement | null>(null);
-    const header = {
-        title,
-        locale,
-        duration: post.durationSec,
-        levels: post.level,
-        watched: hasPack && (
-            <div className="hidden lg:block">
-                <ManualWatched postId={post._id} progressType={progressType} />
-            </div>
-        ),
-    };
+    const fr = locale === "fr";
+    const media = mainVideo ? (
+        <VideoProgressPlayer
+            postId={post._id}
+            src={cloudFrontDomain + mainVideo.url}
+            poster={mainImage ? urlFor(mainImage).url() : undefined}
+            className="w-full"
+            controls
+            progressType={progressType}
+            subtitleFRUrl={mainVideo.subtitleFr ? cloudFrontDomain + mainVideo.subtitleFr : undefined}
+            subtitleENUrl={mainVideo.subtitleEn ? cloudFrontDomain + mainVideo.subtitleEn : undefined}
+            externalRef={lesson ? videoRef : undefined}
+        />
+    ) : mainImage ? (
+        <Image src={urlFor(mainImage).url()} height={800} width={800} loading="eager" alt={title} className="w-full h-auto object-contain rounded-lg" />
+    ) : null;
+    const watched = hasPack && <ManualWatched postId={post._id} progressType={progressType} />;
+    const contents = !isPackArticle && (
+        <div className="lg:hidden">
+            <SommaireModal title={fr ? "Sommaire" : "Contents"}>
+                {!linkPrefix || linkPrefix === "/fide/videos/" ? (
+                    <LessonSommaire fidePackSommaire={fidePackSommaire} hasPack={hasPack} />
+                ) : (
+                    <CoursesAccordionClient fidePackSommaire={fidePackSommaire} hasPack={hasPack} expandAll={false} linkPrefix={linkPrefix} />
+                )}
+            </SommaireModal>
+        </div>
+    );
+    const header = { title, locale, media, watched };
+    const prevLabel = fr ? "Leçon précédente" : "Previous lesson";
+    const nextLabel = fr ? "Leçon suivante" : "Next lesson";
 
     return (
         <div className="space-y-8">
-            <div>
-                {mainVideo ? (
-                    <div className="mt-12 sm:mt-4">
-                        <div className="cms-featured-image-wrapper image-wrapper border-radius-30px mx-auto relative" style={{ width: "100%", lineHeight: 0 }}>
-                            <VideoProgressPlayer
-                                postId={post._id}
-                                src={cloudFrontDomain + mainVideo.url}
-                                poster={mainImage ? urlFor(mainImage).url() : undefined}
-                                className="w-full"
-                                controls
-                                progressType={progressType}
-                                subtitleFRUrl={mainVideo.subtitleFr ? cloudFrontDomain + mainVideo.subtitleFr : undefined}
-                                subtitleENUrl={mainVideo.subtitleEn ? cloudFrontDomain + mainVideo.subtitleEn : undefined}
-                                externalRef={lesson ? videoRef : undefined}
-                            />
-
-                            {previous && (
-                                <Link href={previous} className="hidden -left-2 sm:flex items-center justify-center center-y ">
-                                    <span className="hidden sm:inline-block translate_on_hover">
-                                        <LuChevronLeft size={50} color="var(--neutral-800)" />
-                                    </span>
-                                </Link>
-                            )}
-
-                            {next && (
-                                <Link href={next} className="hidden -right-2 sm:flex items-center justify-center center-y">
-                                    <span className="translate_on_hover">
-                                        <LuChevronRight size={50} color="var(--neutral-800)" />
-                                    </span>
-                                </Link>
-                            )}
-                        </div>
-                    </div>
-                ) : mainImage ? (
-                    <div className="cms-featured-image-wrapper image-wrapper border-radius-30px mx-auto mt-6" style={{ maxWidth: "800px" }}>
-                        <Image
-                            src={urlFor(mainImage).url()}
-                            height={800}
-                            width={800}
-                            loading="eager"
-                            alt={title}
-                            className="w-full h-auto object-contain rounded-lg"
+            {isPackArticle ? (
+                <div>
+                    <LessonNavigation post={post} previous={previous} next={next} hasPack={hasPack} fidePackSommaire={fidePackSommaire} />
+                    {lesson ? (
+                        <FideLessonView
+                            key={post._id}
+                            {...header}
+                            lesson={lesson}
+                            illustration={illustration}
+                            postId={post._id}
+                            canSave={hasPack}
+                            initialResults={lessonResults}
+                            videoRef={videoRef}
                         />
-                    </div>
-                ) : null}
-            </div>
-            <div className={clsx("text-center !mt-4 sm:!mt-12", isPackArticle && "lg:hidden")}>
-                <div className="flex flex-col sm:flex-row justify-center sm:justify-between items-center w-full gap-2 flex-wrap">
-                    <div className="flex justify-center gap-4 w-full sm:hidden">
-                        <Link href={previous ?? "#"} className="flex items-center justify-center">
-                            <button className={clsx("roundButton small !bg-neutral-300", { "opacity-30 cursor-not-allowed": !previous })}>
-                                <LuChevronLeft size={30} color="var(--neutral-800)" />
-                            </button>
-                        </Link>
-                        <Link href={next ?? "#"} className="flex items-center justify-center">
-                            <button className={clsx("roundButton small !bg-neutral-300", { "opacity-30 cursor-not-allowed": !next })}>
-                                <LuChevronRight size={30} color="var(--neutral-800)" />
-                            </button>
-                        </Link>
-                    </div>
-                    {!isPackArticle && <h1 className="display-3 mb-0 flex justify-center w-full lg:w-auto lg:justify-start">{title}</h1>}
-                    <div className="flex items-center justify-between w-full lg:w-auto">
-                        <div className="lg:hidden">
-                            <SommaireModal title={locale === "fr" ? "Sommaire" : "Contents"}>
-                                {/* Vidéos du Pack FIDE : nouveau sommaire ; cours et scénarios gardent l'ancien */}
-                                {!linkPrefix || linkPrefix === "/fide/videos/" ? (
-                                    <LessonSommaire fidePackSommaire={fidePackSommaire} hasPack={hasPack} />
-                                ) : (
-                                    <CoursesAccordionClient fidePackSommaire={fidePackSommaire} hasPack={hasPack} expandAll={false} linkPrefix={linkPrefix} />
-                                )}
-                            </SommaireModal>
-                        </div>
-                        {hasPack && <ManualWatched postId={post._id} progressType={progressType} />}
-                    </div>
+                    ) : (
+                        <VideoOnlyHeader {...header} />
+                    )}
                 </div>
-            </div>
-            {isPackArticle && !lesson && <VideoOnlyHeader {...header} />}
-            {lesson && (
-                <FideLessonView
-                    key={post._id}
-                    {...header}
-                    lesson={lesson}
-                    illustration={illustration}
-                    postId={post._id}
-                    canSave={hasPack}
-                    initialResults={lessonResults}
-                    videoRef={videoRef}
-                />
+            ) : (
+                <>
+                    <div>
+                        {mainVideo ? (
+                            <div className="mt-12 sm:mt-4">
+                                <div className="cms-featured-image-wrapper image-wrapper border-radius-30px mx-auto relative" style={{ width: "100%", lineHeight: 0 }}>
+                                    {media}
+                                    {previous && (
+                                        <Link href={previous} className="hidden -left-2 sm:flex items-center justify-center center-y" aria-label={prevLabel}>
+                                            <span className="translate_on_hover">
+                                                <LuChevronLeft size={50} color="var(--neutral-800)" />
+                                            </span>
+                                        </Link>
+                                    )}
+                                    {next && (
+                                        <Link href={next} className="hidden -right-2 sm:flex items-center justify-center center-y" aria-label={nextLabel}>
+                                            <span className="translate_on_hover">
+                                                <LuChevronRight size={50} color="var(--neutral-800)" />
+                                            </span>
+                                        </Link>
+                                    )}
+                                </div>
+                            </div>
+                        ) : mainImage ? (
+                            <div className="cms-featured-image-wrapper image-wrapper border-radius-30px mx-auto mt-6" style={{ maxWidth: "800px" }}>
+                                {media}
+                            </div>
+                        ) : null}
+                    </div>
+                    <div className="text-center !mt-4 sm:!mt-12">
+                        <div className="flex flex-col sm:flex-row justify-center sm:justify-between items-center w-full gap-2 flex-wrap">
+                            <div className="flex justify-center gap-4 w-full sm:hidden">
+                                <Link href={previous ?? "#"} aria-label={prevLabel} className={clsx("roundButton small !bg-neutral-300", { "opacity-30 cursor-not-allowed": !previous })}>
+                                    <LuChevronLeft size={30} color="var(--neutral-800)" />
+                                </Link>
+                                <Link href={next ?? "#"} aria-label={nextLabel} className={clsx("roundButton small !bg-neutral-300", { "opacity-30 cursor-not-allowed": !next })}>
+                                    <LuChevronRight size={30} color="var(--neutral-800)" />
+                                </Link>
+                            </div>
+                            <h1 className="display-3 mb-0 flex justify-center w-full lg:w-auto lg:justify-start">{title}</h1>
+                            <div className="flex items-center justify-between w-full lg:w-auto">
+                                {contents}
+                                {watched}
+                            </div>
+                        </div>
+                    </div>
+                </>
             )}
             <div className="mg-bottom-48px flow-root">
                 {illustration && !illustratedSummary && (

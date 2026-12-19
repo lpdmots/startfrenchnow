@@ -703,6 +703,8 @@
             }
         },
         "CommentComposer": {
+            "lessonPlaceholder": "Posez une question ou partagez un exemple…",
+            "emoji": "Ajouter un émoji",
             "nameLabel": "Nom (requis)",
             "namePlaceholder": "Votre nom",
             "emailLabel": "Email (optionnel)",

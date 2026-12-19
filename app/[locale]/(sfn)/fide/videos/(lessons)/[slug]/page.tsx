@@ -1,7 +1,7 @@
 import { groq } from "next-sanity";
 import { client } from "@/app/lib/sanity.client";
 import { Post } from "@/app/types/sfn/blog";
-import { Locale, normalizeLocale } from "@/i18n";
+import { normalizeLocale } from "@/i18n";
 import BlogLangFixedButton from "@/app/components/sfn/blog/BlogLangFixedButton";
 import { localizePosts } from "@/app/lib/utils";
 import FidePostContent from "./components/FidePostContent";
@@ -11,6 +11,7 @@ import { getServerSession } from "next-auth";
 import { authOptions } from "@/app/lib/authOptions";
 import { Permission } from "@/app/types/sfn/auth";
 import { redirect } from "next/navigation";
+import { PartHead } from "./components/lesson/LessonPart";
 import CommentComposer from "@/app/components/comments/CommentComposer";
 import CommentList from "@/app/components/comments/CommentList";
 import { getFideLessonForPost, getLessonResults } from "@/app/lib/fideLesson";
@@ -103,8 +104,13 @@ const CoursFidePageNoAsync = ({ post, previous, next, hasPack, fidePackSommaire,
                 lesson={lesson}
                 lessonResults={lessonResults}
             />
-            <CommentComposer resourceType="pack_fide" resourceId={post._id} />
-            <CommentList resourceType="pack_fide" resourceId={post._id} locale={locale} />
+            <section className="fl-root py-0" aria-labelledby="fl-discussion-title">
+                <div className="fl-discussion fl-c-coral">
+                    <PartHead headingId="fl-discussion-title" title={locale === "fr" ? "Questions et commentaires" : "Questions and comments"} />
+                    <CommentComposer resourceType="pack_fide" resourceId={post._id} />
+                    <CommentList resourceType="pack_fide" resourceId={post._id} locale={locale} />
+                </div>
+            </section>
             {!lesson && <BlogLangFixedButton />}
         </div>
     );

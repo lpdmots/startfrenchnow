@@ -9,7 +9,7 @@ import { formatDistanceToNow } from "date-fns";
 import { fr, enUS } from "date-fns/locale";
 import { PiArrowBendDownRightDuotone } from "react-icons/pi";
 import { Popover } from "../animations/Popover";
-import { MAXCOMMENTLENGTH } from "./CommentComposerClient";
+import { LessonMessageField, MAXCOMMENTLENGTH } from "./CommentComposerClient";
 import clsx from "clsx"; // FIX: import par défaut
 import { AiOutlineLike } from "react-icons/ai";
 import { FaEdit, FaRegEye, FaRegEyeSlash, FaRegTrashAlt, FaTrash } from "react-icons/fa";
@@ -96,8 +96,8 @@ export function AuthorLine({ name, isYou, isAdmin, status, resourceType }: { nam
                 {getInitials(name)}
             </div>
             <div className="text-sm font-bold text-neutral-700">{name}</div>
-            {isYou && <span className="rounded bg-secondary-2 px-2 py-0.5 text-xs font-medium text-neutral-100">{t("tagYou")}</span>}
-            {isAdmin && <span className="rounded bg-secondary-5 px-2 py-0.5 text-xs font-medium text-neutral-100">{t("tagAdmin")}</span>}
+            {isYou && <span className="fl-you rounded bg-secondary-2 px-2 py-0.5 text-xs font-medium text-neutral-100">{t("tagYou")}</span>}
+            {isAdmin && <span className="fl-admin rounded bg-secondary-5 px-2 py-0.5 text-xs font-medium text-neutral-100">{t("tagAdmin")}</span>}
             {isAdmin && status === "hidden" && (
                 <span className="rounded bg-neutral-300 text-neutral-700 px-2 py-0.5 text-xs font-medium" title={t("tagHiddenTitle")}>
                     {t("tagHidden")}
@@ -207,24 +207,37 @@ export default function CommentThread({ resourceType, resourceId, items, isAuthe
         router.refresh();
     };
 
-    return (
-        <div className="card py-4 px-2 md:p-8 border-2 w-full">
-            {/* Header compteur (total messages) */}
-            <div className="text-neutral-700 text-2xl mb-4 px-2 sm:px-4">
-                <span className="font-bold">{totalAll}</span> <span className="heading-span-secondary-3">{totalAll > 1 || (totalAll === 0 && locale === "en") ? t("header.commentsPlural") : t("header.commentsSingular")}</span>
-            </div>
+    const isLesson = resourceType === "pack_fide";
+    const countLabel = totalAll > 1 || (totalAll === 0 && locale === "en") ? t("header.commentsPlural") : t("header.commentsSingular");
 
-            {/* Liste top-level */}
+    return (
+        <div className={isLesson ? "fl-thread" : "card py-4 px-2 md:p-8 border-2 w-full"}>
+            {isLesson ? (
+                totalAll > 0 && (
+                    <h3>
+                        {totalAll} {countLabel}
+                    </h3>
+                )
+            ) : (
+                <div className="text-neutral-700 text-2xl mb-4 px-2 sm:px-4">
+                    <span className="font-bold">{totalAll}</span> <span className="heading-span-secondary-3">{countLabel}</span>
+                </div>
+            )}
+
             {items.length === 0 ? (
-                <div className="text-sm text-neutral-600 flex justify-center w-full items-center min-h-40 px-2 sm:px-4">{t("noComments")}</div>
+                <div className={isLesson ? "fl-no-comments" : "text-sm text-neutral-600 flex justify-center w-full items-center min-h-40 px-2 sm:px-4"}>{t("noComments")}</div>
             ) : (
                 <div className="flex w-full flex-col gap-4">
                     {items.map((c, i) => (
-                        <div key={c.id} className="flex flex-col w-full pb-4" style={items.length - 1 === i ? {} : { borderBottom: "solid 2px var(--neutral-300)" }}>
+                        <div
+                            key={c.id}
+                            className={isLesson ? "fl-conversation" : "flex flex-col w-full pb-4"}
+                            style={isLesson || items.length - 1 === i ? undefined : { borderBottom: "solid 2px var(--neutral-300)" }}
+                        >
                             <div id={`comment-${c.id}`} className={(viewerIsAdmin && c.status === "hidden" && "bg-neutral-200") || ""}>
-                                <div className="p-2 sm:p-4 pt-0 sm:pt-0">
+                                <div className={isLesson ? "fl-post" : "p-2 sm:p-4 pt-0 sm:pt-0"}>
                                     {/* Ligne auteur + date */}
-                                    <div className="flex items-center justify-between mb-2">
+                                    <div className="fl-author-line flex items-center justify-between mb-2">
                                         <AuthorLine name={c.author.name} isYou={c.author.isYou} isAdmin={c.author.isAdmin} status={c.status} resourceType={resourceType} />
                                         <div className="flex items-center gap-2 shrink-0">
                                             <RelativeDate iso={c.createdAt} locale={locale} />
@@ -236,7 +249,7 @@ export default function CommentThread({ resourceType, resourceId, items, isAuthe
                                     <div className={clsx("whitespace-pre-wrap break-words text-neutral-600", viewerIsAdmin && c.status === "hidden" && "opacity-70 italic")}>{c.body}</div>
 
                                     {/* Actions */}
-                                    <div className="mb-2 mt-2 flex items-center gap-2">
+                                    <div className={isLesson ? "fl-comment-actions" : "mb-2 mt-2 flex items-center gap-2"}>
                                         <UpvoteIconButton
                                             count={c.voteCount}
                                             hasVoted={c.hasVoted}
@@ -362,16 +375,16 @@ export default function CommentThread({ resourceType, resourceId, items, isAuthe
                                         {c.replies.map((r) => {
                                             const isReplyToMainComment = !!(r.replyTo && r.replyTo.id === c.id);
                                             return (
-                                                <div key={r.id} className="grid grid-cols-12">
-                                                    <div className="col-span-1"></div>
+                                                <div key={r.id} className={isLesson ? "fl-response" : "grid grid-cols-12"}>
+                                                    {!isLesson && <div className="col-span-1" />}
                                                     <div className="col-span-11">
                                                         <div
                                                             id={`comment-${r.id}`}
                                                             className={clsx("", viewerIsAdmin && (r as any).status === "hidden" && "bg-neutral-200")}
-                                                            style={{ borderLeft: "solid 4px var(--neutral-400)" }}
+                                                            style={isLesson ? undefined : { borderLeft: "solid 4px var(--neutral-400)" }}
                                                         >
-                                                            <div className="p-2 sm:p-4">
-                                                                <div className="mb-2 flex items-center justify-between text-lg">
+                                                            <div className={isLesson ? "fl-post" : "p-2 sm:p-4"}>
+                                                                <div className="fl-author-line mb-2 flex items-center justify-between text-lg">
                                                                     <AuthorLine name={r.author.name} isYou={r.author.isYou} isAdmin={r.author.isAdmin} status={r.status} resourceType={resourceType} />
                                                                     <div className="flex items-center gap-2 shrink-0">
                                                                         <RelativeDate iso={r.createdAt} locale={locale} />
@@ -393,7 +406,7 @@ export default function CommentThread({ resourceType, resourceId, items, isAuthe
                                                                     )}
                                                                     {r.body}
                                                                 </div>
-                                                                <div className="mt-2 flex items-center gap-2 text-sm">
+                                                                <div className={isLesson ? "fl-comment-actions" : "mt-2 flex items-center gap-2 text-sm"}>
                                                                     <UpvoteIconButton
                                                                         count={r.voteCount}
                                                                         hasVoted={r.hasVoted}
@@ -660,69 +673,92 @@ function ReplyForm({
                         </div>
                     </>
                 )}
-                <div>
-                    <Popover
-                        content={<span className="mb-0 cursor-pointer p-1 border-2 border-solid border-neutral-600 rounded-lg translate_on_hover h-10 w-10 flex justify-center">😊</span>}
-                        popover={
-                            <div onMouseDown={(e) => e.preventDefault()}>
-                                <div className="flex flex-wrap gap-2 max-w-sm">
-                                    {EMOJIS.map((emo) => (
-                                        <div
-                                            key={emo}
-                                            className="cursor-pointer rounded px-1 py-1 text-lg hover:bg-neutral-100"
-                                            onMouseDown={(e) => {
-                                                e.preventDefault();
-                                                e.stopPropagation();
-                                                insertAtCursor(emo);
-                                            }}
-                                        >
-                                            {emo}
-                                        </div>
-                                    ))}
+                {resourceType !== "pack_fide" && (
+                    <div>
+                        <Popover
+                            content={<span className="mb-0 cursor-pointer p-1 border-2 border-solid border-neutral-600 rounded-lg translate_on_hover h-10 w-10 flex justify-center">😊</span>}
+                            popover={
+                                <div onMouseDown={(e) => e.preventDefault()}>
+                                    <div className="flex flex-wrap gap-2 max-w-sm">
+                                        {EMOJIS.map((emo) => (
+                                            <div
+                                                key={emo}
+                                                className="cursor-pointer rounded px-1 py-1 text-lg hover:bg-neutral-100"
+                                                onMouseDown={(e) => {
+                                                    e.preventDefault();
+                                                    e.stopPropagation();
+                                                    insertAtCursor(emo);
+                                                }}
+                                            >
+                                                {emo}
+                                            </div>
+                                        ))}
+                                    </div>
                                 </div>
-                            </div>
-                        }
-                        isOnClick={true}
-                        withShadow={false}
-                        small={true}
+                            }
+                            isOnClick={true}
+                            withShadow={false}
+                            small={true}
+                        />
+                    </div>
+                )}
+            </div>
+            {resourceType === "pack_fide" ? (
+                <LessonMessageField
+                    textareaRef={textareaRef}
+                    value={body}
+                    onChange={setBody}
+                    insert={insertAtCursor}
+                    placeholder={t("replyPlaceholder")}
+                    error={error}
+                    disabled={disable}
+                    busy={pending}
+                    submitLabel={pending ? t("sending") : t("reply")}
+                    onSubmit={submit}
+                    onClear={() => {
+                        setBody("");
+                        setGuestName("");
+                        setGuestEmail("");
+                    }}
+                />
+            ) : (
+                <>
+                    <textarea
+                        value={body}
+                        ref={textareaRef}
+                        onChange={(e) => setBody(e.target.value)}
+                        rows={3}
+                        maxLength={2000}
+                        placeholder={t("replyPlaceholder")}
+                        className="min-h-[120px] w-full resize-y rounded-md border-2 border-neutral-700 bg-neutral-100 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-neutral-400"
                     />
-                </div>
-            </div>
 
-            <textarea
-                value={body}
-                ref={textareaRef}
-                onChange={(e) => setBody(e.target.value)}
-                rows={3}
-                maxLength={2000}
-                placeholder={t("replyPlaceholder")}
-                className="min-h-[120px] w-full resize-y rounded-md border-2 border-neutral-700 bg-neutral-100 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-neutral-400"
-            />
+                    {error && <div className="rounded-md border border-destructive/30 bg-destructive/10 px-3 py-2 text-sm text-destructive">{error}</div>}
 
-            {error && <div className="rounded-md border border-destructive/30 bg-destructive/10 px-3 py-2 text-sm text-destructive">{error}</div>}
-
-            <div className="flex w-full justify-between items-center">
-                <div className="flex items-center gap-2">
-                    <button type="button" onClick={submit} disabled={disable} className="btn btn-primary small !py-3 !text-sm">
-                        {pending ? t("sending") : t("reply")}
-                    </button>
-                    <button
-                        type="button"
-                        onClick={() => {
-                            setBody("");
-                            setGuestName("");
-                            setGuestEmail("");
-                        }}
-                        disabled={pending}
-                        className="btn btn-secondary small !py-3 !text-sm"
-                    >
-                        {t("clear")}
-                    </button>
-                </div>
-                <div className="flex items-center justify-end text-xs">
-                    <span className={tooLong ? "text-secondary-3" : "text-neutral-500"}>{t("counter", { current: body.length, max: MAXCOMMENTLENGTH })}</span>
-                </div>
-            </div>
+                    <div className="flex w-full justify-between items-center">
+                        <div className="flex items-center gap-2">
+                            <button type="button" onClick={submit} disabled={disable} className="btn btn-primary small !py-3 !text-sm">
+                                {pending ? t("sending") : t("reply")}
+                            </button>
+                            <button
+                                type="button"
+                                onClick={() => {
+                                    setBody("");
+                                    setGuestName("");
+                                    setGuestEmail("");
+                                }}
+                                disabled={pending}
+                                className="btn btn-secondary small !py-3 !text-sm"
+                            >
+                                {t("clear")}
+                            </button>
+                        </div>
+                        <div className="flex items-center justify-end text-xs">
+                            <span className={tooLong ? "text-secondary-3" : "text-neutral-500"}>{t("counter", { current: body.length, max: MAXCOMMENTLENGTH })}</span>
+                        </div>
+                    </div>
+                </>
+            )}
         </div>
     );
 }
@@ -768,6 +804,26 @@ function InlineEditForm({
         },
         [value]
     );
+
+    if (resourceType === "pack_fide") {
+        return (
+            <div id={`edit-${id}`} className="my-3">
+                <LessonMessageField
+                    textareaRef={textareaRef}
+                    value={value}
+                    onChange={setValue}
+                    insert={insertAtCursor}
+                    placeholder={t("edit")}
+                    disabled={disable}
+                    busy={busy}
+                    submitLabel={busy ? t("saving") : t("save")}
+                    onSubmit={() => onSave(value)}
+                    onClear={onCancel}
+                    cancelLabel={t("cancel")}
+                />
+            </div>
+        );
+    }
 
     return (
         <div id={`edit-${id}`} className="flex flex-col gap-2 my-3">
