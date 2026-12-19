@@ -384,7 +384,9 @@ export default function VocabularyPage({ overview: initial, locale, autoStart }:
     const activeIds = new Set(themesOn.flatMap(th=>th.words.map(w=>w.id)));
     const studying = Array.from(allWords.values()).filter(w=>activeIds.has(w.id) && !st(w.id).excluded);
     const left = studying.filter(w=>!isOut(st(w.id))).length;
-    const deck = studying.length ? studying : Array.from(allWords.values()).filter(w=>!st(w.id).excluded);
+    // Les mots avec une image d'abord (tri stable : l'ordre des thèmes est gardé dans chaque groupe)
+    const deck = (studying.length ? studying : Array.from(allWords.values()).filter(w=>!st(w.id).excluded))
+        .sort((a,b)=>Number(!a.image)-Number(!b.image));
     const index = card % Math.max(deck.length,1);
     const word = deck[index];
     const turn = (step:number) => {

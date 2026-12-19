@@ -138,7 +138,7 @@ body:has(.fd-shell) .sfn-site-top>div>.nav>a:after{content:"Start French Now";ma
 .fd-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 .fd-grid button{display:flex;gap:18px;align-items:center;background:var(--surface);padding:18px;border:1px solid var(--line);border-radius:20px;text-align:left}
 .fd-grid button:hover{border-color:var(--ink)}
-.fd-grid img{flex:none;width:32%;height:108px;object-fit:cover;border-radius:10px}
+.fd-grid img{flex:none;width:32%;height:108px;object-fit:contain;border-radius:10px} /* image entière : la tête des personnages n’est plus coupée */
 .fd-grid button>span{display:flex;flex-direction:column;gap:5px;line-height:1.35}
 .fd-grid button>span>span{display:flex;align-items:center;gap:6px;font-size:14px;font-weight:600;margin-top:12px;flex-wrap:wrap}
 .fd-grid svg:first-child{background:var(--wash);color:#111;width:32px;height:32px;border-radius:50%;padding:8px}
