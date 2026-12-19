@@ -213,7 +213,7 @@ const queryProgressFull = groq`
 
 // Types d’événements côté player
 type VideoEvent =
-    | { kind: "milestone"; progressType: string; postId: string; milestone: 0.2 | 0.4 | 0.6 | 0.8 | 1; progress?: number }
+    | { kind: "milestone"; progressType: string; postId: string; milestone: number; progress?: number }
     | { kind: "completed"; progressType: string; postId: string }
     | { kind: "manualSeen"; progressType: string; postId: string };
 
@@ -256,46 +256,46 @@ function upsertVideoLogArray(logs: VideoLog[] | undefined, postId: string, patch
     return nextLogs;
 }
 
-// Remplace l’entrée learningProgress[type == progressType] en préservant les autres logs (examLogs, lessonLogs)
+// Écrit les vidéos (videoLogs + current) de l’entrée learningProgress[type == progressType].
+// Si l’entrée existe, on ne touche qu’à ces deux champs : les exercices (lessonLogs) et les examens (examLogs)
+// enregistrés au même moment par une autre action ne peuvent pas être écrasés par une copie lue juste avant.
+// Sinon, on crée l’entrée.
 async function replaceLearningProgressEntry(params: {
     userId: string;
     progressType: string;
+    hasEntry: boolean;
     nextVideoLogs?: VideoLog[];
     keepExamLogs?: ExamLog[];
     keepLessonLogs?: LessonLog[];
     currentRef?: { _type: "reference"; _ref: string } | null;
 }) {
-    const { userId, progressType, nextVideoLogs, keepExamLogs, keepLessonLogs, currentRef } = params;
+    const { userId, progressType, hasEntry, nextVideoLogs, keepExamLogs, keepLessonLogs, currentRef } = params;
+    const entry = `learningProgress[type == "${progressType}"]`;
+    const current = currentRef ? { post: currentRef, updatedAt: nowISO() } : null;
+
+    if (hasEntry) {
+        let patch = client.patch(userId).set({ [`${entry}.videoLogs`]: nextVideoLogs ?? [] });
+        patch = current ? patch.set({ [`${entry}.current`]: current }) : patch.unset([`${entry}.current`]);
+        await patch.commit();
+        return;
+    }
 
     const baseObj: any = {
         _key: uuidv4(),
         type: progressType,
+        videoLogs: nextVideoLogs ?? [],
+        examLogs: keepExamLogs ?? [],
     };
-    if (nextVideoLogs) baseObj.videoLogs = nextVideoLogs;
-    if (keepExamLogs) baseObj.examLogs = keepExamLogs;
-    // Exercices des pages de leçon : à garder, sinon « vidéo vue » les effacerait
     if (keepLessonLogs?.length) baseObj.lessonLogs = keepLessonLogs;
-    if (currentRef) {
-        baseObj.current = { post: currentRef, updatedAt: nowISO() };
-    }
+    if (current) baseObj.current = current;
 
-    // Si aucune des deux listes n'existe, on initialise vide pour respecter le schéma
-    if (!baseObj.videoLogs) baseObj.videoLogs = [];
-    if (!baseObj.examLogs) baseObj.examLogs = [];
-
-    // Patch "remplacement" comme tu fais déjà côté examens
-    const result = await client
-        .patch(userId)
-        .setIfMissing({ learningProgress: [] })
-        .unset([`learningProgress[type == "${progressType}"]`])
-        .insert("after", "learningProgress[-1]", [baseObj])
-        .commit();
+    await client.patch(userId).setIfMissing({ learningProgress: [] }).insert("after", "learningProgress[-1]", [baseObj]).commit();
 }
 
 // API server actions -----------------------------------------------------------
 
 /**
- * Ecrit un palier 20/40/60/80/100% (ou progress approx) pour une vidéo.
+ * Ecrit un palier (5 %, 10 %, puis tous les 10 %) ou la progression au moment d’une pause pour une vidéo.
  * - status = "in-progress" (sauf si >=90% ou milestone==1 → "watched")
  * - lastSeenAt & updatedAt toujours mis à jour
  * - lastCompletedAt seulement si "watched"
@@ -320,14 +320,19 @@ export async function syncVideoMilestone(evt: Extract<VideoEvent, { kind: "miles
         return await markVideoCompleted({ kind: "completed", progressType, postId });
     }
 
-    // Sinon on reste en "in-progress" avec la progression/milestone fournis
+    // Sinon on reste en "in-progress" avec la progression/milestone fournis.
+    // Jamais de recul : un autre appareil (ou un navigateur vidé) mesure moins que ce qui est déjà enregistré.
+    const previous = (existingVideoLogs as VideoLog[]).find((l) => l?.post?._ref === postId);
+    const keepMax = (next: number | undefined, before: unknown) => (typeof next === "number" ? Math.max(next, typeof before === "number" ? before : 0) : undefined);
+    const nextProgress = keepMax(progress, previous?.progress);
+    const nextMilestone = keepMax(milestone, previous?.lastMilestone);
     const patch: Partial<VideoLog> = {
         post: toRef(postId),
         status: "in-progress",
         lastSeenAt: now,
         updatedAt: now,
-        ...((typeof progress === "number" ? { progress } : null) as any),
-        ...((typeof milestone === "number" ? { lastMilestone: milestone } : null) as any),
+        ...((typeof nextProgress === "number" ? { progress: nextProgress } : null) as any),
+        ...((typeof nextMilestone === "number" ? { lastMilestone: nextMilestone } : null) as any),
     };
 
     const nextVideoLogs = upsertVideoLogArray(existingVideoLogs as any, postId, patch);
@@ -339,6 +344,7 @@ export async function syncVideoMilestone(evt: Extract<VideoEvent, { kind: "miles
         nextVideoLogs,
         keepExamLogs: existingExamLogs as any,
         keepLessonLogs: (current as { lessonLogs?: LessonLog[] })?.lessonLogs,
+        hasEntry: !!user?.learningProgress?.length,
         currentRef: toRef(postId),
     });
 
@@ -377,6 +383,7 @@ export async function markVideoCompleted(evt: Extract<VideoEvent, { kind: "compl
         nextVideoLogs,
         keepExamLogs: existingExamLogs as any,
         keepLessonLogs: (current as { lessonLogs?: LessonLog[] })?.lessonLogs,
+        hasEntry: !!user?.learningProgress?.length,
         currentRef: null, // plus de "current" une fois vu
     });
 
@@ -434,13 +441,13 @@ export async function resetVideoProgress({ progressType, postId }: { progressTyp
     };
 
     const nextVideoLogs = upsertVideoLogArrayAllowDowngrade(existingVideoLogs as any, postId, patch);
-    console.log("nextVideoLogs", nextVideoLogs);
     await replaceLearningProgressEntry({
         userId,
         progressType: type,
         nextVideoLogs,
         keepExamLogs: existingExamLogs as any,
         keepLessonLogs: (current as { lessonLogs?: LessonLog[] })?.lessonLogs,
+        hasEntry: !!user?.learningProgress?.length,
         // vidéo "en cours" → on (re)renseigne current
         currentRef: toRef(postId),
     });

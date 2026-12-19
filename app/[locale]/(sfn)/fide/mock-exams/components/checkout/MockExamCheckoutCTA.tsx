@@ -32,7 +32,7 @@ type MockExamCheckoutCTAProps = {
 export function MockExamCheckoutCTA({
     labels,
     callbackUrl = "/fide/mock-exams",
-    dashboardUrl = "/fide/dashboard#mock-exams",
+    dashboardUrl = "/fide/dashboard?section=mock-exams",
     showArrow = true,
     containerClassName = "flex flex-col gap-2",
     ctaClassName = "btn btn-primary inline-flex w-full items-center justify-center gap-2 sm:w-auto",

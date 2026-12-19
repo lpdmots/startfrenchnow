@@ -1,0 +1,184 @@
+/* Sommaire du Pack FIDE (style du tableau de bord V5). Toutes les règles restent sous .ps-root. */
+.ps-root {
+    --ps-ink: #101010;
+    --ps-muted: #58585c;
+    --ps-line: #deddd9;
+    --ps-track: #ecebe8;
+    --ps-hover: #f3f2ef;
+    --ps-accent: #ee1a24;
+    --ps-wash: #ffe3e1;
+    color: var(--ps-ink);
+    border-top: 2px solid var(--ps-ink);
+}
+[data-theme="dark"] .ps-root {
+    --ps-ink: #faf9f6;
+    --ps-muted: #c3c2c7;
+    --ps-line: #47474c;
+    --ps-track: #39393c;
+    --ps-hover: #2a2a2e;
+    --ps-wash: #4a1c1e;
+}
+.ps-module + .ps-module {
+    border-top: 1px solid var(--ps-line);
+}
+.ps-root summary {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 14px 4px;
+    list-style: none;
+    cursor: pointer;
+}
+.ps-root summary::-webkit-details-marker {
+    display: none;
+}
+.ps-root summary b {
+    flex: 1;
+    min-width: 0;
+    font-weight: 600;
+    font-size: 16px;
+    line-height: 1.35;
+}
+.ps-root summary:hover b {
+    text-decoration: underline;
+    text-decoration-color: var(--ps-accent);
+    text-decoration-thickness: 3px;
+    text-underline-offset: 4px;
+}
+.ps-root small {
+    display: block;
+    color: var(--ps-muted);
+    font-size: 14px;
+    font-weight: 400;
+    line-height: 1.4;
+}
+.ps-root summary > small {
+    flex: none;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+}
+.ps-num {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: var(--ps-track);
+    font-weight: 600;
+    font-size: 15px;
+    transition: background 0.16s, color 0.16s;
+}
+.ps-module[open] .ps-num {
+    background: var(--ps-accent);
+    color: #fff;
+}
+.ps-chevron {
+    flex: none;
+    transition: transform 0.16s;
+}
+.ps-module[open] .ps-chevron {
+    transform: rotate(90deg);
+}
+.ps-root ul {
+    list-style: none;
+    margin: 0;
+    padding: 0 0 12px;
+}
+.ps-root .ps-lesson {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 52px;
+    padding: 10px 12px;
+    border-radius: 12px;
+    color: var(--ps-ink);
+    text-decoration: none;
+    font-weight: 500;
+    font-size: 15px;
+    line-height: 1.35;
+}
+.ps-root .ps-lesson:hover {
+    background: var(--ps-hover);
+    color: var(--ps-ink);
+}
+.ps-root .ps-lesson.ps-current {
+    background: var(--ps-wash);
+    font-weight: 600;
+}
+.ps-locked {
+    opacity: 0.62;
+}
+.ps-icon {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 22px;
+}
+.ps-title {
+    flex: 1;
+    min-width: 0;
+}
+.ps-title small {
+    font-size: 13px;
+    margin-top: 2px;
+}
+.ps-action {
+    flex: none;
+    font-size: 14px;
+    color: var(--ps-muted);
+    white-space: nowrap;
+}
+.ps-current .ps-action {
+    color: var(--ps-ink);
+    font-weight: 600;
+}
+.ps-free {
+    flex: none;
+    border-radius: 6px;
+    background: #1c92ff;
+    color: #fff;
+    font-size: 12px;
+    font-weight: 600;
+    padding: 2px 8px;
+}
+.ps-root :focus-visible {
+    outline: 3px solid #1972d8;
+    outline-offset: 2px;
+    border-radius: 12px;
+}
+@media (max-width: 700px) {
+    .ps-root summary {
+        gap: 10px;
+        padding: 12px 0;
+        flex-wrap: wrap;
+    }
+    .ps-num {
+        width: 36px;
+        height: 36px;
+        font-size: 14px;
+    }
+    .ps-root summary b {
+        font-size: 15px;
+    }
+    /* Le compteur passe sous le titre, aligné avec lui. */
+    .ps-root summary > small {
+        order: 3;
+        width: 100%;
+        padding-left: 46px;
+        margin-top: -8px;
+        font-size: 13px;
+    }
+    .ps-root .ps-lesson {
+        padding: 10px 8px;
+        gap: 10px;
+    }
+    .ps-action {
+        font-size: 13px;
+    }
+}
+@media (prefers-reduced-motion: reduce) {
+    .ps-root * {
+        transition: none !important;
+    }
+}

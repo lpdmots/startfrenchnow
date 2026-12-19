@@ -78,3 +78,19 @@ export function checkWriting(value: string, fr: string): { ok: boolean; warn?: "
     if (v === noun || noAcc(v) === noAcc(noun)) return { ok: true, warn: "article" };
     return { ok: false };
 }
+
+// Lettres en trop pour l'exercice des lettres : seulement pour les mots courts, pour qu'ils restent un petit défi.
+// De préférence la même lettre avec un autre accent (e/é/è, a/à, c/ç…), sinon une lettre courante absente du mot.
+const TWINS: Record<string, string[]> = { e: ["é", "è", "ê"], "é": ["e", "è"], "è": ["e", "é"], "ê": ["e", "é"], a: ["à", "â"], "à": ["a"], "â": ["a"], u: ["ù", "û"], i: ["î", "ï"], o: ["ô"], c: ["ç"], "ç": ["c"] };
+const COMMON = Array.from("aeiourstnlcdmpgbvf");
+export function decoyCount(letters: number): number {
+    return letters <= 4 ? 3 : letters <= 6 ? 2 : letters <= 8 ? 1 : 0;
+}
+export function decoyLetters(letters: string[], n: number): string[] {
+    if (n <= 0) return [];
+    const lower = letters.map((c) => c.toLowerCase());
+    const twins = shuffle(Array.from(new Set(lower.flatMap((c) => TWINS[c] ?? [])))).filter((c) => !lower.includes(c));
+    const others = shuffle(COMMON.filter((c) => !lower.includes(c)));
+    // Au plus une jumelle accentuée, le reste en lettres courantes : assez dur sans devenir un jeu d'accents
+    return [...twins.slice(0, 1), ...others].slice(0, n);
+}

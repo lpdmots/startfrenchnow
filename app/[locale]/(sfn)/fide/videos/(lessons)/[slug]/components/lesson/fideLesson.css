@@ -1669,3 +1669,16 @@
     }
 }
 /*! purgecss end ignore */
+
+.fl-root .fl-disc:has(img) {
+    align-self: center;
+    margin-block: -18px;
+}
+.fl-root .fl-disc img {
+    width: 118%;
+    max-width: none;
+    height: auto;
+    aspect-ratio: 1;
+    object-fit: contain;
+    transform: translateY(-5%);
+}

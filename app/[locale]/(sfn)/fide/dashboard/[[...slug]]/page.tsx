@@ -1,107 +1,77 @@
-import { Locale, normalizeLocale } from "@/i18n";
-import { DashboardHero } from "../components/DashboardHero";
-import { groq } from "next-sanity";
+import { notFound } from "next/navigation";
+import { normalizeLocale } from "@/i18n";
 import { getCalendlyData, getFidePackSommaire } from "@/app/serverActions/productActions";
-import { Progress } from "@/app/types/sfn/auth";
+import type { Progress } from "@/app/types/sfn/auth";
 import { client } from "@/app/lib/sanity.client";
-import { Exam } from "@/app/types/fide/exam";
-import { CalendlyData, PrivateLesson } from "@/app/types/sfn/lessons";
+import type { Exam } from "@/app/types/fide/exam";
 import { getFormattedData } from "@/app/lib/calendlyUtils";
-import { buildHeroData } from "../components/dashboardUtils";
-import { hasFideListening } from "@/app/lib/fideAccess";
+import { computeHeroVideoData, computeHeroCoachingData } from "../components/dashboardUtils";
+import { hasFideListening, toClientExam, isExamUnlocked } from "@/app/lib/fideAccess";
 import { requireSessionAndFide } from "@/app/components/auth/requireSession";
-import DashboardVideos from "../components/DashboardVideos";
-import { DashboardCoaching } from "../components/DashboardCoaching";
-import { DashboardExams } from "../components/DashboardExams";
-import { DashboardComments } from "../components/DashboardComments";
-import { DashboardMockExams } from "../components/DashboardMockExams";
-import { getVocabDueCount } from "@/app/lib/fideMemory";
+import { getVocabStats } from "@/app/lib/fideMemory";
 import { hasActivePackFide } from "@/app/lib/fideLesson";
 import { getUserAvailableMockExamCompilationCount, getUserCompilations, getUserMockExamCredits } from "@/app/serverActions/mockExamActions";
-
-const FIDE_USER_PROGRESS_QUERY = groq`
-  *[_type == "user" && _id == $userId][0].learningProgress[type == "pack_fide"][0]{
-    _key,
-    type,
-    videoLogs,
-    examLogs
-  }
-`;
+import DashboardNav from "../components/DashboardNav";
+import { sections, videoDetails } from "../components/dashboardData";
+import DashboardHome from "../components/DashboardHome";
+import DashboardVideos from "../components/DashboardVideos";
+import { DashboardExams } from "../components/DashboardExams";
+import { DashboardCoaching } from "../components/DashboardCoaching";
+import { DashboardComments } from "../components/DashboardComments";
+import { DashboardMockExams } from "../components/DashboardMockExams";
 
 export const dynamic = "force-dynamic";
+const progressQuery = `*[_type == "user" && _id == $userId][0].learningProgress[type == "pack_fide"][0]{videoLogs,examLogs}`;
+const examsQuery = `*[_type=="fideExam" && competence=="Comprendre" && !defined(pdf)] | order(order asc, _id asc)`;
+// L'accueil a seulement besoin des intitulés et des identifiants.
+const summaryQuery = examsQuery + `{_id,title,secondaryTitle,description,levels,isPreview,competence}`;
+const replyQuery = `*[_type=="comment" && resourceType=="fide_dashboard" && resourceRef._ref==$userId && status=="active" && createdBy->isAdmin==true && (!defined(parentRef) || parentRef->status=="active")] | order(_createdAt desc)[0]{body,_createdAt}`;
+type Props = {params:Promise<{locale:string;slug?:string[]}>;searchParams:Promise<{section?:string;exercise?:string}>};
 
-const queryExams = groq`*[_type=='fideExam' && competence=="Comprendre"]{ ..., _id }`;
-
-async function DashboardPage(props: { params: Promise<{ locale: string; slug?: string }> }) {
-    const params = await props.params;
-    const locale = normalizeLocale(params.locale);
-
-    const { slug: specifiedId } = params;
-
-    const session = await requireSessionAndFide({ callbackUrl: "/fide/dashboard", info: "privateLessons" });
-    const userId = session?.user?._id ?? null;
-    const hasPack = !!session?.user?.permissions?.some((p) => p.referenceKey === "pack_fide");
-    const hasListening = hasFideListening(session?.user?.permissions);
-    const dataId = specifiedId?.[0] || userId || "";
-    const canCreateMockExam = dataId === userId;
-
-    const examsPromise = client.fetch<Exam[]>(queryExams);
-
-    const sommairePromise = getFidePackSommaire(locale, undefined, { withPrivateContent: true });
-
-    const progressPromise = dataId ? client.fetch<Progress>(FIDE_USER_PROGRESS_QUERY, { userId: dataId }) : Promise.resolve(null);
-
-    const privateLessonPromise: Promise<PrivateLesson | null> = dataId
-        ? (async () => {
-              try {
-                  const response: CalendlyData = await getCalendlyData(dataId, "Fide Preparation Class");
-                  return getFormattedData(response);
-              } catch {
-                  return null;
-              }
-          })()
-        : Promise.resolve(null);
-
-    // Vocabulaire : réservé au Pack (contenu payant), et seulement sur son propre tableau de bord.
-    // Une erreur ici ne doit pas casser le tableau de bord.
-    const vocabPromise: Promise<number | null> = userId && dataId === userId && hasActivePackFide(session?.user?.permissions)
-        ? getVocabDueCount(userId).catch((error) => {
-              console.error("getVocabDueCount failed", error?.message);
-              return null;
-          })
-        : Promise.resolve(null);
-
-    const [exams, fidePackSommaire, fideUserProgress, privateLesson, compilations, mockExamCredits, availableMockExamCompilations, vocabDue] = await Promise.all([
-        examsPromise,
-        sommairePromise,
-        progressPromise,
-        privateLessonPromise,
-        dataId ? getUserCompilations(dataId) : Promise.resolve([]),
-        canCreateMockExam && userId ? getUserMockExamCredits(userId) : Promise.resolve(null),
-        canCreateMockExam && userId ? getUserAvailableMockExamCompilationCount(userId) : Promise.resolve(0),
-        vocabPromise,
+export default async function DashboardPage({params,searchParams}:Props){
+    const [{locale:raw,slug},query] = await Promise.all([params,searchParams]);
+    const locale=normalizeLocale(raw);
+    const session=await requireSessionAndFide({callbackUrl:"/fide/dashboard",info:"privateLessons"});
+    const userId=session.user._id;
+    const dataId=slug?.[0]||userId;
+    const own=dataId===userId;
+    if(!userId || (!own && !session.user.isAdmin)) notFound();
+    const base=own?"/fide/dashboard":`/fide/dashboard/${encodeURIComponent(dataId)}`;
+    const hasPack=hasActivePackFide(session.user.permissions);
+    const hasListening=hasFideListening(session.user.permissions);
+    const listeningOnly=hasListening&&!hasPack;
+    const active=sections.find(s=>s===query.section && s!=="vocabulary" && !(s==="videos" && listeningOnly)) ?? (!own?"questions":"home");
+    const home=active==="home";
+    const needsVideos=(home||active==="videos")&&!listeningOnly;
+    const needsMocks=home||active==="mock-exams";
+    const [progress,toc,exams,vocab,compilations,credits,available,lesson,reply,firstName]=await Promise.all([
+        home||active==="videos"||active==="listening"?client.fetch<Progress|null>(progressQuery,{userId:dataId}):null,
+        needsVideos?getFidePackSommaire(locale,undefined,{withPrivateContent:active==="videos"}):{packages:[]},
+        home||active==="listening"?client.fetch<Exam[]>(home?summaryQuery:examsQuery):[],
+        own&&hasPack&&(home||active==="videos")?getVocabStats(userId).catch(()=>null):null,
+        needsMocks?getUserCompilations(dataId):[],
+        needsMocks&&own?getUserMockExamCredits(userId):null,
+        active==="mock-exams"&&own?getUserAvailableMockExamCompilationCount(userId):0,
+        (home||active==="private-courses")?getCalendlyData(dataId,"Fide Preparation Class").then(getFormattedData).catch(()=>null):null,
+        home?client.fetch<{body:string;_createdAt:string}|null>(replyQuery,{userId:dataId}).catch(()=>null):null,
+        home?client.fetch<string|null>(`*[_type=="user" && _id==$userId][0].firstName`,{userId:dataId}):null,
     ]);
-
-    const hero = buildHeroData(fideUserProgress, fidePackSommaire, exams, privateLesson);
-
-    return (
-        <>
-            <div className="w-full flex flex-col items-center gap-24 mt-8 md:mt-12 p-2 mb-12 lg:mb-24">
-                <DashboardHero hero={hero} locale={locale} hasPack={hasPack} hasListening={hasListening} />
-                <DashboardMockExams
-                    locale={locale}
-                    compilations={compilations}
-                    remainingCredits={mockExamCredits?.remainingCredits ?? null}
-                    canPurchase={canCreateMockExam}
-                    availableToPurchase={availableMockExamCompilations}
-                />
-                <DashboardVideos hero={hero} locale={locale} hasPack={hasPack} fidePackSommaire={fidePackSommaire} userId={userId} vocabDue={vocabDue} />
-                <DashboardExams hero={hero} locale={locale} hasPack={hasPack} hasListening={hasListening} />
-                <DashboardCoaching hero={hero} locale={locale} />
-                <DashboardComments locale={locale} userId={dataId} />
-            </div>
-        </>
-    );
+    const video=computeHeroVideoData(progress,toc,hasPack);
+    const current=videoDetails(video,toc,hasPack);
+    const coaching=computeHeroCoachingData(lesson);
+    const logs=progress?.examLogs??[];
+    const availableExams=exams.filter(e=>isExamUnlocked(e,{hasPack,hasListening}));
+    const remainingCredits=credits?.remainingCredits??0;
+    return <div className="fd-shell">
+      <DashboardNav locale={locale} active={active} vocabulary={hasPack&&own} base={base} listeningOnly={listeningOnly}/>
+      <div className="fd-body">
+      {home && <DashboardHome {...{locale,base,hasPack,listeningOnly,own,current,vocab,logs,compilations,remainingCredits,coaching,reply}}
+        exams={availableExams} stats={video.stats} name={firstName?.trim() || (own?session.user.name?.split(" ")[0]:"")}/>}
+      {active==="videos" && <DashboardVideos {...{locale,hasPack,userId,current,vocab}} stats={video.stats} fidePackSommaire={toc}/>}
+      {active==="listening" && <DashboardExams locale={locale} exams={availableExams.map(e=>toClientExam(e,{hasPack,hasListening}))} initialLogs={logs} userId={own?userId:undefined} exercise={query.exercise} previewOnly={!hasPack&&!hasListening}/>}
+      {active==="mock-exams" && <DashboardMockExams base={base} locale={locale} compilations={compilations} remainingCredits={remainingCredits} canPurchase={own} availableToPurchase={available}/>}
+      {active==="private-courses" && <DashboardCoaching {...{coaching,locale,base,own}}/>}
+      {active==="questions" && <DashboardComments locale={locale} userId={dataId}/>}
+      </div>
+    </div>;
 }
-
-export default DashboardPage;

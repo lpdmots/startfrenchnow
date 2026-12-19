@@ -591,6 +591,12 @@ export default defineType({
                         defineField({ name: "fr", title: "Français, avec l'article", type: "string", validation: (Rule) => Rule.required() }),
                         defineField({ name: "en", title: "Anglais", type: "string", validation: (Rule) => Rule.required() }),
                         audioField("audio", "Audio du mot seul (clé S3/CloudFront)"),
+                        defineField({
+                            name: "image",
+                            title: "Image du mot (clé S3/CloudFront)",
+                            description: "Seulement pour un mot qu'on peut dessiner ; vide sinon. Remplie par fide-work/vocab (images/fide-vocab/<id>.webp).",
+                            type: "string",
+                        }),
                     ],
                     preview: { select: { title: "fr", subtitle: "en" } },
                 }),

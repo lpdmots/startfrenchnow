@@ -27,7 +27,7 @@ const getCancellable = (date: string) => {
     return new Date(startTime) > in48Hours;
 };
 
-export const ReservationList = ({ eventType, locale }: { eventType: "Fide Preparation Class" | "Your FIDE Plan"; locale: Locale }) => {
+export const ReservationList = ({ eventType, locale, compact = false }: { compact?: boolean; eventType: "Fide Preparation Class" | "Your FIDE Plan"; locale: Locale }) => {
     const { privateLessons } = useSfnStore();
     const privateLesson = privateLessons.find((lesson) => lesson.eventType === eventType);
     const { completedMinutes, upcomingMinutes, remainingMinutes } = privateLesson || {};
@@ -36,7 +36,8 @@ export const ReservationList = ({ eventType, locale }: { eventType: "Fide Prepar
 
     return (
         <div className="w-full flex flex-col gap-6 md:gap-12">
-            <div className="w-full grid grid-cols-1 xl:grid-cols-3 gap-6">
+            {compact && <ClientLessonFetcher eventType={eventType} isSmall />}
+            {!compact && <div className="w-full grid grid-cols-1 xl:grid-cols-3 gap-6">
                 <div className="col-span-1 xl:col-span-2 flex flex-col gap-4 xl:gap-8 order-2 xl:order-1">
                     <h3 className="underline decoration-secondary-2 text-xl md:text-3xl font-medium">{t.rich("followUpTitle", intelRich())}</h3>
                     {privateLesson ? (
@@ -74,7 +75,7 @@ export const ReservationList = ({ eventType, locale }: { eventType: "Fide Prepar
                         className="px-2 object-contain w-full overflow-hidden max-w-56 xl:max-w-none h-auto rounded-br-3xl"
                     />
                 </div>
-            </div>
+            </div>}
             <div className="w-full">
                 <h3 className="underline decoration-secondary-2 text-xl md:text-3xl mb-8 font-medium">{t.rich("calendarTitle", intelRich())}</h3>
                 <p>
@@ -102,14 +103,14 @@ export const ReservationList = ({ eventType, locale }: { eventType: "Fide Prepar
                         </table>
                     ) : privateLesson?.totalPurchasedMinutes ? (
                         <div className="flex flex-col items-center w-full">
-                            <p className="text-neutral-600 w-full text-center mt-24">{t("noLessons")}</p>
+                            <p className="text-neutral-600 w-full text-center mt-24">{t("noBookedLessons")}</p>
                             <BookMeeting eventType={eventType}>
                                 <button className="btn btn-secondary small text-neutral-600 border-neutral-600">{t("bookLesson")}</button>
                             </BookMeeting>
                         </div>
                     ) : (
                         <div className="flex flex-col items-center w-full">
-                            <p className="text-neutral-600 w-full text-center mt-24">{t("noBookedLessons")}</p>
+                            <p className="text-neutral-600 w-full text-center mt-24">{t("noLessons")}</p>
                             <Link href="/fide">
                                 <button className="btn btn-secondary small text-neutral-600 border-neutral-600">{tSpe("goToFidePage")}</button>
                             </Link>

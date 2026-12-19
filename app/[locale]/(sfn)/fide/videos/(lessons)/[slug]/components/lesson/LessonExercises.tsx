@@ -36,7 +36,7 @@ function ExerciseCard({ ex, lang, best, onResult, seek }: { ex: FideExercise; la
                         <span>{t.kinds[ex._type]}</span>
                         {typeof best === "number" && (
                             <span>
-                                {t.bestShort} {percent(best)}
+                                {t.bestShort} {percent(best, lang)}
                             </span>
                         )}
                     </div>
@@ -97,7 +97,7 @@ export function LessonExercises({
                     </span>{" "}
                     {best !== null && (
                         <span>
-                            {t.best} <b>{percent(best)}</b>
+                            {t.best} <b>{percent(best, lang)}</b>
                         </span>
                     )}
                 </p>

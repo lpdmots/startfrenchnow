@@ -32,7 +32,7 @@ type Props = {
 
     /** Callbacks optionnels */
     onProgress?: (percent: number) => void; // 0..1
-    milestones?: number[]; // ex: [0.2,0.4,0.6,0.8,1]
+    milestones?: number[]; // ex: [0.05,0.1,0.2,…,1]
     onMilestone?: (milestone: number) => void;
 
     /** Appelé à la fin de la vidéo */
@@ -55,7 +55,8 @@ export default function VideoProgressPlayer({
     bucketSizeSec = 5,
     dwellMinSec = 2,
     onProgress,
-    milestones = [0.2, 0.4, 0.6, 0.8, 0.9, 1],
+    // Premiers paliers tôt : une vidéo commencée doit vite apparaître « en cours » sur le tableau de bord.
+    milestones = [0.05, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1],
     onMilestone,
     onCompleted,
     externalRef,
@@ -135,21 +136,29 @@ export default function VideoProgressPlayer({
         let lastBucket = -1; // bucket courant
         let dwellInBucket = 0; // temps cumulé passé dans le bucket courant (sec)
         const seenMilestones = new Set<number>();
+        let lastMilestone = 0;
+        let lastSynced = 0; // dernière progression envoyée au serveur
+
+        const syncProgress = (m: number, p: number) => {
+            // Pas d'await pour ne pas bloquer l'UI
+            if (!isAuthenticatedRef.current) return;
+            lastSynced = p;
+            syncVideoMilestone({ kind: "milestone", progressType, postId, milestone: m, progress: p }).catch(() => {});
+        };
 
         const sendMilestone = (m: number, p: number) => {
             // App local (callback) puis synchro serveur
             onMilestone?.(m);
-            // Pas d'await pour ne pas bloquer l'UI
-            if (isAuthenticatedRef.current) {
-                syncVideoMilestone({
-                    kind: "milestone",
-                    progressType,
-                    postId: postId,
-                    milestone: m as 0.2 | 0.4 | 0.6 | 0.8 | 1,
-                    progress: p,
-                }).catch(() => {});
-            }
+            lastMilestone = Math.max(lastMilestone, m);
+            syncProgress(m, p);
             if (m === 1 || p >= 0.9) addWatchedVideo(postId);
+        };
+
+        // À la pause ou en quittant la page : on envoie la progression si elle a avancé depuis le dernier envoi,
+        // pour que « Reprendre » et « Encore X min » suivent ce que l'élève a vraiment regardé.
+        const syncIfAdvanced = () => {
+            const p = getWatchedPercent(postId);
+            if (p > 0 && p < 0.9 && p - lastSynced >= 0.02) syncProgress(lastMilestone, p);
         };
 
         const recomputeProgress = () => {
@@ -204,6 +213,7 @@ export default function VideoProgressPlayer({
             markCurrentBucketIfDwell();
             // Sauvegarder le timestamp
             saveTimestamp();
+            syncIfAdvanced();
         };
 
         const onSeeking = () => {
@@ -246,6 +256,7 @@ export default function VideoProgressPlayer({
         const onVisibilityOrPageHide = () => {
             markCurrentBucketIfDwell();
             saveTimestamp();
+            syncIfAdvanced();
         };
 
         el.addEventListener("timeupdate", onTimeUpdate);

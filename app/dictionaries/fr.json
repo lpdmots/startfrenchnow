@@ -819,10 +819,7 @@
                 "ctaBuyPackStrong": "Acheter le <b>Pack Exam</b>",
                 "lockedOverlayHeadline": "Contenu réservé au Pack Exam",
                 "allVideos": "Toutes les vidéos",
-                "areYouBeginner": "Cours Débutant",
-                "vocabulary": "Mon vocabulaire",
-                "vocabularyDue": "{count, plural, one {# mot aujourd'hui} other {# mots aujourd'hui}}",
-                "vocabularyNone": "Rien aujourd'hui"
+                "areYouBeginner": "Cours Débutant"
             },
             "Exams": {
                 "title": "Mes <b5>Examens</b5>",

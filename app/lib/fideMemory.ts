@@ -2,8 +2,8 @@ import "server-only";
 
 import { groq } from "next-sanity";
 import { client } from "@/app/lib/sanity.client";
-import type { VocabOverview, VocabTheme, VocabWord } from "@/app/types/fide/memory";
-import { cleanFormats, emptyWord, isDue, isThemeOn, type VocabFormat, type VocabWordState, zurichDay } from "./fideMemoryRules";
+import type { VocabOverview, VocabStats, VocabTheme, VocabWord } from "@/app/types/fide/memory";
+import { cleanFormats, emptyWord, isDue, isThemeOn, statusOf, type VocabFormat, type VocabWordState, zurichDay } from "./fideMemoryRules";
 
 // Vocabulaire FIDE : lit les mots à réviser (champ « vocab » des Leçons FIDE), les vidéos vues (videoLogs)
 // et les progrès de l'élève (document fideMemory). Contenu payant : à n'appeler que pour un élève qui a le Pack
@@ -25,7 +25,7 @@ const VOCAB_QUERY = groq`{
     "slug": post->slug.current,
     "title": post->title,
     "title_en": post->title_en,
-    "words": vocab[defined(id) && defined(fr)]{ id, fr, en, audio }
+    "words": vocab[defined(id) && defined(fr)]{ id, fr, en, audio, image }
   }
 }`;
 
@@ -72,7 +72,7 @@ export async function loadVocab(userId: string, locale: "fr" | "en" = "fr"): Pro
             postId: l.postId,
             slug: l.slug ?? "",
             title: (locale === "en" && l.title_en) || l.title || "",
-            words: (l.words ?? []).map((w) => ({ id: w.id, fr: w.fr, en: w.en, audio: w.audio ?? null })),
+            words: (l.words ?? []).map((w) => ({ id: w.id, fr: w.fr, en: w.en, audio: w.audio ?? null, image: w.image ?? null })),
             watched: watched.has(l.postId),
             on: isThemeOn(themeChoices.get(l.postId), watched.has(l.postId)),
         }));
@@ -96,8 +96,24 @@ export function dueWordIds(overview: VocabOverview): string[] {
     return Array.from(ids);
 }
 
-/** Pour le bouton du tableau de bord : nombre de mots à faire aujourd'hui. */
-export async function getVocabDueCount(userId: string): Promise<number> {
+/** Pour le tableau de bord : mots des thèmes suivis (un mot présent dans deux thèmes compte une fois). */
+export function vocabStats(overview: VocabOverview): VocabStats {
+    const ids = new Set<string>();
+    for (const t of overview.themes) if (t.on) for (const w of t.words) ids.add(w.id);
+    const stats: VocabStats = { due: 0, learning: 0, learned: 0, total: 0 };
+    for (const id of ids) {
+        const s = overview.states[id] ?? emptyWord(id);
+        const status = statusOf(s);
+        if (status === "excluded") continue;
+        stats.total++;
+        if (status === "learned") stats.learned++;
+        else if (status === "learning") stats.learning++;
+        if (isDue(s, overview.today)) stats.due++;
+    }
+    return stats;
+}
+
+export async function getVocabStats(userId: string): Promise<VocabStats> {
     const { overview } = await loadVocab(userId);
-    return dueWordIds(overview).length;
+    return vocabStats(overview);
 }

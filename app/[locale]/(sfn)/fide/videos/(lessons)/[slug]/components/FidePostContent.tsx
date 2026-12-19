@@ -1,5 +1,6 @@
 "use client";
 import Image from "next/image";
+import { fideIllustration } from "@/app/lib/fideIllustration";
 import urlFor from "@/app/lib/urlFor";
 import { Post } from "@/app/types/sfn/blog";
 import { PortableText } from "@portabletext/react";
@@ -45,6 +46,8 @@ function FidePostContent({
 }) {
     const locale = useLocale() as Locale;
     const { title, categories, mainVideo, mainImage, body } = post;
+    const illustration = fideIllustration(post.slug?.current);
+    const illustratedSummary = !!lesson?.summary?.length;
     const videoRef = useRef<HTMLVideoElement | null>(null);
 
     return (
@@ -113,9 +116,13 @@ function FidePostContent({
                     </div>
                 </div>
             </div>
-            {lesson && <FideLessonView lesson={lesson} postId={post._id} locale={locale} canSave={hasPack} initialResults={lessonResults} videoRef={videoRef} />}
-            <div className="mg-bottom-48px">
-                {lesson && !body?.length ? null : !!body?.length ? (
+            {lesson && <FideLessonView lesson={lesson} illustration={illustration} postId={post._id} locale={locale} canSave={hasPack} initialResults={lessonResults} videoRef={videoRef} />}
+            <div className="mg-bottom-48px flow-root">
+                {illustration && !illustratedSummary && (
+                    <Image unoptimized src={illustration} alt="" width={210} height={200}
+                        className="float-right ml-4 mb-3 w-[32%] max-w-[210px] aspect-square object-contain sm:ml-8" />
+                )}
+                {(lesson || illustration) && !body?.length ? null : !!body?.length ? (
                     <>
                         <PortableText value={body} components={RichTextComponents(categories[0] as keyof typeof CATEGORIESCOLORS)} />
                     </>
@@ -124,7 +131,10 @@ function FidePostContent({
                         {locale === "fr" ? "Aucun contenu associé à cette vidéo" : "No content associated with this video"}
                     </div>
                 )}
-                <OfficialFideSourceNotice categories={categories} />
+                {/* Le cadre ne passe plus sous l'illustration flottante : en dessous sur mobile, à côté dès sm */}
+                <div className="clear-both sm:clear-none flow-root">
+                    <OfficialFideSourceNotice categories={categories} />
+                </div>
             </div>
         </div>
     );

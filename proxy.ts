@@ -13,6 +13,14 @@ function buildCanonicalRedirect(request: NextRequest, normalizedPathname: string
 
 export default function proxy(request: NextRequest) {
     const pathname = request.nextUrl.pathname;
+
+    // En dev, Next relance le proxy sur l'URL déjà réécrite par next-intl (ex. /fide → /en/fide),
+    // qui porte alors l'en-tête x-next-intl-locale. Sans ce garde-fou, la redirection canonique
+    // /en/... → /... ci-dessous renverrait vers la même page : boucle de redirection.
+    if (request.headers.has("x-next-intl-locale")) {
+        return NextResponse.next();
+    }
+
     const localeSegmentMatch = pathname.match(/^\/([A-Za-z]{2})(\/.*)?$/);
 
     if (localeSegmentMatch) {

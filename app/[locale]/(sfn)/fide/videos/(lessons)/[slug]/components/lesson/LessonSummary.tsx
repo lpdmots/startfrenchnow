@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { PortableText, type PortableTextComponents } from "@portabletext/react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { FideDiagramDialogue, FideDiagramSteps, FideDiagramTable, FideDiagramTimeline, FideRichText, FideSummaryBlock, FideSummaryCallout, LessonLang } from "@/app/types/fide/lesson";
@@ -401,14 +402,15 @@ function isAlone(blocks: FideSummaryBlock[], index: number) {
     return (index - first) % 2 === 0 && blocks[index + 1]?._type !== type;
 }
 
-export function LessonSummary({ blocks, lang }: { blocks: FideSummaryBlock[]; lang: LessonLang }) {
+export function LessonSummary({ blocks, lang, illustration }: { illustration?: string | null; blocks: FideSummaryBlock[]; lang: LessonLang }) {
     const t = UI[lang];
     const rootRef = useRef<HTMLElement | null>(null);
     const tooltip = useGlossTooltip(rootRef);
 
     return (
         <section className="fl-sec fl-c-yellow" id="resume" aria-labelledby="fl-h-resume" ref={rootRef}>
-            <PartHead part="resume" headingId="fl-h-resume" title={t.summaryTitle} help={t.summaryHelp} />
+            <PartHead part="resume" headingId="fl-h-resume" title={t.summaryTitle} help={t.summaryHelp}
+                art={illustration && <Image alt="" src={illustration} unoptimized width={156} height={156} className="w-full h-full object-contain" />} />
 
             <div className="fl-board" lang={lang}>
                 {blocks.map((block, i) => {

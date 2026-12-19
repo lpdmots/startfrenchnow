@@ -147,6 +147,7 @@ function LessonTabs({ tabs, lang, onLangChange }: { tabs: Array<{ id: TabId; lab
 
 interface Props {
     lesson: FideLesson;
+    illustration?: string | null;
     postId: string;
     locale: LessonLang;
     /** Élève avec le Pack : les résultats sont enregistrés. */
@@ -163,7 +164,7 @@ export default function FideLessonView(props: Props) {
     );
 }
 
-function FideLessonInner({ lesson, postId, locale, canSave, initialResults, videoRef }: Props) {
+function FideLessonInner({ lesson, illustration, postId, locale, canSave, initialResults, videoRef }: Props) {
     const [lang, setLang] = useState<LessonLang>(locale);
     const [results, setResults] = useState<FideLessonResults>(initialResults);
     const setOneStat = useFideLessonStore((s) => s.setOne);
@@ -253,7 +254,7 @@ function FideLessonInner({ lesson, postId, locale, canSave, initialResults, vide
             {lesson.isTest && <p className="fl-test">{t.testBanner}</p>}
             {chapters.length > 0 && <LessonChapters chapters={chapters} lang={lang} videoRef={videoRef} seek={seek} />}
             {tabs.length > 0 && <LessonTabs tabs={tabs} lang={lang} onLangChange={changeLang} />}
-            {summary.length > 0 && <LessonSummary blocks={summary} lang={lang} />}
+            {summary.length > 0 && <LessonSummary illustration={illustration} blocks={summary} lang={lang} />}
             {wordCount > 0 && <LessonWords groups={wordGroups} lang={lang} />}
             {exercises.length > 0 && <LessonExercises exercises={exercises} lang={lang} results={results} canSave={canSave} onResult={onResult} seek={seek} />}
             {showCards && <LessonCards words={cardWords} shuffle={!!lesson.cards?.shuffle} lang={lang} />}

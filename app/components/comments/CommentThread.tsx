@@ -211,7 +211,7 @@ export default function CommentThread({ resourceType, resourceId, items, isAuthe
         <div className="card py-4 px-2 md:p-8 border-2 w-full">
             {/* Header compteur (total messages) */}
             <div className="text-neutral-700 text-2xl mb-4 px-2 sm:px-4">
-                <span className="font-bold">{totalAll}</span> <span className="heading-span-secondary-3">{totalAll > 1 ? t("header.commentsPlural") : t("header.commentsSingular")}</span>
+                <span className="font-bold">{totalAll}</span> <span className="heading-span-secondary-3">{totalAll > 1 || (totalAll === 0 && locale === "en") ? t("header.commentsPlural") : t("header.commentsSingular")}</span>
             </div>
 
             {/* Liste top-level */}

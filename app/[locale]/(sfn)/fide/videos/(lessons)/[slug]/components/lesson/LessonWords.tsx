@@ -23,7 +23,7 @@ export function LessonWords({ groups, lang }: { groups: FideWordGroup[]; lang: L
                             const readsExample = !!(word.audioReadsExample && word.example);
                             return (
                                 <li key={word._key}>
-                                    <SayButton audio={word.audio} id={`word-${word._key}`} label={`${t.listen} : ${readsExample ? word.example : word.fr}`} />
+                                    <SayButton audio={word.audio} id={`word-${word._key}`} label={`${t.listen}${lang === "fr" ? " : " : ": "}${readsExample ? word.example : word.fr}`} />
                                     <div>
                                         <div className="fl-fr" lang="fr">
                                             <span className={reading && !readsExample ? "fl-mark" : undefined}>{nb(word.fr)}</span>

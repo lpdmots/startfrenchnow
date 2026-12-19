@@ -217,7 +217,7 @@
     "OfficialFideSourceNotice": {
         "badge": "Official source",
         "sourceLabel": "Source of the presented documents:",
-        "sourceText": "official white version of the fide test, published by the fide Secretariat on behalf of the State Secretariat for Migration (SEM).",
+        "sourceText": "official sample version of the fide test, published by the fide Secretariat on behalf of the State Secretariat for Migration (SEM).",
         "officialDocumentLabel": "Official document:",
         "officialDocumentLink": "View the official page"
     },
@@ -819,10 +819,7 @@
                 "ctaBuyPackStrong": "Buy the <b>Exam Pack</b>",
                 "lockedOverlayHeadline": "Exclusive to the Exam Pack",
                 "allVideos": "All videos",
-                "areYouBeginner": "Beginner Course",
-                "vocabulary": "My vocabulary",
-                "vocabularyDue": "{count, plural, one {# word today} other {# words today}}",
-                "vocabularyNone": "Nothing today"
+                "areYouBeginner": "Beginner Course"
             },
             "Exams": {
                 "title": "My <b5>Exams</b5>",

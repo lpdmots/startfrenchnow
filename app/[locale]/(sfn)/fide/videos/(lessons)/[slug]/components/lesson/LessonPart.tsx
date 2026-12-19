@@ -52,10 +52,10 @@ const ART: Record<PartId, ReactNode> = {
 };
 
 /** En-tête d'une partie : la bande noire et le rond coloré du site, une couleur par partie. */
-export function PartHead({ part, headingId, title, help, children }: { part: PartId; headingId: string; title: string; help: ReactNode; children?: ReactNode }) {
+export function PartHead({ part, headingId, title, help, children, art }: { art?: ReactNode; part: PartId; headingId: string; title: string; help: ReactNode; children?: ReactNode }) {
     return (
         <header className="fl-band">
-            <span className="fl-disc">{ART[part]}</span>
+            <span className="fl-disc">{art || ART[part]}</span>
             <div className="fl-band-text">
                 <h2 id={headingId}>{title}</h2>
                 <p>{help}</p>

@@ -10,6 +10,8 @@ export interface VocabWord {
     en: string;
     /** Clé S3/CloudFront de l'audio du mot seul. */
     audio?: string | null;
+    /** Clé S3/CloudFront de l'image du mot (seulement pour un mot qu'on peut dessiner). */
+    image?: string | null;
 }
 
 /** Une leçon qui a du vocabulaire à réviser. */
@@ -32,3 +34,6 @@ export interface VocabOverview {
     states: Record<string, VocabWordState>;
     formats: VocabFormat[];
 }
+
+/** Chiffres du tableau de bord (mots des thèmes suivis, exclus non comptés). */
+export type VocabStats = { due: number; learning: number; learned: number; total: number };

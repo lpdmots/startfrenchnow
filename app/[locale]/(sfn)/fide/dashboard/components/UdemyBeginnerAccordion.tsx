@@ -37,7 +37,7 @@ export const UdemyBeginnerAccordion = ({ locale, userId, hasPack }: { locale: Lo
                 <AccordionTrigger className="px-4 hover:no-underline rounded-lg text-neutral-800 border-2 border-solid border-neutral-800 bg-neutral-100 sm:mx-4">
                     <div className="flex flex-col sm:flex-row w-full sm:items-center justify-between pr-4 sm:flex-wrap">
                         <div className="flex gap-2 mr-2">
-                            <p className="font-medium text-neutral-800 text-base mb-0">Les Bases du Français A0 {">"} A2</p>
+                            <p className="font-medium text-neutral-800 text-base mb-0">{locale === "fr" ? "Les Bases du Français" : "Beginner French"} A0 {">"} A2</p>
                         </div>
                     </div>
                 </AccordionTrigger>

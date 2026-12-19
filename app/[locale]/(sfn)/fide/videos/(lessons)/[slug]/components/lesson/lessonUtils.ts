@@ -82,7 +82,7 @@ export function seededShuffle<T>(items: T[], seed: string): T[] {
     return a;
 }
 
-export const percent = (score: number) => `${Math.round(score * 100)} %`;
+export const percent = (score: number, lang: LessonLang = "fr") => `${Math.round(score * 100)}${lang === "fr" ? " %" : "%"}`;
 
 /* ---------- Textes de l'interface ---------- */
 
@@ -184,8 +184,8 @@ export const UI = {
         notQuite: "Not quite.",
         fillEmpty: "Write a word in each box.",
         fillOk: (n: string) => `${n}Correct.`,
-        fillWarn: (n: string, a: string) => `${n}Correct, but watch the accent: it's written « ${a} ».`,
-        fillKo: (n: string, a: string, alts: string[]) => `${n}Expected answer: « ${a} »${alts.length ? ` (or ${alts.map((x) => `« ${x} »`).join(", ")})` : ""}.`,
+        fillWarn: (n: string, a: string) => `${n}Correct, but watch the accent: it's written “${a}”.`,
+        fillKo: (n: string, a: string, alts: string[]) => `${n}Expected answer: “${a}”${alts.length ? ` (or ${alts.map((x) => `“${x}”`).join(", ")})` : ""}.`,
         missingWord: (n: number) => `Missing word, sentence ${n}`,
         orderHint: "Tap a placed line to remove it.",
         orderResult: (good: number, total: number) => `${good} out of ${total} in the right place.`,

@@ -52,7 +52,8 @@ function buildResourceUrl(resourceType?: string, slug?: string): string {
         case "pack_fide":
             return slug ? `/fide/videos/${slug}` : `/fide/videos`;
         case "fide_dashboard":
-            return `/fide/dashboard`;
+            // Les questions du tableau de bord sont dans leur propre onglet
+            return `/fide/dashboard?section=questions`;
         case "french_dashboard":
             return `/courses/dashboard`;
         default:

@@ -27,7 +27,7 @@ function NavBar() {
     );
 
     return (
-        <div className="w-full bg-neutral-200 sm:py-6 md:py-7 lg:py-8">
+        <div className="sfn-site-top w-full bg-neutral-200 sm:py-6 md:py-7 lg:py-8">
             <div className="position-relative mx-auto w-full max-w-[1180px] px-3 sm:px-4 lg:px-6">
                 <div className="nav shadow-1 w-full min-w-0 gap-2 lg:gap-3">
                     <Link aria-label={t("home")} href="/" className="flex shrink-0 items-center">

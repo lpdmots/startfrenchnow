@@ -12,15 +12,17 @@ export const useGetCalendlyData = (eventType: keyof typeof EVENT_TYPES) => {
     const { privateLessons, setPrivateLesson } = useSfnStore();
     const privateLesson = privateLessons?.find((lesson) => lesson.eventType === eventType);
 
+    // La session arrive souvent après le premier rendu : on relance quand l'élève est connu,
+    // sinon les cours achetés et les réservations ne s'affichaient pas au chargement de la page.
+    const userId = session?.user?._id;
     useEffect(() => {
-        if (!session) return;
+        if (!userId) return;
         (async () => {
-            const response: CalendlyData = await getCalendlyData(session?.user?._id, eventType);
+            const response: CalendlyData = await getCalendlyData(userId, eventType);
             const formattedData: PrivateLesson = getFormattedData(response);
-            //console.log("Fetched Calendly Data:", formattedData);
             setPrivateLesson(formattedData);
         })();
-    }, []); // eslint-disable-line
+    }, [userId, eventType]); // eslint-disable-line
 
     return { privateLesson };
 };

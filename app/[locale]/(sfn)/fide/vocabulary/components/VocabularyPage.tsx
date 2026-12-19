@@ -6,12 +6,13 @@
 
 import "./vocabulary.css";
 import { FormEvent, useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Link } from "@/i18n/navigation";
+import Image from "next/image";
+import { ArrowLeft, ArrowRight, Play } from "lucide-react";
 import { emptyWord, isDue, isOut, LEARNED_STEP, reinclude, statusOf, VOCAB_FORMATS } from "@/app/lib/fideMemoryRules";
 import { saveVocabSession, setVocabExcluded, setVocabFormats, setVocabTheme } from "@/app/serverActions/fideMemoryActions";
 import type { VocabFormat, VocabOverview, VocabTheme, VocabWordState } from "@/app/types/fide/memory";
 import { audioUrl } from "@/app/[locale]/(sfn)/fide/videos/(lessons)/[slug]/components/lesson/lessonUtils";
-import { buildItems, checkWriting, distractors, type Item, type SessionWord, shuffle, splitArt } from "./vocabSession";
+import { buildItems, checkWriting, decoyCount, decoyLetters, distractors, norm, noAcc, type Item, type SessionWord, shuffle, splitArt } from "./vocabSession";
 import { vocabText } from "./vocabText";
 
 type Locale = "fr" | "en";
@@ -61,6 +62,8 @@ interface LiveItem extends Item {
     art?: string;
     target?: string[];
     tiles?: { c: string; k: number }[];
+    /** Nombre de lettres en trop (mots courts). */
+    extra?: number;
     filled?: Array<{ c: string; tile: number } | " " | null>;
     used?: Record<number, boolean>;
 }
@@ -78,7 +81,7 @@ interface Session {
 
 type SaveState = "idle" | "saving" | "saved" | "error";
 
-export default function VocabularyPage({ overview: initial, locale }: { overview: VocabOverview; locale: Locale }) {
+export default function VocabularyPage({ overview: initial, locale, autoStart }: { overview: VocabOverview; locale: Locale; autoStart?: "today" | "free" }) {
     const t = vocabText(locale);
     const [ov, setOv] = useState<VocabOverview>(initial);
     const [view, setView] = useState<"home" | "session" | "result">("home");
@@ -88,6 +91,9 @@ export default function VocabularyPage({ overview: initial, locale }: { overview
     const [saveState, setSaveState] = useState<SaveState>("idle");
     const [settingsOpen, setSettingsOpen] = useState(false);
     const [freeOpen, setFreeOpen] = useState(false);
+    const [search, setSearch] = useState("");
+    const [card, setCard] = useState(0);
+    const [translation, setTranslation] = useState<string | null>(null);
     const [moreOpen, setMoreOpen] = useState(false);
     const [openThemes, setOpenThemes] = useState<Record<string, boolean>>({});
     const [free, setFree] = useState<{ format: VocabFormat; themes: string[] | null; count: number }>({ format: "choice", themes: null, count: 10 });
@@ -131,7 +137,7 @@ export default function VocabularyPage({ overview: initial, locale }: { overview
         }
         player.current.pause();
         player.current.src = audioUrl(w.audio);
-        player.current.play().catch(() => {});
+        player.current.play().catch(() => setPlaying(null));
         setPlaying(w.id);
     }, []);
     useEffect(() => () => player.current?.pause(), []);
@@ -141,6 +147,12 @@ export default function VocabularyPage({ overview: initial, locale }: { overview
                 <Speaker />
             </button>
         ) : null;
+
+    // Image du mot : seulement pour les mots qu'on peut dessiner (sinon rien). Décorative : le mot est écrit à côté.
+    const WordPic = ({ w, size }: { w: { image?: string | null }; size: "big" | "card" | "small" }) =>
+        // Petites webp déjà à la bonne taille sur CloudFront : pas besoin de next/image
+        // eslint-disable-next-line @next/next/no-img-element
+        w.image ? <img className={`pic pic-${size}`} src={audioUrl(w.image)} alt="" width={size === "small" ? 40 : 160} height={size === "small" ? 40 : 160} loading="lazy" decoding="async" /> : null;
 
     // ---------- Actions enregistrées ----------
     const run = async (action: () => Promise<{ ok: boolean; overview?: VocabOverview }>) => {
@@ -187,9 +199,12 @@ export default function VocabularyPage({ overview: initial, locale }: { overview
             const [art, rest] = splitArt(w.fr);
             it.art = art;
             it.target = Array.from(rest);
-            let tiles = shuffle(it.target.map((c, k) => ({ c, k })).filter((x) => x.c !== " "));
-            const plain = it.target.filter((c) => c !== " ").join("");
-            if (tiles.length > 1 && tiles.map((x) => x.c).join("") === plain) tiles = tiles.reverse();
+            const letters = it.target.filter((c) => c !== " ");
+            const extra = decoyLetters(letters, decoyCount(letters.length)).map((c) => ({ c, k: -1 }));
+            let tiles = shuffle([...it.target.map((c, k) => ({ c, k })).filter((x) => x.c !== " "), ...extra]);
+            const plain = letters.join("");
+            if (!extra.length && tiles.length > 1 && tiles.map((x) => x.c).join("") === plain) tiles = tiles.reverse();
+            it.extra = extra.length;
             it.tiles = tiles;
             it.filled = it.target.map((c) => (c === " " ? " " : null));
             it.used = {};
@@ -197,6 +212,8 @@ export default function VocabularyPage({ overview: initial, locale }: { overview
         if (it.fmt === "listen") setTimeout(() => play(w), 250);
     };
     const start = (mode: "today" | "free") => {
+        player.current?.pause();
+        setPlaying(null);
         let words: SessionWord[];
         let formatOf: (w: SessionWord) => VocabFormat;
         if (mode === "today") {
@@ -226,6 +243,19 @@ export default function VocabularyPage({ overview: initial, locale }: { overview
         setView("session");
         topRef.current?.scrollIntoView({ block: "start" });
     };
+    // Lien direct du tableau de bord (?start=today ou ?start=free) : une seule fois, puis l'adresse redevient simple.
+    const autoStarted = useRef(false);
+    useEffect(() => {
+        if (!autoStart || autoStarted.current) return;
+        autoStarted.current = true;
+        window.history.replaceState(null, "", window.location.pathname);
+        if (autoStart === "today" && dueWords.length) start("today");
+        if (autoStart === "free") {
+            setFreeOpen(true);
+            setTimeout(() => document.getElementById("fv-free")?.scrollIntoView({ block: "start", behavior: "smooth" }), 50);
+        }
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, []);
     const mark = (id: string, ok: boolean) => {
         const s = ses.current!;
         if (!(id in s.results)) s.results[id] = ok;
@@ -350,62 +380,59 @@ export default function VocabularyPage({ overview: initial, locale }: { overview
 
     // ---------- Rendu ----------
     const minutes = Math.max(1, Math.round((dueWords.length * 15) / 60));
-    const left = themesOn.flatMap((th) => th.words).filter((w) => !isOut(st(w.id))).length;
+    const fr = locale === "fr";
+    const activeIds = new Set(themesOn.flatMap(th=>th.words.map(w=>w.id)));
+    const studying = Array.from(allWords.values()).filter(w=>activeIds.has(w.id) && !st(w.id).excluded);
+    const left = studying.filter(w=>!isOut(st(w.id))).length;
+    const deck = studying.length ? studying : Array.from(allWords.values()).filter(w=>!st(w.id).excluded);
+    const index = card % Math.max(deck.length,1);
+    const word = deck[index];
+    const turn = (step:number) => {
+        player.current?.pause();
+        setPlaying(null);
+        setTranslation(null);
+        setCard((index+deck.length+step)%deck.length);
+    };
+    const normalize = (s:string) => noAcc(norm(s));
+    const query = normalize(search);
+    const matching = (th:VocabTheme) => th.words.filter(w=>normalize(th.title+" "+w.fr+" "+w.en).includes(query));
 
     const renderToday = () => {
         const byStep = [0, 1, 2].map((k) => dueWords.filter((w) => st(w.id).step === k).length);
-        const settingsLink = (
-            <button type="button" className="link" onClick={() => setSettingsOpen((v) => !v)}>
-                {settingsOpen ? t.today.closeSettings : t.today.settings}
-            </button>
-        );
+        const n = dueWords.length;
         return (
-            <section>
-                <Band color="c-blue" icon="today" title={t.today.title} text={t.today.text} first />
-                <div className="sheet c-blue">
-                    <div className="sheet-body today">
-                        {dueWords.length ? (
-                            <>
-                                <div className="big">
-                                    {dueWords.length}
-                                    <small>
-                                        {t.today.words(dueWords.length)} · {t.today.minutes(minutes)}
-                                    </small>
-                                </div>
-                                <ul className="steps">
-                                    {byStep.map((n, k) => (
-                                        <li key={k} className={n ? "" : "zero"}>
-                                            <b>{t.today.day(k + 1)}</b>
-                                            <span className="n">{n}</span>
-                                            <span>{t.formats[ov.formats[k]]}</span>
-                                        </li>
-                                    ))}
-                                </ul>
-                                <div className="today-foot">
-                                    <button type="button" className="btn" onClick={() => start("today")}>
-                                        {t.today.start}
-                                    </button>
-                                    {settingsLink}
-                                </div>
-                            </>
-                        ) : (
-                            <>
-                                <p className="done-msg">
-                                    {!ov.themes.some((th) => th.watched || th.on)
-                                        ? t.today.nothingYet
-                                        : !themesOn.length
-                                          ? t.today.noTheme
-                                          : left
-                                            ? t.today.doneLeft(left)
-                                            : t.today.allLearned}
-                                </p>
-                                <div className="today-foot">
-                                    <span />
-                                    {settingsLink}
-                                </div>
-                            </>
-                        )}
-                        {settingsOpen && (
+            <>
+            <div className="fd-intro">
+              <h1>{fr?"Mon":"My"} <strong>{fr?"vocabulaire":"vocabulary"}</strong></h1>
+              <span>{studying.length ? t.themes.learnedOf(studying.length-left,studying.length)+" · "+ themesOn.length + (fr?" thème":" topic")+(themesOn.length>1?"s":"") : fr?"Choisissez un premier thème.":"Choose a topic to get started."}</span>
+            </div>
+            <div className="fv-start">
+              <section className="fv-study">
+                <div>
+                 <h2>{n?(fr?`${n} ${t.today.words(n)} à revoir`:`${n} ${t.today.words(n)} to review`):studying.length?(fr?"Révision terminée !":"Review complete!"):(fr?"Vos premiers mots":"Your first words")}</h2>
+                 <p>{n?t.today.minutes(minutes):!themesOn.length?t.today.noTheme:left?t.today.doneLeft(left):t.today.allLearned}</p>
+                 {n>0&&<button type="button" className="btn" onClick={()=>start("today")}><Play size={16} fill="currentColor"/>{t.today.start}</button>}
+                 <button className="link" aria-controls="fv-free" aria-expanded={freeOpen} onClick={()=>setFreeOpen(v=>!v)}>{t.free.title}</button>
+                </div>
+                <Image loading="eager" width={155} height={155} src="/images/fide/dashboard/reviser.webp" alt=""/>
+              </section>
+              {/* Un clic ailleurs que sur un bouton (son, traduction, flèches) passe à la carte suivante. Au clavier, la flèche « Carte suivante » reste là. */}
+              {word&&<section className="fv-flash" onClick={e=>{if(!(e.target as HTMLElement).closest("button,a"))turn(1)}}>
+                <div>
+                    <button aria-label={fr?"Carte précédente":"Previous card"} onClick={()=>turn(-1)}><ArrowLeft size={18}/></button>
+                    <span>{studying.length?"":fr?"Aperçu · ":"Preview · "}{fr?`Carte ${index+1} sur ${deck.length}`:`Card ${index+1} of ${deck.length}`}</span>
+                    <button aria-label={fr?"Carte suivante":"Next card"} onClick={()=>turn(1)}><ArrowRight size={18}/></button>
+                </div>
+                {/* Sans dessin, on garde la place de l'image : la carte ne change pas de hauteur. */}
+                {word.image?<WordPic w={word} size="card"/>:<span className="pic pic-card" aria-hidden/>}
+                <div aria-live="polite"><SayBtn w={word}/><h2 lang="fr">{word.fr}</h2></div>
+                <button className="link" lang={translation===word.id?"en":locale} aria-expanded={translation===word.id} onClick={()=>setTranslation(translation===word.id?null:word.id)}>{translation===word.id?word.en:fr?"Voir la traduction":"Show translation"}</button>
+              </section>}
+            </div>
+            <button type="button" className="link fv-settings" aria-expanded={settingsOpen} onClick={()=>setSettingsOpen(v=>!v)}>{settingsOpen?t.today.closeSettings:t.today.settings}</button>
+            {settingsOpen&&<div className="fv-custom">
+               <p>{t.today.text}</p>
+               <ul className="steps">{byStep.map((n,k)=><li key={k}><b>{t.today.day(k+1)}</b><span>{n}</span><span>{t.formats[ov.formats[k]]}</span></li>)}</ul>
                             <div className="field" style={{ gridColumn: "1/-1" }}>
                                 <span>{t.today.settingsLabel}</span>
                                 {[0, 1, 2].map((k) => (
@@ -422,23 +449,20 @@ export default function VocabularyPage({ overview: initial, locale }: { overview
                                 ))}
                                 <p className="note">{t.today.settingsNote}</p>
                             </div>
-                        )}
-                    </div>
-                </div>
-            </section>
+
+            </div>}
+            </>
         );
     };
 
     const renderFree = () => {
         const chosen = free.themes ?? themesOn.map((th) => th.postId);
-        const listed = ov.themes.filter((th) => th.watched || th.on || hasProgress(th) || chosen.includes(th.postId));
+        const listed = ov.themes;
         return (
             <section>
                 <Band color="c-purple" icon="free" title={t.free.title} text={t.free.text} />
                 <div className="sheet c-purple">
                     <div className="sheet-body">
-                        {freeOpen ? (
-                            <>
                                 <div className="field" style={{ marginTop: 0 }}>
                                     <span>{t.free.exercise}</span>
                                     <div className="chips">
@@ -487,15 +511,7 @@ export default function VocabularyPage({ overview: initial, locale }: { overview
                                         {t.free.close}
                                     </button>
                                 </div>
-                            </>
-                        ) : (
-                            <div className="today-foot" style={{ marginTop: 0 }}>
-                                <span>{t.free.default}</span>
-                                <button type="button" className="btn btn-line" onClick={() => setFreeOpen(true)}>
-                                    {t.free.open}
-                                </button>
-                            </div>
-                        )}
+
                     </div>
                 </div>
             </section>
@@ -507,7 +523,7 @@ export default function VocabularyPage({ overview: initial, locale }: { overview
         const excl = th.words.filter((w) => st(w.id).excluded).length;
         const ok = th.words.filter((w) => !st(w.id).excluded && st(w.id).step >= LEARNED_STEP).length;
         const mid = th.words.filter((w) => !isOut(st(w.id)) && st(w.id).lastDay).length;
-        const open = !!openThemes[th.postId];
+        const open = openThemes[th.postId] ?? !!query;
         const progress = hasProgress(th);
         const counts = `${t.themes.learnedOf(ok, n)}${excl ? ` · ${t.themes.excluded(excl)}` : ""}`;
         const meta = unseen && !th.on && !progress ? t.themes.words(n) : th.on ? counts : `${t.themes.off} · ${ok || mid || excl ? `${counts}, ${t.themes.kept}` : t.themes.words(n)}`;
@@ -535,7 +551,7 @@ export default function VocabularyPage({ overview: initial, locale }: { overview
                 </div>
                 {open && (
                     <ul className="words">
-                        {th.words.map((w) => {
+                        {matching(th).map((w) => {
                             const s = st(w.id);
                             const status = statusOf(s);
                             const label =
@@ -548,7 +564,7 @@ export default function VocabularyPage({ overview: initial, locale }: { overview
                             return (
                                 <li key={w.id}>
                                     <span className="w-fr" lang="fr">
-                                        <SayBtn w={w} /> {w.fr}
+                                        <SayBtn w={w} /> <WordPic w={w} size="small" /> {w.fr}
                                     </span>
                                     <span className="w-en" lang="en">
                                         {w.en}
@@ -573,11 +589,17 @@ export default function VocabularyPage({ overview: initial, locale }: { overview
     };
 
     const renderThemes = () => {
-        const mine = ov.themes.filter((th) => th.watched || th.on || hasProgress(th));
-        const more = ov.themes.filter((th) => !mine.includes(th));
+        const mine = ov.themes.filter((th) => query ? matching(th).length : th.watched || th.on || hasProgress(th));
+        const more = query ? [] : ov.themes.filter((th) => !mine.includes(th));
         return (
             <section>
-                <Band color="c-yellow" icon="themes" title={t.themes.title} text={t.themes.text} />
+                <div className="fv-find">
+                    <h2>{t.themes.title}</h2>
+                    <input type="search" value={search} onChange={e=>{setSearch(e.target.value);setOpenThemes({})}}
+                       aria-label={fr?"Chercher un mot ou un thème":"Search words or topics"} placeholder={fr?"Chercher un mot ou un thème":"Search words or topics"}/>
+                </div>
+                <p className="note">{t.themes.text}</p>
+                {query&&!mine.length&&<p>{fr?"Aucun résultat.":"No results."}</p>}
                 <div className="themes">{mine.map((th) => themeCard(th, false))}</div>
                 {more.length > 0 && (
                     <div className="more">
@@ -613,7 +635,8 @@ export default function VocabularyPage({ overview: initial, locale }: { overview
                     const ko = item.flash?.[side] === x.id;
                     return (
                         <button key={x.id} type="button" className={`opt ${m ? "ok gone" : ""} ${sel ? "sel" : ""} ${ko ? "ko" : ""}`} disabled={!!m} lang={side} onClick={() => onPair(side, x.id)}>
-                            {side === "fr" ? x.fr : x.en}
+                            {/* Le dessin aide ceux qui lisent mal l'anglais. */}
+                            {side === "fr" ? x.fr : <>{x.image && <WordPic w={x} size="small" />}{x.en}</>}
                         </button>
                     );
                 });
@@ -634,6 +657,7 @@ export default function VocabularyPage({ overview: initial, locale }: { overview
                 <>
                     {item.fmt === "choice" ? (
                         <>
+                            <WordPic w={w} size="big" />
                             <div className="prompt" lang="en">
                                 {w.en}
                             </div>
@@ -672,10 +696,11 @@ export default function VocabularyPage({ overview: initial, locale }: { overview
         } else if (item.fmt === "letters") {
             body = (
                 <>
+                    <WordPic w={w} size="big" />
                     <div className="prompt" lang="en">
                         {w.en}
                     </div>
-                    <p className="prompt-sub">{t.session.lettersHelp}</p>
+                    <p className="prompt-sub">{item.extra ? t.session.lettersHelpExtra : t.session.lettersHelp}</p>
                     <div className="slots" lang="fr">
                         {item.art && <span className="art">{item.art}</span>}
                         {item.target!.map((c, k) => {
@@ -700,6 +725,7 @@ export default function VocabularyPage({ overview: initial, locale }: { overview
         } else if (item.fmt === "write") {
             body = (
                 <>
+                    <WordPic w={w} size="big" />
                     <div className="prompt" lang="en">
                         {w.en}
                     </div>
@@ -861,17 +887,12 @@ export default function VocabularyPage({ overview: initial, locale }: { overview
     };
 
     return (
-        <div className="fv" ref={topRef}>
-            <div className="fv-top">
-                <Link href="/fide/dashboard" className="link">
-                    ← {t.back}
-                </Link>
-                <h1>{t.pageTitle}</h1>
-            </div>
+        <div className={view==="home"?"fv fv-home":"fv"} ref={topRef}>
+            {view!=="home"&&<h1>{t.pageTitle}</h1>}
             {view === "session" && ses.current ? renderSession() : view === "result" && ses.current ? renderResult() : (
                 <>
                     {renderToday()}
-                    {renderFree()}
+                    <div id="fv-free" hidden={!freeOpen}>{freeOpen&&renderFree()}</div>
                     {renderThemes()}
                 </>
             )}
