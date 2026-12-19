@@ -66,11 +66,14 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
     // 3) /blog/post/[slug]
     // Tous les articles publiés appartenant à une catégorie de blog, y compris FIDE.
+    // Mêmes conditions que la page article (isReady + date de publication passée) : sinon 404.
     const blogPosts: { slug: string; updatedAt: string }[] = await client.fetch(
         `*[
         _type == "post"
         && defined(slug.current)
         && !(_id in path("drafts.**"))
+        && isReady == true
+        && dateTime(publishedAt) < dateTime(now())
         && count(categories[@ in $blogCats]) > 0
       ]{
         "slug": slug.current,
@@ -89,13 +92,17 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         }
     }
 
-    // 4) /courses/beginners/[slug] : catégorie "udemy_course_beginner"
+    // 4) Leçons des cours : seules les leçons en accès libre (isPreview).
+    // Les leçons payantes redirigent les visiteurs non connectés vers la page du cours,
+    // elles n'ont donc rien à faire dans le plan du site.
+    // /courses/beginners/[slug] : catégorie "udemy_course_beginner"
     const beginnerPosts: { slug: string; updatedAt: string }[] = await client.fetch(
         `*[
         _type == "post"
         && defined(slug.current)
         && !(_id in path("drafts.**"))
         && "udemy_course_beginner" in categories
+        && isPreview == true
       ]{
         "slug": slug.current,
         "updatedAt": coalesce(_updatedAt, _createdAt)
@@ -119,6 +126,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         && defined(slug.current)
         && !(_id in path("drafts.**"))
         && "udemy_course_intermediate" in categories
+        && isPreview == true
       ]{
         "slug": slug.current,
         "updatedAt": coalesce(_updatedAt, _createdAt)
@@ -142,6 +150,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         && defined(slug.current)
         && !(_id in path("drafts.**"))
         && "udemy_course_dialogs" in categories
+        && isPreview == true
       ]{
         "slug": slug.current,
         "updatedAt": coalesce(_updatedAt, _createdAt)
