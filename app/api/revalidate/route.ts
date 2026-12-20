@@ -1,6 +1,8 @@
 import { revalidatePath } from "next/cache";
-import { NextRequest, NextResponse } from "next/server";
+import { after, NextRequest, NextResponse } from "next/server";
 import { BLOGCATEGORIES } from "@/app/lib/constantes";
+import { client } from "@/app/lib/sanity.client";
+import { getPublicPathsForPost, getRemovedPathsForPost, submitToIndexNow } from "@/app/lib/seo/indexNow.mjs";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -72,6 +74,40 @@ function addPath(paths: Set<string>, path: string, options?: { withFr?: boolean 
     if (path.startsWith("/en") || path.startsWith("/fr")) return;
     paths.add(`/en${path}`);
     if (withFr) paths.add(`/fr${path}`);
+}
+
+const SITE = (process.env.NEXT_PUBLIC_SITE_URL || process.env.NEXT_PUBLIC_BASE_URL || "https://startfrenchnow.ch").replace(/\/$/, "");
+
+// IndexNow : prévient Bing & co. qu'une page publique a changé (ou a disparu).
+// Seulement depuis la production, pour que les Previews (base de test) n'envoient rien.
+async function notifyIndexNow(payload: SanityWebhookPayload) {
+    if (process.env.VERCEL_ENV !== "production") return;
+
+    const id = (payload._id ?? payload.document?._id)?.replace(/^drafts\./, "");
+    const type = payload._type ?? payload.document?._type;
+    if (type && type !== "post") return;
+
+    let paths: string[] = [];
+    const post = id
+        ? await client.fetch(
+              `*[_id == $id][0]{
+                  "slug": slug.current, categories, isReady, publishedAt, isPreview,
+                  "packages": *[_type == "productPackage" && references(^._id)].referenceKey
+              }`,
+              { id },
+          )
+        : null;
+
+    if (post) {
+        paths = getPublicPathsForPost(post);
+    } else {
+        // Post supprimé : on signale son ancienne adresse pour que les moteurs constatent la disparition.
+        paths = getRemovedPathsForPost({ slug: getSlug(payload), categories: getCategories(payload) });
+    }
+    if (!paths.length) return;
+
+    const results = await submitToIndexNow(paths.map((path) => `${SITE}${path}`), { siteUrl: SITE });
+    console.info("[indexnow]", JSON.stringify({ id, paths, results }));
 }
 
 export async function POST(request: NextRequest) {
@@ -158,6 +194,9 @@ export async function POST(request: NextRequest) {
         revalidatePath("/fr/blog/category/[slug]", "page");
         patterns.push("/blog/post/[slug]", "/fr/blog/post/[slug]", "/blog/category/[slug]", "/fr/blog/category/[slug]");
     }
+
+    // Après la réponse, pour ne pas ralentir le webhook ; une erreur ici ne doit rien casser.
+    after(() => notifyIndexNow(payload).catch((error) => console.error("[indexnow]", error)));
 
     return NextResponse.json({
         ok: true,

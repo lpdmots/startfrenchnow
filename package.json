@@ -16,7 +16,8 @@
         "replace:webflow-classes": "node scripts/style/replaceWebflowClassesWithTailwind.mjs",
         "migrate:mock-exam-task-ref": "node scripts/sanity/migrateMockExamAnswersTaskRef.mjs",
         "sync:mock-exam-tasks-dev-to-prod": "node scripts/sanity/syncMockExamTasksDevToProd.mjs",
-        "youtube:update-descriptions": "node scripts/youtube/updateChannelDescriptions.mjs"
+        "youtube:update-descriptions": "node scripts/youtube/updateChannelDescriptions.mjs",
+        "seo:indexnow": "node scripts/seo/indexnow-submit.mjs"
     },
     "dependencies": {
         "@anthropic-ai/sdk": "^1.23.0",
