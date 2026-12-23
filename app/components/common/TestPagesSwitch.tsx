@@ -16,6 +16,10 @@ const GROUPS = [
         name: "Pack FIDE",
         pages: { GPT: "/fide/pack-fide-codex", Fable: "/fide/pack-fide-fable", Opus: "/fide/pack-fide-opus" },
     },
+    {
+        name: "Examens blancs",
+        pages: { GPT: "/fide/mock-exams-codex", Fable: "/fide/mock-exams-fable", Opus: "/fide/mock-exams-opus" },
+    },
 ];
 
 export default function TestPagesSwitch() {

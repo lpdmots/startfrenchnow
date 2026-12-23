@@ -4,8 +4,8 @@
 .switch button:hover, .switch button:focus-visible, .switch[data-open] button { opacity: 1; }
 .switch b { font-weight: 600; }
 .panel { display: grid; gap: 4px; padding: 8px 8px 8px 14px; border-radius: 14px; background: #18181b; box-shadow: 0 6px 20px #0004; }
-.panel > div { display: grid; grid-template-columns: 74px repeat(3, 58px); align-items: center; }
-.panel span { color: #b9b9c0; }
+.panel > div { display: grid; grid-template-columns: 108px repeat(3, 56px); align-items: center; }
+.panel span { color: #b9b9c0; white-space: nowrap; }
 .panel a, .panel a:hover { display: grid; place-items: center; min-height: 36px; border-radius: 8px; color: #fff; text-decoration: none; }
 .panel a:hover { background: #34343a; }
 .panel a[aria-current] { background: #fff; color: #18181b; font-weight: 600; }
