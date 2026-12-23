@@ -1,0 +1,1313 @@
+/* Scoped to the comparison route, including its compact dashboard header. */
+body:has(.hc-home) .sfn-site-top {
+    background: var(--neutral-100);
+    padding: 0;
+    border-bottom: 1px solid var(--neutral-300);
+}
+body:has(.hc-home) .pt-2:has(> .sfn-site-top) {
+    padding: 0;
+}
+body:has(.hc-home) .sfn-site-top > div {
+    width: 92%;
+    max-width: 1220px;
+    padding: 0;
+}
+body:has(.hc-home) .sfn-site-top .nav {
+    padding: 13px 0;
+    box-shadow: none;
+    border: 0;
+    border-radius: 0;
+}
+body:has(.hc-home) .sfn-site-top .nav > a img {
+    height: 40px;
+}
+@media (min-width: 1260px) {
+    body:has(.hc-home) .sfn-site-top .nav > a:after {
+        content: "Start French Now";
+        margin-left: 8px;
+        font-size: 17px;
+        font-weight: 700;
+        letter-spacing: -0.05em;
+        color: var(--neutral-800);
+    }
+}
+.hc-home {
+    --paper: #faf9f6;
+    --ink: #101010;
+    --body: #444347;
+    --line: #dcdcd7;
+    --surface: #fff;
+    --yellow: #ffc531;
+    color: var(--ink);
+    background: var(--paper);
+    font-size: 16px;
+    line-height: 1.55;
+    padding-bottom: 94px;
+}
+[data-theme="dark"] .hc-home {
+    --ink: #faf9f6;
+    --paper: #19191c;
+    --body: #d1d1d3;
+    --line: #45454a;
+    --surface: #252529;
+}
+.hc-width {
+    width: min(92%, 1220px);
+    margin: auto;
+}
+.hc-home section {
+    padding: 0;
+    scroll-margin-top: 32px;
+}
+.hc-home :is(h1, h2, h3, p, ul) {
+    margin: 0;
+    color: inherit;
+}
+.hc-home :is(h1, h2, h3) {
+    font-weight: 700;
+    line-height: 1.15;
+    letter-spacing: -0.035em;
+    text-wrap: balance;
+}
+.hc-home h2 {
+    font-size: clamp(30px, 3vw, 42px);
+}
+.hc-home h3 {
+    font-size: clamp(21px, 2vw, 29px);
+}
+.hc-home p {
+    font-size: 17px;
+    line-height: 1.65;
+    color: var(--body);
+}
+.hc-home a {
+    color: inherit;
+    text-decoration: none;
+}
+.hc-home :where(button:not(.w-button, .card)) {
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+}
+.hc-home :is(svg, img) {
+    flex: none;
+}
+.hc-home :focus-visible {
+    outline: 3px solid #1972d8;
+    outline-offset: 4px;
+}
+.hc-home em {
+    font-weight: inherit;
+    font-style: normal;
+    color: inherit;
+    position: relative;
+    isolation: isolate;
+    white-space: nowrap;
+}
+.hc-home em:before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    left: -0.02em;
+    right: -0.035em;
+    height: 0.35em;
+    bottom: 0.18em;
+    border-radius: 4px;
+    background: var(--yellow);
+    transform: rotate(-1.75deg);
+}
+[data-theme="dark"] .hc-home em:before {
+    opacity: 0.64;
+}
+.hc-section {
+    margin-top: clamp(64px, 7vw, 100px);
+}
+.hc-pair,
+.hc-hero,
+.hc-contact,
+.hc-lesson,
+.hc-profile,
+.hc-faq,
+.hc-reviews {
+    display: grid;
+    align-items: center;
+    gap: 32px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.hc-pair {
+    align-items: stretch;
+}
+.hc-home .hc-hero {
+    grid-template-columns: 48% 52%;
+    gap: 0;
+    padding: clamp(40px, 3.55vw, 54px) 0 clamp(46px, 4vw, 64px);
+}
+.hc-country,
+.hc-label,
+.hc-proof,
+.hc-actions,
+.hc-advice,
+.hc-heading,
+.hc-more a,
+.hc-home .hc-btn,
+.hc-home .hc-link,
+.hc-home button.hc-compare {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+.hc-country,
+.hc-label {
+    font-size: 14px;
+    line-height: 1.45;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+}
+.hc-country i {
+    width: 24px;
+    height: 24px;
+    border-radius: 6px;
+    background:
+        linear-gradient(white, white) center / 15px 5px no-repeat,
+        linear-gradient(white, white) center / 5px 15px no-repeat,
+        #eb1c26;
+}
+.hc-country span {
+    width: 1px;
+    height: 16px;
+    background: #a5a4a0;
+    margin: 0 4px;
+}
+.hc-hero h1 {
+    font-size: clamp(44px, 5.12vw, 69px);
+    line-height: 1.08;
+    letter-spacing: -0.038em;
+    margin: 19px 0 22px;
+}
+.hc-hero h1 svg {
+    position: absolute;
+    top: 0.23em;
+    right: -0.69em;
+    width: 0.6em;
+    transform: rotate(6deg);
+}
+.hc-hero p {
+    max-width: min(95%, 515px);
+    font-size: clamp(17px, 1.42vw, 20px);
+    line-height: 1.57;
+    letter-spacing: -0.012em;
+}
+.hc-actions {
+    gap: 15px;
+    flex-wrap: wrap;
+    margin-top: 27px;
+}
+.hc-home .hc-btn,
+.hc-home button.hc-btn {
+    display: inline-flex;
+    justify-content: center;
+    gap: 13px;
+    width: fit-content;
+    min-height: 54px;
+    padding: 13px 23px;
+    font-size: 16px;
+    font-weight: 600;
+    line-height: 1.3;
+    border-radius: 13px;
+    border: 2px solid #111;
+    color: white;
+    background: #111;
+    transition:
+        transform 0.18s,
+        box-shadow 0.18s;
+}
+.hc-home .hc-outline,
+.hc-home button.hc-outline {
+    background: var(--surface);
+    color: var(--ink);
+    border-color: var(--ink);
+}
+.hc-btn span {
+    display: flex;
+}
+.hc-home .hc-btn:hover,
+.hc-home button.hc-btn:hover {
+    transform: translate(-2px, -2px);
+    box-shadow: 4px 4px 0 var(--yellow);
+}
+[data-theme="dark"] .hc-hero .hc-btn:first-child,
+[data-theme="dark"] .hc-profile .hc-btn {
+    background: var(--yellow);
+    color: black;
+    border-color: var(--yellow);
+}
+.hc-proof {
+    margin-top: 30px;
+    font-size: 14px;
+    letter-spacing: -0.01em;
+    line-height: 1.4;
+    gap: 12px;
+    width: fit-content;
+}
+.hc-proof span:first-child {
+    display: flex;
+}
+.hc-proof img {
+    border-radius: 50%;
+    border: 2px solid var(--paper);
+    width: 38px;
+    height: 38px;
+    object-fit: cover;
+}
+.hc-proof img + img {
+    margin-left: -11px;
+}
+.hc-proof img:nth-child(3) {
+    object-position: 50% 22%;
+}
+.hc-proof i {
+    height: 16px;
+    border-left: 1px solid #aaa;
+}
+.hc-proof:hover b {
+    text-decoration: underline 3px var(--yellow);
+    text-underline-offset: 3px;
+}
+.hc-scene {
+    width: 100%;
+    height: auto;
+}
+.hc-heading {
+    justify-content: space-between;
+    margin-bottom: 26px;
+    gap: 16px;
+    flex-wrap: wrap;
+}
+.hc-heading h2 {
+    font-size: clamp(30px, 2.7vw, 38px);
+}
+.hc-home button.hc-compare,
+.hc-home .hc-link,
+.hc-home button.hc-link {
+    display: inline-flex;
+    gap: 8px;
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 1.6;
+    min-height: 44px;
+}
+.hc-home button.hc-compare:hover,
+.hc-home .hc-link,
+.hc-home button.hc-link,
+.hc-faq p a {
+    text-decoration: underline;
+    text-underline-offset: 5px;
+    text-decoration-color: var(--yellow);
+    text-decoration-thickness: 3px;
+}
+.hc-home .hc-link:hover,
+.hc-home button.hc-link:hover {
+    text-decoration-color: currentColor;
+}
+.hc-pack,
+.hc-more a,
+.hc-lesson > div:first-child,
+.hc-reviews > div:first-child {
+    color: #101010;
+    --body: #29282b;
+    --ink: #101010;
+    border-radius: 26px;
+}
+.hc-pack {
+    background: #e8e4ff;
+    padding: clamp(24px, 2.5vw, 36px);
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    border: 2px solid #111;
+}
+.hc-pack:nth-child(2) {
+    background: var(--yellow);
+    box-shadow: 6px 6px 0 #111;
+}
+.hc-pack-top {
+    position: relative;
+    padding-bottom: 24px;
+}
+.hc-label {
+    text-transform: uppercase;
+    letter-spacing: 0.075em;
+    font-size: 13px;
+    font-weight: 700;
+    gap: 8px;
+}
+.hc-pack-top img {
+    position: absolute;
+    right: -2%;
+    top: -6%;
+    width: 40%;
+    height: 104%;
+    object-fit: contain;
+    object-position: center right;
+    transition: transform 0.26s;
+}
+.hc-pack:first-child img {
+    right: 1%;
+}
+.hc-pack:hover img {
+    transform: translateY(-4px) rotate(1deg);
+}
+.hc-pack h3 {
+    font-size: clamp(27px, 2.65vw, 38px);
+    margin: 14px 0 6px;
+}
+.hc-price {
+    font-size: clamp(32px, 3.3vw, 48px);
+    font-weight: 700;
+    line-height: 1.2;
+    letter-spacing: -0.055em;
+}
+.hc-price span {
+    font-size: 0.54em;
+    letter-spacing: -0.04em;
+}
+.hc-pack p {
+    border-top: 1px solid #1114;
+    padding-top: 20px;
+    line-height: 1.52;
+    font-size: 17px;
+    font-weight: 500;
+    max-width: 100%;
+}
+.hc-pack ul {
+    padding: 0;
+    list-style: none;
+    display: grid;
+    gap: 10px;
+    margin: 18px 0 26px;
+}
+.hc-pack li {
+    display: flex;
+    gap: 11px;
+    align-items: baseline;
+    font-size: 15px;
+    line-height: 1.5;
+}
+.hc-pack li svg {
+    align-self: start;
+    margin-top: 2px;
+}
+.hc-pack .hc-btn {
+    margin-top: auto;
+    min-height: 49px;
+    font-size: 15px;
+}
+.hc-pack:first-child .hc-btn {
+    background: white;
+    color: black;
+}
+.hc-pack:last-child .hc-btn:hover {
+    box-shadow: 4px 4px 0 white;
+}
+.hc-more {
+    margin-top: 28px;
+}
+.hc-more a {
+    background: #d6f5eb;
+    gap: 18px;
+    padding: 18px 5%;
+    border-radius: 20px;
+}
+.hc-more a + a {
+    background: #deefff;
+}
+.hc-more a > img {
+    width: 21%;
+    height: 92px;
+    object-fit: contain;
+}
+.hc-more h3 {
+    font-size: 22px;
+    letter-spacing: -0.035em;
+}
+.hc-more p {
+    font-size: 14px;
+    margin-top: 5px;
+    line-height: 1.45;
+}
+.hc-more span,
+.hc-close,
+.hc-rita span {
+    margin-left: auto;
+    background: white;
+    color: #111;
+    flex: none;
+    border: 1.5px solid #111;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+}
+.hc-more a:hover span,
+.hc-home button.hc-close:hover,
+.hc-rita:hover span {
+    background: #111;
+    color: white;
+}
+.hc-advice {
+    justify-content: center;
+    margin-top: 26px;
+    flex-wrap: wrap;
+    font-size: 15px;
+}
+
+/* Method and lesson */
+.hc-intro {
+    gap: 7%;
+}
+.hc-intro p,
+.hc-profile p,
+.hc-contact p {
+    margin: 18px 0;
+}
+.hc-intro .hc-actions {
+    margin-top: 0;
+    gap: 24px;
+}
+.hc-intro > div + div em:before,
+.hc-reviews em:before {
+    background: #60ddbd;
+}
+.hc-lesson {
+    margin-top: 36px;
+    border-radius: 26px;
+    overflow: hidden;
+    border: 2px solid #111;
+    grid-template-columns: 35% minmax(0, 1fr);
+    background: var(--surface);
+    align-items: stretch;
+    gap: 0;
+}
+.hc-lesson > div:first-child {
+    padding: 32px 20px 16px;
+    text-align: center;
+    background: #ffdedc;
+    border-radius: 0;
+}
+.hc-lesson .hc-label {
+    justify-content: center;
+}
+.hc-lesson h3 {
+    margin: 6px 0 18px;
+    font-size: 34px;
+}
+.hc-lesson img {
+    display: block;
+    width: 90%;
+    height: 220px;
+    object-fit: contain;
+    margin: auto;
+}
+.hc-lesson > div + div {
+    padding: 30px 7%;
+}
+.hc-lesson [role="group"],
+.hc-options {
+    display: flex;
+    align-items: stretch;
+    gap: 24px;
+}
+.hc-lesson [role="group"] {
+    border-bottom: 1px solid var(--line);
+    margin-bottom: 26px;
+}
+.hc-lesson [role="group"] button {
+    border-bottom: 4px solid transparent;
+    padding: 8px 0;
+    font-size: 15px;
+    line-height: 1.45;
+}
+.hc-lesson [role="group"] button[aria-pressed="true"] {
+    border-color: var(--yellow);
+    font-weight: 700;
+}
+.hc-lesson :is(strong, p.hc-answer) {
+    display: block;
+    font-size: 20px;
+    line-height: 1.5;
+    margin: 12px 0 18px;
+    letter-spacing: -0.02em;
+    color: var(--ink);
+    font-weight: 600;
+}
+.hc-options {
+    gap: 12px;
+    flex-wrap: wrap;
+}
+.hc-options button {
+    border-radius: 11px;
+    padding: 8px 18px;
+    min-height: 44px;
+    background: var(--paper);
+    border: 1.5px solid var(--ink);
+}
+.hc-options button:is(:hover, [aria-pressed="true"]) {
+    background: var(--yellow);
+    color: #111;
+    border-color: #111;
+}
+.hc-lesson [role="status"] {
+    min-height: 24px;
+    margin-top: 12px;
+    font-size: 15px;
+}
+/* Teacher and student stories */
+.hc-profile {
+    grid-template-columns: 32% auto;
+    gap: 8%;
+    width: 90%;
+    margin: auto;
+}
+.hc-profile > img {
+    width: 100%;
+    border-radius: 50%;
+    border: 2px solid #101010;
+    box-shadow: -6px 6px 0 #111;
+}
+.hc-profile .hc-btn {
+    margin-top: 6px;
+}
+.hc-social {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    margin-top: 48px;
+    border-block: 1px solid var(--line);
+}
+.hc-social a {
+    display: flex;
+    gap: 13px;
+    align-items: center;
+    justify-content: center;
+    padding: 24px 0;
+    font-size: 15px;
+}
+.hc-social b {
+    margin-right: 4px;
+    font-size: 19px;
+}
+.hc-social a:hover svg:last-child {
+    transform: translate(2px, -2px);
+}
+.hc-social a:nth-child(odd) svg:first-child {
+    color: #e9324f;
+}
+.hc-reviews {
+    margin-top: 32px;
+    gap: 5%;
+}
+.hc-reviews > div:first-child {
+    display: flex;
+    align-items: center;
+    gap: 6%;
+    padding: 5%;
+    background: #d6f5eb;
+}
+.hc-reviews h3 {
+    margin: 14px 0;
+}
+.hc-reviews p {
+    font-size: 16px;
+    margin-bottom: 16px;
+}
+.hc-home button.hc-rita {
+    width: 35%;
+    position: relative;
+    flex: none;
+    border-radius: 18px;
+    overflow: hidden;
+    border: 2px solid #111;
+}
+.hc-rita img {
+    width: 100%;
+}
+.hc-rita span {
+    position: absolute;
+    inset: 0;
+    margin: auto;
+    width: 55px;
+    height: 55px;
+}
+.hc-home details {
+    border-bottom: 1px solid var(--line);
+}
+.hc-home details:first-child {
+    border-top: 2px solid var(--ink);
+}
+.hc-home summary {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding: 19px 0;
+    cursor: pointer;
+    font-size: 17px;
+    font-weight: 600;
+    line-height: 1.5;
+}
+.hc-home summary::-webkit-details-marker {
+    display: none;
+}
+.hc-home details[open] summary svg {
+    transform: rotate(180deg);
+}
+.hc-reviews summary span {
+    font-size: 13px;
+    color: var(--body);
+}
+.hc-reviews summary strong {
+    display: block;
+    font-size: 17px;
+    color: var(--ink);
+    margin-top: 4px;
+}
+.hc-home .hc-contact {
+    padding: 48px 4%;
+    gap: 5%;
+    grid-template-columns: 35% minmax(0, 1fr);
+    background: #111;
+    color: white;
+    border-radius: 26px;
+}
+.hc-contact p {
+    color: #e4e4e4;
+    margin-bottom: 24px;
+}
+.hc-contact em:before {
+    background: #5c42fb;
+}
+.hc-contact .btn-secondary {
+    font-size: 16px;
+    padding: 15px 20px;
+}
+.hc-contact form,
+.hc-contact form > div.grid {
+    gap: 14px;
+}
+.hc-contact form h3 {
+    font-size: 20px;
+    font-weight: 600;
+    text-align: center;
+}
+.hc-contact form .card {
+    padding: 12px;
+    border: 1px solid var(--line);
+    font-size: 14px;
+    box-shadow: none;
+    background: var(--surface);
+    color: var(--ink);
+}
+.hc-contact textarea {
+    min-height: 106px;
+}
+.hc-contact .input {
+    font-size: 15px;
+    border-radius: 14px;
+    min-height: 60px;
+    height: 60px;
+}
+.hc-contact .inside-input {
+    font-size: 15px;
+    min-height: 48px;
+    padding: 12px;
+}
+.hc-resources {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr));
+    gap: 26px;
+}
+.hc-resources img {
+    width: 100%;
+    object-fit: cover;
+    aspect-ratio: 16/9;
+    border-radius: 16px;
+    border: 1px solid var(--line);
+    transition: transform 0.2s;
+}
+.hc-resources .hc-guide img {
+    object-fit: contain;
+    background: #e1f1ff;
+    padding: 12px;
+}
+.hc-resources a:hover img {
+    transform: translateY(-4px);
+}
+.hc-resources h3 {
+    margin-top: 16px;
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    font-size: 19px;
+    line-height: 1.4;
+    letter-spacing: -0.02em;
+}
+.hc-faq {
+    align-items: start;
+    grid-template-columns: 35% minmax(0, 1fr);
+}
+.hc-faq p {
+    margin-bottom: 22px;
+    font-size: 16px;
+}
+.hc-faq em:before {
+    background: #b4a3ff;
+}
+/* Native dialogs */
+body:has(.hc-dialog[open]) {
+    overflow: hidden;
+}
+.hc-dialog {
+    margin: auto;
+    padding: 0;
+    position: fixed;
+    max-width: 94vw;
+    max-height: 90dvh;
+    border: 0;
+    border-radius: 22px;
+    background: var(--surface);
+    color: var(--ink);
+    overscroll-behavior: contain;
+}
+.hc-dialog::backdrop {
+    background: #060611b8;
+}
+.hc-video {
+    background: #0b0b0b;
+}
+.hc-video video {
+    width: min(94vw, 1040px, 152dvh);
+    aspect-ratio: 16/9;
+    display: block;
+}
+.hc-video .hc-portrait {
+    width: min(94vw, 48dvh);
+    aspect-ratio: 9/16;
+}
+.hc-home button.hc-close {
+    position: absolute;
+    z-index: 1;
+    right: 13px;
+    top: 13px;
+    color: #111;
+}
+.hc-table {
+    padding: 38px;
+    width: min(94vw, 680px);
+    text-align: left;
+}
+.hc-table h3 {
+    padding-right: 36px;
+}
+.hc-table table {
+    width: 100%;
+    margin: 24px 0 16px;
+    border-collapse: collapse;
+    font-size: 15px;
+    color: var(--ink);
+}
+.hc-table :is(td, th) {
+    padding: 12px 6px;
+    text-align: center;
+    border-bottom: 1px solid var(--line);
+}
+.hc-table th:first-child {
+    text-align: left;
+}
+.hc-table tbody th {
+    font-weight: 500;
+}
+.hc-table table svg {
+    margin: auto;
+    width: 19px;
+}
+.hc-table thead th:nth-child(2) {
+    background: #e8e4ff;
+    color: #111;
+}
+.hc-table thead th:nth-child(3) {
+    background: var(--yellow);
+    color: #111;
+}
+.hc-table p {
+    font-size: 15px;
+    margin-bottom: 6px;
+}
+
+@media (min-width: 761px) {
+    .hc-pack p {
+        min-height: calc(3.04em + 21px);
+    }
+}
+@media (min-width: 1101px) and (max-height: 820px) {
+    .hc-home .hc-hero {
+        padding: 32px 0 38px;
+    }
+    .hc-hero h1 {
+        font-size: 62px;
+        margin: 15px 0 18px;
+    }
+    .hc-hero p {
+        font-size: 18px;
+    }
+    .hc-hero .hc-actions,
+    .hc-proof {
+        margin-top: 22px;
+    }
+    .hc-heading {
+        margin-bottom: 20px;
+    }
+    .hc-pack {
+        padding-top: 27px;
+    }
+}
+@media (max-width: 1100px) {
+    .hc-pair {
+        gap: 22px;
+    }
+    .hc-pack-top img {
+        width: 36%;
+    }
+    .hc-hero .hc-btn,
+    .hc-hero button.hc-btn {
+        font-size: 15px;
+        min-height: 50px;
+        padding: 12px 18px;
+        gap: 9px;
+    }
+    .hc-proof {
+        font-size: 13px;
+        gap: 8px;
+    }
+    .hc-proof img {
+        width: 34px;
+        height: 34px;
+    }
+    .hc-home .hc-contact {
+        grid-template-columns: 1fr;
+        padding: 40px 6%;
+        gap: 30px;
+    }
+    .hc-contact > div:first-child {
+        text-align: center;
+    }
+    .hc-contact p {
+        max-width: 600px;
+        margin-inline: auto;
+    }
+    .hc-contact .btn-secondary {
+        margin: auto;
+    }
+    .hc-reviews > div:first-child {
+        padding: 24px;
+        gap: 16px;
+    }
+    .hc-reviews h3 {
+        font-size: 23px;
+    }
+    .hc-social a {
+        gap: 8px;
+    }
+}
+@media (min-width: 761px) and (max-width: 960px) {
+    .hc-hero h1 {
+        font-size: 4.95vw;
+    }
+    .hc-hero p {
+        font-size: 16px;
+    }
+    .hc-hero .hc-actions {
+        gap: 9px;
+    }
+    .hc-hero .hc-btn,
+    .hc-hero button.hc-btn {
+        font-size: 14px;
+        padding: 12px;
+        gap: 7px;
+    }
+    .hc-proof span:not(:first-child) b {
+        display: block;
+    }
+    .hc-pack {
+        padding: 22px;
+    }
+    .hc-pack-top img {
+        width: 32%;
+        top: 5%;
+    }
+    .hc-pack h3 {
+        font-size: 2.85vw;
+    }
+    .hc-label {
+        font-size: 11px;
+        gap: 5px;
+        letter-spacing: 0.04em;
+    }
+    .hc-more a {
+        gap: 12px;
+    }
+    .hc-more h3 {
+        font-size: 18px;
+    }
+    .hc-more a > img {
+        width: 22%;
+        height: 72px;
+    }
+    .hc-reviews {
+        grid-template-columns: 1fr;
+        gap: 20px;
+    }
+    .hc-home button.hc-rita {
+        width: 20%;
+    }
+    .hc-lesson > div + div {
+        padding-inline: 5%;
+    }
+    .hc-lesson [role="group"] button {
+        font-size: 14px;
+    }
+    .hc-social a {
+        font-size: 13px;
+    }
+    .hc-social b {
+        display: block;
+    }
+    .hc-profile {
+        width: 100%;
+        gap: 6%;
+    }
+}
+@media (max-width: 760px) {
+    body:has(.hc-home) .sfn-site-top .nav {
+        padding: 8px 0;
+    }
+    .hc-width {
+        width: calc(100% - 36px);
+        max-width: 560px;
+    }
+    .hc-home {
+        padding-bottom: 60px;
+    }
+    .hc-home :is(.hc-hero, .hc-pair, .hc-lesson, .hc-profile, .hc-faq, .hc-reviews, .hc-resources) {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 22px;
+    }
+    .hc-home .hc-hero {
+        padding: 34px 0 42px;
+        gap: 26px;
+    }
+    .hc-country {
+        font-size: 13px;
+        gap: 8px;
+    }
+    .hc-country i {
+        width: 21px;
+        height: 21px;
+    }
+    .hc-hero h1 {
+        font-size: clamp(33px, 10.4vw, 56px);
+        margin: 14px 0 16px;
+    }
+    .hc-home p {
+        font-size: 16px;
+        line-height: 1.55;
+    }
+    .hc-hero p {
+        max-width: 100%;
+    }
+    .hc-actions {
+        gap: 10px;
+        margin-top: 21px;
+    }
+    .hc-hero .hc-btn,
+    .hc-hero button.hc-btn {
+        font-size: 14px;
+        min-height: 48px;
+        flex: 1;
+        padding: 12px 5px;
+        gap: 8px;
+    }
+    .hc-proof {
+        margin-top: 20px;
+        font-size: 12px;
+        gap: 8px;
+    }
+    .hc-proof img {
+        height: 30px;
+        width: 30px;
+    }
+    .hc-proof img + img {
+        margin-left: -10px;
+    }
+    .hc-scene {
+        max-width: 450px;
+        margin-inline: auto;
+    }
+    .hc-home h2,
+    .hc-heading h2 {
+        font-size: clamp(26px, 6.8vw, 33px);
+    }
+    .hc-heading {
+        margin-bottom: 16px;
+        gap: 4px;
+    }
+    .hc-home button.hc-compare {
+        font-size: 14px;
+        min-height: 44px;
+    }
+    .hc-pack {
+        border-radius: 20px;
+        padding: 22px;
+    }
+    .hc-pack:nth-child(2) {
+        box-shadow: 4px 4px 0 #111;
+    }
+    .hc-label {
+        font-size: 11px;
+        gap: 6px;
+        letter-spacing: 0.045em;
+    }
+    .hc-pack-top {
+        padding-bottom: 20px;
+    }
+    .hc-pack-top img {
+        right: -2%;
+        width: 35%;
+        top: 2%;
+    }
+    .hc-pack:first-child img {
+        right: 0;
+    }
+    .hc-pack h3 {
+        font-size: clamp(21px, 6.1vw, 30px);
+        margin: 12px 0 5px;
+    }
+    .hc-pack p {
+        font-size: 15px;
+        padding-top: 16px;
+    }
+    .hc-pack ul {
+        margin: 16px 0 20px;
+    }
+    .hc-pack li {
+        font-size: 14px;
+    }
+    .hc-pack .hc-btn {
+        width: 100%;
+        padding-inline: 10px;
+    }
+    .hc-home .hc-more {
+        gap: 14px;
+        margin-top: 24px;
+    }
+    .hc-more a {
+        gap: 12px;
+        padding: 14px;
+    }
+    .hc-more a > img {
+        height: 68px;
+        width: 23%;
+    }
+    .hc-more h3 {
+        font-size: 18px;
+    }
+    .hc-more p {
+        font-size: 13px;
+        line-height: 1.4;
+    }
+    .hc-more span {
+        width: 35px;
+        height: 35px;
+    }
+    .hc-more svg {
+        width: 18px;
+    }
+    .hc-advice {
+        gap: 2px 8px;
+    }
+    .hc-home .hc-link {
+        font-size: 14px;
+    }
+    .hc-home .hc-intro {
+        gap: 38px;
+    }
+    .hc-intro .hc-actions {
+        gap: 12px;
+    }
+    .hc-intro p {
+        margin: 12px 0;
+    }
+    .hc-home .hc-lesson {
+        margin-top: 24px;
+        gap: 0;
+        border-radius: 20px;
+    }
+    .hc-lesson > div:first-child {
+        position: relative;
+        text-align: left;
+        padding: 30px 6%;
+    }
+    .hc-lesson .hc-label {
+        justify-content: start;
+    }
+    .hc-lesson h3 {
+        font-size: 24px;
+        margin: 6px 0 0;
+    }
+    .hc-lesson img {
+        position: absolute;
+        height: 92%;
+        right: 5%;
+        top: 4%;
+        width: 33%;
+    }
+    .hc-lesson > div + div {
+        padding: 14px 6% 20px;
+    }
+    .hc-lesson [role="group"] {
+        gap: 14px;
+        margin-bottom: 16px;
+        justify-content: space-between;
+    }
+    .hc-lesson [role="group"] button {
+        font-size: 13px;
+    }
+    .hc-lesson :is(strong, p.hc-answer) {
+        font-size: 17px;
+    }
+    .hc-options {
+        gap: 6px;
+    }
+    .hc-options button {
+        font-size: 14px;
+        flex: 1;
+        padding: 8px 5px;
+    }
+    .hc-lesson [role="status"] {
+        font-size: 14px;
+    }
+    .hc-profile {
+        width: 100%;
+    }
+    .hc-profile img {
+        width: 55%;
+        margin: auto;
+    }
+    .hc-social {
+        grid-template-columns: 1fr 1fr;
+        margin-top: 30px;
+    }
+    .hc-social a {
+        font-size: 13px;
+        gap: 8px;
+        padding: 14px 0;
+    }
+    .hc-social b {
+        display: block;
+        font-size: 17px;
+    }
+    .hc-reviews > div:first-child {
+        padding: 20px 16px;
+    }
+    .hc-reviews h3 {
+        font-size: 20px;
+        margin: 8px 0;
+    }
+    .hc-reviews p,
+    .hc-reviews b {
+        font-size: 14px;
+    }
+    .hc-reviews summary strong,
+    .hc-faq summary {
+        font-size: 16px;
+    }
+    .hc-home .hc-contact {
+        padding: 30px 16px;
+        gap: 26px;
+    }
+    .hc-contact form > div.grid {
+        gap: 10px;
+    }
+    .hc-contact form h3 {
+        font-size: 17px;
+    }
+    .hc-contact .input {
+        margin: 0;
+        padding: 14px;
+        min-height: 48px;
+        height: auto;
+    }
+    .hc-contact .inside-input {
+        position: static;
+        transform: none;
+        width: 100%;
+        background: var(--yellow);
+        color: #111;
+        margin-top: 12px;
+    }
+    .hc-resources h3 {
+        font-size: 17px;
+        margin-top: 10px;
+    }
+    .hc-table {
+        padding: 26px 13px 15px;
+    }
+    .hc-table table {
+        font-size: 12px;
+    }
+    .hc-table :is(td, th) {
+        padding: 9px 4px;
+    }
+    .hc-table p {
+        font-size: 14px;
+    }
+}
+@media (max-width: 410px) {
+    .hc-proof span:not(:first-child) b {
+        display: block;
+    }
+    .hc-proof {
+        gap: 10px;
+    }
+    .hc-pack {
+        padding: 19px 16px;
+    }
+    .hc-pack-top img {
+        width: 32%;
+        top: 7%;
+    }
+    .hc-label {
+        font-size: 10px;
+    }
+    .hc-hero .hc-btn,
+    .hc-hero button.hc-btn {
+        font-size: 13px;
+        gap: 5px;
+    }
+}
+@media (max-width: 360px) {
+    .hc-proof img:nth-child(n + 3) {
+        display: none;
+    }
+    .hc-proof {
+        gap: 7px;
+    }
+    .hc-pack h3 {
+        font-size: 20px;
+    }
+}
+@media (prefers-reduced-motion: reduce) {
+    .hc-home * {
+        transition: none !important;
+        animation: none !important;
+    }
+}

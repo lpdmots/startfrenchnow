@@ -1,0 +1,14 @@
+/*! purgecss start ignore */
+.switch { position: fixed; z-index: 40; right: 12px; bottom: 12px; display: grid; justify-items: end; gap: 6px; font-size: 13px; line-height: 1.2; color: #fff; }
+.switch button { min-height: 32px; padding: 6px 12px; border: 0; border-radius: 999px; background: #18181b; color: inherit; font: inherit; opacity: .45; cursor: pointer; transition: opacity .16s; }
+.switch button:hover, .switch button:focus-visible, .switch[data-open] button { opacity: 1; }
+.switch b { font-weight: 600; }
+.panel { display: grid; gap: 4px; padding: 8px 8px 8px 14px; border-radius: 14px; background: #18181b; box-shadow: 0 6px 20px #0004; }
+.panel > div { display: grid; grid-template-columns: 74px repeat(3, 58px); align-items: center; }
+.panel span { color: #b9b9c0; }
+.panel a, .panel a:hover { display: grid; place-items: center; min-height: 36px; border-radius: 8px; color: #fff; text-decoration: none; }
+.panel a:hover { background: #34343a; }
+.panel a[aria-current] { background: #fff; color: #18181b; font-weight: 600; }
+.switch :focus-visible { outline: 2px solid #a9d6ff; outline-offset: 2px; }
+@media print { .switch { display: none; } }
+/*! purgecss end ignore */
