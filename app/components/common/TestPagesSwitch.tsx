@@ -20,6 +20,10 @@ const GROUPS = [
         name: "Examens blancs",
         pages: { GPT: "/fide/mock-exams-codex", Fable: "/fide/mock-exams-fable", Opus: "/fide/mock-exams-opus" },
     },
+    {
+        name: "Cours privés",
+        pages: { GPT: "/fide/private-courses-codex", Fable: "/fide/private-courses-fable", Opus: "/fide/private-courses-opus" },
+    },
 ];
 
 export default function TestPagesSwitch() {

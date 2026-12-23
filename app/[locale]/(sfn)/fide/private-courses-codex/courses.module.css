@@ -1,0 +1,1488 @@
+/* Compact dashboard masthead, scoped to this preview. */
+:global(body):has(.page) :global(.sfn-site-top) {
+    background: var(--neutral-100);
+    padding: 0 0 7px;
+    border-bottom: 1px solid var(--neutral-300);
+}
+:global(body):has(.page) :global(.sfn-site-top) > div {
+    max-width: 1220px;
+    width: 92%;
+    padding: 0;
+}
+:global(body):has(.page) :global(.sfn-site-top .nav) {
+    border: 0;
+    box-shadow: none;
+    padding: 6px 0;
+    border-radius: 0;
+}
+:global(body):has(.page) :global(.sfn-site-top .nav) > a > img {
+    height: 38px;
+}
+@media (min-width: 1200px) {
+    :global(body):has(.page) :global(.sfn-site-top .nav) > a:after {
+        content: "Start French Now";
+        margin-left: 7px;
+        letter-spacing: -0.05em;
+        font-weight: 700;
+        font-size: 17px;
+        color: var(--neutral-800);
+    }
+}
+.page {
+    --paper: #faf9f6;
+    --surface: white;
+    --ink: #101010;
+    --muted: #515258;
+    --line: #d8d8d5;
+    --blue: #158ffd;
+    --wash: #e0f1ff;
+    --yellow: #ffc531;
+    background: var(--paper);
+    color: var(--ink);
+    font-size: 16px;
+    line-height: 1.55;
+}
+:global([data-theme="dark"]) .page {
+    --paper: #19191c;
+    --surface: #28282d;
+    --ink: #faf9f6;
+    --muted: #c8c8cf;
+    --line: #47474c;
+    --wash: #24394f;
+}
+.page :is(h1, h2, h3, p, a, ul, button, table, th, td, section) {
+    margin: 0;
+    padding: 0;
+    color: inherit;
+    line-height: inherit;
+    font-size: inherit;
+}
+.page a {
+    text-decoration: none;
+}
+.page :is(h1, h2, h3) {
+    font-weight: 700;
+    letter-spacing: -0.04em;
+    text-wrap: balance;
+    line-height: 1.13;
+}
+.page h2 {
+    font-size: clamp(34px, 3.55vw, 48px);
+}
+.page h3 {
+    font-size: 20px;
+    letter-spacing: -0.025em;
+    line-height: 1.3;
+}
+.page :is(h1, h2) em {
+    position: relative;
+    isolation: isolate;
+    font-style: normal;
+    white-space: nowrap;
+}
+.page :is(h1, h2) em:before {
+    content: "";
+    position: absolute;
+    inset: auto -1% 0.12em;
+    height: 0.33em;
+    background: var(--blue);
+    z-index: -1;
+    transform: rotate(-1.7deg);
+    border-radius: 3px;
+}
+.page p {
+    color: var(--muted);
+}
+.page svg {
+    flex-shrink: 0;
+}
+.page ul {
+    list-style: none;
+}
+.page :is(button, summary) {
+    cursor: pointer;
+}
+.page :is(a, button) {
+    transition:
+        background 0.16s,
+        color 0.16s,
+        transform 0.16s;
+}
+.page :focus-visible {
+    outline: 3px solid #146aca;
+    outline-offset: 4px;
+}
+.page :is(section, [id]) {
+    scroll-margin-top: 32px;
+}
+.wrap {
+    width: min(1220px, 92%);
+    margin: auto;
+    padding: clamp(24px, 2.4vw, 36px) 0 100px;
+}
+.page .primary,
+.page .appointment button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    padding: 14px 21px;
+    min-height: 54px;
+    font-weight: 600;
+    letter-spacing: -0.018em;
+    border-radius: 12px;
+    color: #fff;
+    background: #101010;
+    border: 1.7px solid #101010;
+    line-height: 1.3;
+    font-size: 16px;
+    box-shadow: none;
+    text-align: center;
+}
+.page .primary:hover {
+    color: #111;
+    background: var(--yellow);
+    transform: translateY(-2px);
+}
+.page .under {
+    font-weight: 600;
+    font-size: 15px;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    text-decoration: underline;
+    text-decoration-thickness: 3px;
+    text-decoration-color: var(--blue);
+    text-underline-offset: 5px;
+}
+.page .under:hover {
+    text-decoration-color: currentColor;
+}
+.page .hero {
+    background: #c2e7ff;
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    border: 2px solid #101010;
+    box-shadow: 6px 6px 0 #101010;
+    border-radius: 28px;
+    color: #101010;
+    min-height: clamp(460px, 40vw, 540px);
+    display: flex;
+    align-items: center;
+}
+.scene {
+    position: absolute;
+    height: 100%;
+    width: 65%;
+    inset: 0 0 0 auto;
+    z-index: -1;
+    object-fit: cover;
+    object-position: 58% center;
+    mask-image: linear-gradient(to right, transparent, #000 24%);
+}
+.intro {
+    padding: 4.15% 0 4.15% 4.35%;
+    width: 53%;
+}
+.meta,
+.results,
+.actions,
+.clip,
+.clip span,
+.step > span,
+.person,
+.profile,
+.band,
+.dialog header,
+.task header,
+.task header span,
+.task header div,
+.page summary,
+.gallery nav,
+.hourRow,
+.hourRow > div,
+.offer > div,
+.tiers button,
+.next > div > a {
+    display: flex;
+    align-items: center;
+}
+.page .meta,
+.page .results {
+    gap: 10px;
+    font-size: 15px;
+    font-weight: 600;
+}
+.page :is(.meta, .results) i {
+    width: 4px;
+    height: 4px;
+    background: currentColor;
+    border-radius: 50%;
+    margin: 0 3px;
+}
+.page h1 {
+    font-size: clamp(46px, 4.87vw, 65px);
+    line-height: 1.065;
+    letter-spacing: -0.052em;
+    margin: 22px 0;
+    text-wrap: initial;
+}
+.page h1 em:before {
+    background: var(--yellow);
+    left: -3%;
+    right: -4%;
+    bottom: 0.11em;
+}
+.intro > p {
+    font-size: clamp(16px, 1.34vw, 18px);
+    line-height: 1.6;
+    color: #202936;
+    max-width: min(86%, 465px);
+}
+.actions {
+    gap: 12px;
+    margin: 30px 0 26px;
+}
+.page .appointment {
+    width: auto;
+}
+.page .appointment button {
+    background: white;
+    color: #101010;
+    gap: 8px;
+}
+.page .appointment button > div {
+    display: none;
+}
+.page .appointment button svg {
+    margin: 0;
+}
+.page .appointment button:hover {
+    background: #fff5da;
+    transform: translateY(-2px);
+}
+.page .results {
+    font-size: 14px;
+    font-weight: 400;
+    width: fit-content;
+    gap: 7px;
+}
+.page .results:hover {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+}
+.page .clip {
+    position: absolute;
+    bottom: 5%;
+    right: 2.5%;
+    background: #fff;
+    border: 2px solid #111;
+    box-shadow: 3px 3px #111;
+    border-radius: 99px;
+    gap: 10px;
+    font-weight: 600;
+    font-size: 14px;
+    padding: 7px 17px 7px 8px;
+    line-height: 1.2;
+}
+.clip span {
+    justify-content: center;
+    background: var(--yellow);
+    border-radius: 50%;
+    height: 34px;
+    width: 34px;
+    padding-left: 2px;
+}
+.page .clip:hover {
+    transform: translateY(-3px);
+    background: #fff4d2;
+}
+.page .benefits {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    margin: 52px auto 0;
+    padding-bottom: 48px;
+    border-bottom: 1px solid var(--line);
+}
+.benefits li {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    padding: 0 6%;
+    margin: 0;
+    border-left: 1px solid var(--line);
+}
+.benefits li:first-child {
+    padding-left: 0;
+    border: 0;
+}
+.benefits li:last-child {
+    padding-right: 0;
+}
+.benefits i {
+    flex: none;
+    width: clamp(46px, 4.4vw, 62px);
+    margin-top: 4px;
+    aspect-ratio: 1;
+    background: url("/images/fide/private-courses-codex/pratique.webp") 0% center/400% auto no-repeat;
+}
+.benefits li:nth-child(2) i {
+    background-position: 33.33% center;
+}
+.benefits li:nth-child(3) i {
+    background-position: 66.67% center;
+}
+.benefits li:nth-child(4) i {
+    background-position: 100% center;
+}
+.page .benefits h3 {
+    font-size: clamp(15px, 1.3vw, 18px);
+    margin-bottom: 5px;
+}
+.page .benefits p {
+    font-size: 14px;
+    line-height: 1.5;
+}
+.page :is(.lesson, .teacher, .plans, .reviews, .contact, .faq, .next) {
+    margin-top: clamp(66px, 7vw, 100px);
+}
+.page .lesson,
+.page .teacher,
+.page .contact,
+.page .faq {
+    display: grid;
+    grid-template-columns: 0.87fr 1.13fr;
+    align-items: center;
+    gap: 7%;
+}
+.page .lesson {
+    margin-top: clamp(54px, 5vw, 75px);
+}
+.lesson h2 {
+    margin-bottom: 32px;
+}
+.step {
+    display: flex;
+    gap: 16px;
+    margin-top: 24px;
+}
+.step > span {
+    width: 44px;
+    height: 44px;
+    flex-shrink: 0;
+    justify-content: center;
+    border-radius: 15px;
+    color: #111;
+    background: #ffe19b;
+}
+.step:nth-child(3) > span {
+    background: #c9e6ff;
+}
+.step:nth-child(4) > span {
+    background: #d6cef9;
+}
+.step p {
+    font-size: 15px;
+    line-height: 1.6;
+    margin-top: 6px;
+}
+.task {
+    background: var(--surface);
+    border: 2px solid #111;
+    border-radius: 22px;
+    overflow: hidden;
+    box-shadow: 5px 5px #111;
+}
+.task header {
+    background: #101010;
+    color: white;
+    padding: 10px 20px;
+    justify-content: space-between;
+    font-size: 17px;
+    font-weight: 600;
+}
+.task header span {
+    gap: 10px;
+}
+.task header svg {
+    color: var(--yellow);
+}
+.task header div {
+    gap: 4px;
+}
+.task header button {
+    font-size: 15px;
+    border-radius: 10px;
+    min-width: 44px;
+    height: 42px;
+}
+.task header button:hover {
+    background: #383838;
+}
+.task header button[aria-pressed="true"] {
+    color: #111;
+    background: var(--yellow);
+}
+.task img {
+    width: 100%;
+    aspect-ratio: 2.25;
+    object-fit: cover;
+    border-bottom: 1.5px solid #111;
+}
+.task > div {
+    padding: 22px 26px;
+}
+.task h3 {
+    font-size: 19px;
+    min-height: 2.6em;
+}
+.page summary {
+    list-style: none;
+    justify-content: space-between;
+    font-weight: 600;
+    gap: 10px;
+}
+.page summary::-webkit-details-marker {
+    display: none;
+}
+.task summary {
+    font-size: 15px;
+    margin-top: 14px;
+    justify-content: start;
+    gap: 6px;
+}
+.task summary:hover {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+}
+.task details[open] svg {
+    transform: rotate(180deg);
+}
+.task details p {
+    background: var(--wash);
+    padding: 15px 20px;
+    border-radius: 12px;
+    margin-top: 12px;
+    color: var(--ink);
+}
+.page .teacher {
+    border-top: 1px solid var(--line);
+    padding-top: 76px;
+}
+.bio {
+    background: var(--wash);
+    padding: 38px;
+    border-radius: 24px;
+}
+.profile {
+    gap: 20px;
+}
+.profile img {
+    border-radius: 50%;
+    border: 2px solid #111;
+    width: 25%;
+}
+.profile p {
+    font-weight: 500;
+    font-size: 15px;
+}
+.profile h2,
+.compare h2 {
+    font-size: clamp(26px, 2.25vw, 32px);
+}
+.bio > p {
+    margin: 24px 0 14px;
+    font-size: 17px;
+}
+.bio .primary {
+    display: flex;
+    margin-top: 32px;
+    width: fit-content;
+}
+.compare table {
+    margin-top: 24px;
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    font-size: 15px;
+}
+.compare :is(th, td) {
+    padding: 9px 10px;
+    text-align: center;
+    font-weight: 500;
+}
+.compare th:first-child {
+    text-align: left;
+    padding-left: 0;
+}
+.compare thead th,
+.compare tr:last-child > * {
+    font-weight: 700;
+}
+.compare tr > *:last-child {
+    background: var(--wash);
+    width: 26%;
+}
+.compare thead th:last-child {
+    border-radius: 12px 12px 0 0;
+}
+.compare tbody tr:last-child td:last-child {
+    border-radius: 0 0 12px 12px;
+}
+.compare tbody :is(td, th) {
+    border-top: 1px solid var(--line);
+}
+.compare svg {
+    display: block;
+    width: 19px;
+    height: 19px;
+    margin: auto;
+    stroke-width: 3;
+}
+.compare td:last-child svg {
+    color: #08725f;
+}
+:global([data-theme="dark"]) .compare td:last-child svg {
+    color: #65dfbd;
+}
+.band {
+    justify-content: space-between;
+    background: #ffe49b;
+    color: #101010;
+    border-radius: 20px;
+    gap: 20px;
+    padding: 26px 36px;
+    margin-top: 42px;
+}
+.band p {
+    color: inherit;
+    margin-top: 5px;
+    font-size: 15px;
+}
+.band a {
+    flex-shrink: 0;
+}
+
+/* Hours and order summary */
+.plans > p {
+    margin-top: 12px;
+}
+.picker {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    border: 2px solid #111;
+    box-shadow: 5px 5px #111;
+    border-radius: 24px;
+    overflow: hidden;
+    background: var(--surface);
+    margin-top: 32px;
+}
+.choose,
+.offer {
+    padding: clamp(24px, 3vw, 44px);
+}
+.hourRow,
+.offer > div,
+.tiers button {
+    justify-content: space-between;
+    gap: 12px;
+}
+.hourRow > div {
+    gap: 6px;
+}
+.page .hourRow button,
+.page .gallery nav button,
+.dialog header button {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    border: 1.5px solid var(--ink);
+    background: var(--surface);
+    flex-shrink: 0;
+}
+.hourRow output {
+    font-size: 23px;
+    font-weight: 700;
+    width: 72px;
+    text-align: center;
+    letter-spacing: -0.03em;
+}
+.page .hourRow button:disabled {
+    opacity: 0.35;
+    cursor: default;
+}
+.page .hourRow button:hover:enabled,
+.gallery nav button:hover,
+.dialog header button:hover {
+    background: var(--yellow);
+    color: #111;
+}
+.choose input {
+    width: 100%;
+    margin: 16px 0;
+    height: 32px;
+    cursor: pointer;
+    accent-color: #1477d4;
+    display: block;
+}
+.tiers {
+    display: grid;
+    gap: 10px;
+}
+.page .tiers button {
+    width: 100%;
+    text-align: left;
+    border: 1.5px solid var(--line);
+    border-radius: 14px;
+    padding: 12px 18px;
+    font-size: 17px;
+}
+.page .tiers button:hover {
+    border-color: var(--ink);
+}
+.page .tiers button[aria-pressed="true"] {
+    background: var(--wash);
+    border-color: var(--ink);
+    box-shadow: inset 0 0 0 1px var(--ink);
+}
+.tiers button > b {
+    white-space: nowrap;
+    font-size: 15px;
+}
+.tiers small {
+    display: block;
+    color: var(--muted);
+    font-size: 14px;
+}
+.choose p {
+    margin-top: 18px;
+    font-size: 14px;
+}
+.choose .under {
+    font-size: inherit;
+    color: var(--ink);
+}
+.offer {
+    display: flex;
+    flex-direction: column;
+    background: #cbe9ff;
+    color: #111;
+    gap: 24px;
+    justify-content: space-between;
+}
+.offer h3 {
+    font-size: clamp(25px, 2.4vw, 36px);
+    letter-spacing: -0.04em;
+}
+.offer > div > b {
+    white-space: nowrap;
+    font-size: 17px;
+}
+.offer li {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    margin: 0;
+    font-size: 16px;
+}
+.offer li + li {
+    margin-top: 14px;
+}
+.offer li svg {
+    margin-top: 3px;
+    stroke-width: 3;
+}
+.offer > div:last-of-type {
+    border-top: 1px solid #a1c1d9;
+    padding-top: 16px;
+    margin-top: auto;
+}
+.offer strong {
+    font-size: 26px;
+    letter-spacing: -0.04em;
+}
+.offer del {
+    margin-right: 12px;
+}
+.offer .primary {
+    width: 100%;
+}
+.page .hint {
+    margin-top: 27px;
+    font-size: 15px;
+    text-align: center;
+}
+.page .notice {
+    background: var(--surface);
+    padding: 24px;
+    border-radius: 18px;
+}
+.reviews {
+    position: relative;
+}
+.gallery nav {
+    position: absolute;
+    right: 0;
+    top: 3px;
+    gap: 16px;
+    font-weight: 600;
+    font-size: 15px;
+    font-variant-numeric: tabular-nums;
+}
+.quote {
+    display: grid;
+    grid-template-columns: 26% 1fr;
+    gap: 4%;
+    margin-top: 30px;
+    background: #efeaff;
+    color: #111;
+    border-radius: 24px;
+    padding: 42px;
+}
+.quote > div:first-child {
+    border-right: 1px solid #ccc5e2;
+}
+.person {
+    gap: 16px;
+}
+.person > div:first-child {
+    width: 72px;
+    height: 72px;
+    flex-shrink: 0;
+}
+.person img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+.quote > div:last-child h3 {
+    font-size: clamp(22px, 2.2vw, 29px);
+}
+.page .quote p {
+    color: #39354a;
+    font-size: 16px;
+}
+.quote .under {
+    margin-top: 20px;
+    text-decoration-color: #9370fc;
+}
+.excerpt {
+    margin-top: 12px;
+}
+.page .dialog {
+    background: var(--surface);
+    color: var(--ink);
+    padding: 0;
+    border: 2px solid #101010;
+    box-shadow: 5px 5px #111;
+    border-radius: 22px;
+    width: min(92vw, 880px);
+    max-height: 88dvh;
+    margin: auto;
+    overscroll-behavior: contain;
+}
+.dialog::backdrop {
+    background: rgb(8 15 26/0.72);
+}
+:global(body):has(.dialog[open]) {
+    overflow: hidden;
+}
+.dialog header {
+    gap: 16px;
+    padding: 12px 22px;
+    justify-content: space-between;
+}
+.dialog video {
+    width: 100%;
+    max-height: 70dvh;
+    background: #101010;
+    display: block;
+}
+.fullReview {
+    padding: 10px 24px 32px;
+}
+
+/* Contact form uses the site's existing submission flow. */
+.page .contact {
+    background: #121215;
+    color: white;
+    padding: clamp(28px, 4vw, 60px);
+    border-radius: 26px;
+    gap: 5%;
+    grid-template-columns: 0.8fr 1.2fr;
+}
+.contact h2 em:before {
+    background: #146dc9;
+}
+.contact > div > p {
+    color: #e4e6ed;
+    margin: 20px 0 28px;
+}
+.contact .primary {
+    background: var(--yellow);
+    color: #111;
+    border-color: var(--yellow);
+}
+.contact .primary:hover {
+    background: white;
+    border-color: white;
+}
+.contact form {
+    min-width: 0 !important;
+    gap: 14px;
+    align-items: stretch;
+}
+.contact form h3 {
+    margin-bottom: 6px;
+    color: white;
+}
+.contact form > div {
+    gap: 10px;
+    max-width: none;
+}
+.contact form :is(button[role="combobox"], textarea, input[type="email"]) {
+    font-family: inherit;
+    border: 1.5px solid #c1c5ce;
+    background: white !important;
+    color: #111;
+    font-size: 14px;
+    min-height: 50px;
+    line-height: 1.4;
+    padding: 12px;
+    border-radius: 10px;
+    box-shadow: none;
+    width: 100%;
+    height: auto;
+    margin: 0;
+}
+.contact form button[role="combobox"] {
+    white-space: normal;
+    text-align: left;
+    gap: 3px;
+}
+.contact form button[role="combobox"] > span {
+    display: block;
+    -webkit-line-clamp: unset;
+    overflow: visible;
+    line-height: 1.32;
+}
+.contact form :is(textarea, input)::placeholder {
+    color: #4b4d57;
+    opacity: 1;
+}
+.contact form textarea {
+    min-height: 104px;
+    resize: vertical;
+}
+.contact form > div:has(input[type="email"]) {
+    display: flex;
+    align-items: stretch;
+}
+.contact form button[type="submit"] {
+    position: static;
+    transform: none;
+    padding: 10px 18px;
+    min-width: 110px !important;
+    background: #c2e7ff;
+    color: #111;
+    border-radius: 10px;
+    border: none;
+    box-shadow: none;
+    font-size: 15px;
+    font-weight: 600;
+    width: auto;
+    min-height: 50px;
+}
+.contact form button[type="submit"]:hover {
+    background: var(--yellow);
+}
+.contact form p {
+    padding: 18px;
+    background: #313137;
+    color: white;
+}
+.page .faq {
+    grid-template-columns: 1fr 2fr;
+    align-items: start;
+}
+.faq details {
+    border-bottom: 1px solid var(--line);
+}
+.faq details:first-child {
+    border-top: 2px solid var(--ink);
+}
+.faq summary {
+    font-size: 17px;
+    padding: 20px 0;
+    letter-spacing: -0.015em;
+}
+.faq summary svg {
+    transition: transform 0.18s;
+}
+.faq details[open] summary svg {
+    transform: rotate(45deg);
+}
+.faq summary:hover svg {
+    color: var(--blue);
+}
+.faq details p {
+    padding-bottom: 20px;
+}
+.faq .under {
+    margin: 0 20px 22px 0;
+}
+.next > div {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+    margin-top: 30px;
+}
+.next > div > a {
+    gap: 6%;
+    padding: 28px;
+    background: #d5f7ef;
+    border-radius: 22px;
+    color: #101010;
+}
+.next > div > a:last-child {
+    background: #fff0c8;
+}
+.next > div > a:hover {
+    transform: translateY(-4px);
+}
+.next img {
+    width: 26%;
+    height: auto;
+    max-height: 148px;
+    object-fit: contain;
+}
+.next h3 {
+    font-size: 25px;
+}
+.next p {
+    color: #393939;
+    font-size: 15px;
+    margin: 7px 0 16px;
+}
+.next .under {
+    text-decoration-color: #00b599;
+}
+.next a:last-child .under {
+    text-decoration-color: #ffb600;
+}
+
+@media (max-width: 1180px) {
+    .page .hero {
+        min-height: 440px;
+    }
+    .page .scene {
+        object-position: 44% center;
+        mask-image: linear-gradient(to right, transparent 6%, #000 29%);
+    }
+    .actions {
+        gap: 8px;
+    }
+    .actions .primary,
+    .page .appointment button {
+        font-size: 15px;
+        padding: 12px 16px;
+        min-height: 50px;
+    }
+    .benefits li {
+        gap: 10px;
+        padding: 0 5%;
+    }
+    .page .benefits h3 {
+        font-size: 15px;
+    }
+    .page .benefits p {
+        font-size: 13px;
+    }
+    .page .lesson,
+    .page .teacher {
+        gap: 4%;
+    }
+    .bio {
+        padding: 26px;
+    }
+    .page .contact {
+        grid-template-columns: 0.75fr 1.25fr;
+        gap: 4%;
+        padding: 32px;
+    }
+    .contact form button[role="combobox"] {
+        padding: 10px;
+        font-size: 13px;
+    }
+    .page .quote {
+        padding: 30px;
+        grid-template-columns: 30% 1fr;
+    }
+}
+@media (min-width: 761px) and (max-width: 970px) {
+    .intro {
+        width: 55%;
+        padding-left: 3.5%;
+    }
+    .intro > p {
+        font-size: 15px;
+        max-width: 88%;
+    }
+    .page .meta,
+    .page .results {
+        font-size: 13px;
+    }
+    .page h1 {
+        font-size: 4.96vw;
+    }
+    .page .hero {
+        min-height: 415px;
+    }
+    .page .scene {
+        width: 59%;
+        object-position: 49% center;
+        mask-image: linear-gradient(to right, transparent 11%, #000 29%);
+    }
+    .actions .primary,
+    .page .appointment button {
+        padding: 12px 10px;
+        font-size: 14px;
+        gap: 6px;
+    }
+    .actions {
+        margin: 24px 0;
+    }
+    .page .results {
+        gap: 4px;
+        font-size: clamp(12px, 1.52vw, 13px);
+    }
+    .page .clip {
+        font-size: 13px;
+    }
+    .page .benefits {
+        grid-template-columns: 1fr 1fr;
+        gap: 24px;
+        margin-top: 40px;
+        padding-bottom: 38px;
+    }
+    .benefits li {
+        border: 0;
+        padding: 0;
+        gap: 14px;
+    }
+    .benefits i {
+        width: 56px;
+    }
+    .page .benefits h3 {
+        font-size: 17px;
+    }
+    .page .benefits p {
+        font-size: 14px;
+    }
+    .page .lesson,
+    .page .teacher {
+        grid-template-columns: 1fr 1.15fr;
+    }
+    .step {
+        gap: 12px;
+        margin-top: 18px;
+    }
+    .step > span {
+        width: 36px;
+        height: 36px;
+        border-radius: 11px;
+    }
+    .step p {
+        font-size: 14px;
+    }
+    .step h3 {
+        font-size: 17px;
+    }
+    .task header,
+    .task > div {
+        padding: 12px;
+    }
+    .task header {
+        font-size: 15px;
+    }
+    .task header svg {
+        display: none;
+    }
+    .task h3 {
+        font-size: 17px;
+    }
+    .page .compare :is(td, th) {
+        font-size: 13px;
+        padding: 8px 4px;
+    }
+    .page .contact {
+        grid-template-columns: 1fr;
+        gap: 36px;
+        padding: 42px;
+    }
+    .contact > div > p {
+        margin: 16px 0;
+    }
+    .hourRow {
+        flex-direction: column;
+    }
+    .offer > div {
+        flex-wrap: wrap;
+    }
+    .offer li {
+        font-size: 15px;
+    }
+    .page .quote {
+        grid-template-columns: 32% 1fr;
+        padding: 24px;
+    }
+    .person > div:first-child {
+        width: 56px;
+        height: 56px;
+    }
+    .page .faq {
+        grid-template-columns: 1fr 1.8fr;
+        gap: 4%;
+    }
+    .next > div > a {
+        flex-direction: column;
+        align-items: start;
+        gap: 18px;
+    }
+}
+@media (max-width: 760px) {
+    .wrap {
+        width: min(92%, 560px);
+        padding: 18px 0 64px;
+    }
+    .page .hero {
+        flex-direction: column;
+        align-items: stretch;
+        box-shadow: 4px 4px 0 #111;
+        border-radius: 22px;
+    }
+    .intro {
+        padding: 26px 5.3% 0;
+        width: 100%;
+    }
+    .page h1 {
+        font-size: clamp(32px, 10.35vw, 55px);
+        margin: 15px 0;
+        letter-spacing: -0.048em;
+    }
+    .page .meta {
+        gap: 7px;
+        font-size: 13px;
+    }
+    .intro > p {
+        max-width: none;
+        font-size: 15px;
+        line-height: 1.5;
+    }
+    .actions {
+        margin: 20px 0 16px;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+    }
+    .actions .primary,
+    .page .appointment button {
+        padding: 10px 3px;
+        font-size: clamp(12px, 3.38vw, 16px);
+        min-height: 48px;
+        width: 100%;
+        gap: 5px;
+        border-radius: 10px;
+    }
+    .page .appointment button svg {
+        display: none;
+    }
+    .page .results {
+        font-size: clamp(11px, 3vw, 14px);
+        gap: 4px;
+        white-space: nowrap;
+    }
+    .page .results svg {
+        width: 18px;
+    }
+    .page .scene {
+        order: 1;
+        position: relative;
+        max-width: none;
+        width: 118%;
+        margin: 4px 0 0 -18%;
+        height: auto;
+        aspect-ratio: 1.65;
+        object-position: 50% 49%;
+        mask-image: linear-gradient(to bottom, transparent, #000 18%);
+    }
+    .page .clip {
+        bottom: 14px;
+        right: 14px;
+        font-size: 13px;
+        gap: 7px;
+        padding: 5px 13px 5px 6px;
+        box-shadow: 2px 2px #111;
+    }
+    .clip span {
+        width: 31px;
+        height: 31px;
+    }
+    .page .benefits {
+        margin-top: 36px;
+        padding-bottom: 34px;
+        grid-template-columns: 1fr 1fr;
+        gap: 25px 16px;
+    }
+    .benefits li {
+        padding: 0;
+        border: 0;
+        align-items: start;
+        flex-direction: column;
+        gap: 10px;
+    }
+    .page .benefits h3 {
+        font-size: clamp(14px, 3.8vw, 17px);
+    }
+    .benefits i {
+        width: 51px;
+    }
+    .page h2 {
+        font-size: clamp(30px, 8.35vw, 40px);
+    }
+    .page :is(.lesson, .teacher, .plans, .reviews, .contact, .faq, .next) {
+        margin-top: 48px;
+    }
+    .page :is(.lesson, .teacher, .contact, .faq),
+    .picker,
+    .page .quote,
+    .next > div {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 28px;
+    }
+    .lesson h2 {
+        margin-bottom: 24px;
+    }
+    .step {
+        gap: 12px;
+        margin-top: 18px;
+    }
+    .step p {
+        font-size: 14px;
+    }
+    .step h3,
+    .task h3 {
+        font-size: 17px;
+    }
+    .step > span {
+        width: 36px;
+        height: 36px;
+        border-radius: 12px;
+    }
+    .task header {
+        font-size: 14px;
+        padding: 9px 12px;
+    }
+    .task header span {
+        gap: 5px;
+    }
+    .task header button {
+        font-size: 14px;
+        min-width: 40px;
+    }
+    .task > div {
+        padding: 16px;
+    }
+    .task img {
+        aspect-ratio: 2;
+    }
+    .page .teacher {
+        padding-top: 40px;
+    }
+    .bio {
+        padding: 24px;
+    }
+    .bio .primary {
+        margin-top: 26px;
+    }
+    .profile {
+        gap: 14px;
+    }
+    .profile h2 {
+        font-size: 24px;
+    }
+    .compare h2 {
+        font-size: 26px;
+    }
+    .page .compare :is(td, th) {
+        font-size: 13px;
+        padding: 8px 4px;
+    }
+    .band {
+        padding: 22px;
+        display: grid;
+        justify-items: start;
+        margin-top: 26px;
+    }
+    .picker {
+        gap: 0;
+        margin-top: 24px;
+    }
+    .choose,
+    .offer {
+        padding: 20px;
+    }
+    .hourRow h3 {
+        font-size: 17px;
+    }
+    .hourRow > div {
+        gap: 2px;
+    }
+    .hourRow output {
+        width: 55px;
+        font-size: 18px;
+    }
+    .page .tiers button {
+        padding: 10px 12px;
+        font-size: 16px;
+    }
+    .tiers small {
+        font-size: 13px;
+    }
+    .offer li {
+        font-size: 15px;
+    }
+    .offer > div {
+        flex-wrap: wrap;
+    }
+    .offer > div > b {
+        font-size: 15px;
+    }
+    .offer h3 {
+        font-size: 23px;
+    }
+    .offer strong {
+        font-size: 23px;
+    }
+    .gallery {
+        position: relative;
+    }
+    .gallery nav {
+        top: 0;
+        right: 16px;
+        height: 93px;
+        gap: 8px;
+        font-size: 13px;
+    }
+    .page .quote {
+        gap: 16px;
+        padding: 18px;
+        margin-top: 24px;
+    }
+    .quote > div:first-child {
+        border: 0;
+    }
+    .person {
+        gap: 10px;
+        max-width: 54%;
+        min-height: 57px;
+    }
+    .person > div:first-child {
+        width: 46px;
+        height: 46px;
+    }
+    .person h3 {
+        font-size: 16px;
+        overflow-wrap: anywhere;
+    }
+    .page .person p {
+        font-size: 12px;
+    }
+    .quote .under {
+        font-size: 14px;
+        margin-top: 14px;
+    }
+    .page .contact {
+        padding: 26px 20px;
+    }
+    .contact form > div {
+        grid-template-columns: 1fr;
+    }
+    .contact form button[role="combobox"] {
+        font-size: 16px;
+        grid-column: 1;
+        padding: 12px;
+    }
+    .contact form :is(textarea, input[type="email"]) {
+        font-size: 16px;
+    }
+    .contact form > div:has(input[type="email"]) {
+        flex-direction: column;
+    }
+    .contact form button[type="submit"] {
+        width: 100%;
+    }
+    .contact .primary {
+        padding: 12px;
+        font-size: 15px;
+    }
+    .faq summary {
+        font-size: 16px;
+    }
+    .next > div {
+        gap: 16px;
+        margin-top: 22px;
+    }
+    .next > div > a {
+        padding: 20px;
+        align-items: flex-start;
+    }
+    .next h3 {
+        font-size: 21px;
+    }
+    .next p,
+    .next .under {
+        font-size: 14px;
+    }
+    .dialog header h3 {
+        font-size: 16px;
+    }
+}
+@media (max-width: 375px) {
+    .actions svg,
+    .results svg,
+    .task header svg {
+        display: none;
+    }
+    .page .quote {
+        padding-top: 70px;
+    }
+    .gallery nav {
+        height: 72px;
+    }
+    .person {
+        max-width: 100%;
+    }
+    .page .contact {
+        padding: 22px 14px;
+    }
+    .page .compare :is(td, th) {
+        font-size: 12px;
+    }
+    .page .benefits {
+        grid-template-columns: 1fr;
+        gap: 20px;
+    }
+    .benefits li {
+        flex-direction: row;
+        gap: 15px;
+    }
+}
+@media (prefers-reduced-motion: reduce) {
+    .page :is(a, button, svg) {
+        transition: none !important;
+        transform: none !important;
+    }
+}
