@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useLocale } from "next-intl";
+import { useConsentBannerOffset } from "@/app/hooks/useConsentBannerOffset";
 import { getPathname, usePathname } from "@/i18n/navigation";
 import styles from "./TestPagesSwitch.module.css";
 
@@ -20,6 +21,7 @@ const GROUPS = [
 export default function TestPagesSwitch() {
     const pathname = usePathname();
     const locale = useLocale();
+    const banner = useConsentBannerOffset();
     const [open, setOpen] = useState(false);
     const root = useRef<HTMLElement>(null);
 
@@ -43,7 +45,7 @@ export default function TestPagesSwitch() {
     if (!here) return null;
 
     return (
-        <nav ref={root} className={styles.switch} data-open={open || undefined} aria-label="Pages d'essai">
+        <nav ref={root} className={styles.switch} data-open={open || undefined} style={{ bottom: banner + 12 }} aria-label="Pages d'essai">
             {open ? (
                 <div className={styles.panel} id="test-pages">
                     {GROUPS.map(({ name, pages }) => (
