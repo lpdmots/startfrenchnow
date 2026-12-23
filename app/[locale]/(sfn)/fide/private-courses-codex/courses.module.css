@@ -1,3 +1,4 @@
+/*! purgecss start ignore */
 /* Compact dashboard masthead, scoped to this preview. */
 :global(body):has(.page) :global(.sfn-site-top) {
     background: var(--neutral-100);
@@ -1486,3 +1487,5 @@
         transform: none !important;
     }
 }
+
+/*! purgecss end ignore */
