@@ -7,7 +7,7 @@ import { getPathname, usePathname } from "@/i18n/navigation";
 import styles from "./TestPagesSwitch.module.css";
 
 /** Les pages d'essai à comparer. À retirer avec elles, une fois la version choisie. */
-const GROUPS = [
+const GROUPS: { name: string; pages: Record<string, string> }[] = [
     {
         name: "Accueil",
         pages: { GPT: "/accueil-codex", Fable: "/home-fable", Opus: "/accueil-opus" },
@@ -23,6 +23,10 @@ const GROUPS = [
     {
         name: "Cours privés",
         pages: { GPT: "/fide/private-courses-codex", Fable: "/fide/private-courses-fable", Opus: "/fide/private-courses-opus" },
+    },
+    {
+        name: "Test FIDE",
+        pages: { GPT: "/fide-codex", Fable: "/fide-fable", Opus: "/fide/fide-opus" },
     },
 ];
 
